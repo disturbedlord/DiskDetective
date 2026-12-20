@@ -146,7 +146,7 @@ public sealed class WindowsCleanupService : ICleanupService
             else
             {
                 progress?.Report(new CleanupProgress(completed, eligibleTargets.Count, req.FullPath, totalFreed, filesDeleted, Math.Max(totalFiles, filesDeleted)));
-                outcome = await Task.Run(() => DeleteItemSafely(req, live, action, executedAt, ReportLiveFile), ct).ConfigureAwait(false);
+                outcome = await Task.Run(() => DeleteItemSafely(req, live, action, executedAt, ReportLiveFile, ct), ct).ConfigureAwait(false);
                 if (action == CleanupAction.RecycleBin && outcome.Status == CleanupItemStatus.Succeeded)
                 {
                     Interlocked.Add(ref filesDeleted, Math.Max(1L, req.FileCount));
@@ -427,7 +427,8 @@ public sealed class WindowsCleanupService : ICleanupService
         CleanupPreviewItem live,
         CleanupAction action,
         DateTime executedAt,
-        Action<string, long>? onFileDeleted = null)
+        Action<string, long>? onFileDeleted = null,
+        CancellationToken ct = default)
     {
         var path = PathUtil.Normalize(req.FullPath);
         try
@@ -455,7 +456,7 @@ public sealed class WindowsCleanupService : ICleanupService
             {
                 if (live.Request.IsDirectory || Directory.Exists(path))
                 {
-                    DeleteDirectoryWithoutFollowingReparsePoints(path, onFileDeleted);
+                    DeleteDirectoryWithoutFollowingReparsePoints(path, onFileDeleted, ct);
                 }
                 else
                 {
@@ -496,8 +497,9 @@ public sealed class WindowsCleanupService : ICleanupService
         }
     }
 
-    private static void DeleteDirectoryWithoutFollowingReparsePoints(string dirPath, Action<string, long>? onFileDeleted = null)
+    private static void DeleteDirectoryWithoutFollowingReparsePoints(string dirPath, Action<string, long>? onFileDeleted = null, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         var extPath = NativeMethods.ToExtendedPath(dirPath);
         var attrs = File.GetAttributes(extPath);
         if ((attrs & FileAttributes.ReparsePoint) != 0)
@@ -508,6 +510,7 @@ public sealed class WindowsCleanupService : ICleanupService
 
         foreach (var file in Directory.EnumerateFiles(extPath))
         {
+            ct.ThrowIfCancellationRequested();
             long len = 0;
             try { len = new FileInfo(file).Length; } catch { }
             var fAttrs = File.GetAttributes(file);
@@ -522,6 +525,7 @@ public sealed class WindowsCleanupService : ICleanupService
 
         foreach (var subDir in Directory.EnumerateDirectories(extPath))
         {
+            ct.ThrowIfCancellationRequested();
             var dAttrs = File.GetAttributes(subDir);
             if ((dAttrs & FileAttributes.ReparsePoint) != 0)
             {
@@ -529,7 +533,7 @@ public sealed class WindowsCleanupService : ICleanupService
                 throw new IOException($"Stopped at nested reparse point '{subDir}' to prevent deleting external targets.");
             }
 
-            DeleteDirectoryWithoutFollowingReparsePoints(subDir, onFileDeleted);
+            DeleteDirectoryWithoutFollowingReparsePoints(subDir, onFileDeleted, ct);
         }
 
         Directory.Delete(extPath, recursive: false);
