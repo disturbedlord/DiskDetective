@@ -28,7 +28,41 @@
             <ToggleButton Content="Re-downloadable &amp; Rebuildable Only"
                           IsChecked="{Binding ShowRebuildableOnly, Mode=TwoWay}"
                           Padding="12,5" Margin="0,0,8,4" Cursor="Hand"
-                          ToolTip="Show detected dev caches, node_modules, build outputs, temp folders, and Docker/WSL2 virtual disks across the scanned drive"/>
+                          ToolTip="Show detected dev caches, node_modules, build outputs, temp folders, and Docker/WSL2 virtual disks across the scanned drive">
+                <ToggleButton.Style>
+                    <Style TargetType="ToggleButton">
+                        <Setter Property="Background" Value="{DynamicResource BgCard}"/>
+                        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSubtle}"/>
+                        <Setter Property="BorderThickness" Value="1"/>
+                        <Setter Property="FontSize" Value="12.5"/>
+                        <Setter Property="FontWeight" Value="Medium"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter x:Name="Cp" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                          TextElement.Foreground="{TemplateBinding Foreground}"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgHover}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                            <Setter TargetName="Cp" Property="TextElement.Foreground" Value="#FFFFFF"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ToggleButton.Style>
+            </ToggleButton>
             <Button Content="Refresh" Command="{Binding RefreshCommand}" Margin="0,0,10,4"
                     ToolTip="Check disk for deleted items and refresh current folder"
                     AutomationProperties.AutomationId="RefreshAnalyzerButton"/>

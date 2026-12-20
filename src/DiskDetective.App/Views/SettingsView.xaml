@@ -8,19 +8,19 @@
         </Grid.RowDefinitions>
 
         <!-- Pinned Header + Save Settings button -->
-        <Border Grid.Row="0" Padding="24,16,24,12" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="0,0,0,1" Background="{DynamicResource BgApp}">
-            <Grid MaxWidth="1120" HorizontalAlignment="Stretch">
+        <Border Grid.Row="0" Padding="22,16,22,12" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="0,0,0,1" Background="{DynamicResource BgApp}">
+            <Grid HorizontalAlignment="Stretch">
                 <StackPanel>
-                    <TextBlock Text="Settings" Style="{StaticResource PageTitle}" Margin="0,0,0,2"/>
-                    <TextBlock Text="Configure scanning behavior, storage footprint on disk, theme, and excluded folders." FontSize="13" Foreground="{DynamicResource TextSecondary}"/>
+                    <TextBlock Text="Settings" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Text="Configure scanning behavior, storage footprint on disk, theme, and excluded folders." FontSize="13" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
                 </StackPanel>
                 <Button Content="Save Settings" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}"
-                        HorizontalAlignment="Right" VerticalAlignment="Center" Padding="20,8"/>
+                        HorizontalAlignment="Right" VerticalAlignment="Center" Padding="16,7"/>
             </Grid>
         </Border>
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="24,16,24,26" MaxWidth="1120" HorizontalAlignment="Stretch">
+            <StackPanel Margin="22,16,22,26" HorizontalAlignment="Stretch">
 
             <!-- General & Theme -->
             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
@@ -45,59 +45,59 @@
                 <StackPanel>
                     <TextBlock Text="Scanner &amp; Storage Budget" Style="{StaticResource SectionTitle}"/>
 
-                    <Grid Margin="0,0,0,12">
+                    <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="260"/>
                             <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0">
+                        <StackPanel Grid.Column="0" Margin="0,0,24,0">
                             <TextBlock Text="Individual file index threshold (MB)" FontSize="13" FontWeight="SemiBold"/>
                             <TextBlock Text="Files smaller than this are still counted in folder totals and extension stats. Set 0 to store every file (warning: large DB on C:)."
-                                       FontSize="12.5" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"/>
+                                       FontSize="12.5" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                         </StackPanel>
-                        <TextBox Grid.Column="1" Width="120" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0"
+                        <TextBox Grid.Column="1" Width="120" HorizontalAlignment="Right" VerticalAlignment="Center"
                                  Text="{Binding LargeFileThresholdMb, Mode=TwoWay}"/>
                     </Grid>
 
-                    <Grid Margin="0,0,0,12">
+                    <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="260"/>
                             <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0">
+                        <StackPanel Grid.Column="0" Margin="0,0,24,0">
                             <TextBlock Text="Scan parallelism" FontSize="13" FontWeight="SemiBold"/>
                             <TextBlock Text="Auto uses 1 thread for HDDs and up to 4 for SSDs. Note: Using multiple threads on a spinning HDD causes read-head thrashing and hurts performance — keeping it at 1 (or Auto) is most efficient."
-                                       FontSize="12.5" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"/>
+                                       FontSize="12.5" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                         </StackPanel>
-                        <ComboBox Grid.Column="1" Width="260" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0"
+                        <ComboBox Grid.Column="1" Width="260" HorizontalAlignment="Right" VerticalAlignment="Center"
                                   ItemsSource="{Binding ParallelismOptions}"
                                   SelectedValuePath="Value"
                                   SelectedValue="{Binding SelectedParallelism, Mode=TwoWay}"/>
                     </Grid>
 
-                    <Grid Margin="0,0,0,12">
+                    <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="260"/>
                             <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0">
+                        <StackPanel Grid.Column="0" Margin="0,0,24,0">
                             <TextBlock Text="Hard-link deduplication" FontSize="13" FontWeight="SemiBold"/>
-                            <TextBlock Text="WindowsDirectoryOnly avoids WinSxS inflation without slowing scans across the whole drive." FontSize="12.5" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"/>
+                            <TextBlock Text="WindowsDirectoryOnly avoids WinSxS inflation without slowing scans across the whole drive." FontSize="12.5" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                         </StackPanel>
-                        <ComboBox Grid.Column="1" Width="220" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0"
+                        <ComboBox Grid.Column="1" Width="220" HorizontalAlignment="Right" VerticalAlignment="Center"
                                   ItemsSource="{Binding HardLinkModes}" SelectedItem="{Binding SelectedHardLinkMode, Mode=TwoWay}"/>
                     </Grid>
 
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="260"/>
                             <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0">
+                        <StackPanel Grid.Column="0" Margin="0,0,24,0">
                             <TextBlock Text="Detailed scans kept per drive" FontSize="13" FontWeight="SemiBold"/>
-                            <TextBlock Text="Older scans keep summary rows forever, while their file entries are pruned automatically." FontSize="12.5" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"/>
+                            <TextBlock Text="Older scans keep summary rows forever, while their file entries are pruned automatically." FontSize="12.5" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                         </StackPanel>
-                        <TextBox Grid.Column="1" Width="80" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0"
+                        <TextBox Grid.Column="1" Width="80" HorizontalAlignment="Right" VerticalAlignment="Center"
                                  Text="{Binding DetailedScansToKeep, Mode=TwoWay}"/>
                     </Grid>
 

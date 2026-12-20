@@ -30,13 +30,6 @@
                         ToolTip="Check disk for deleted files and refresh live drive space"
                         AutomationProperties.AutomationId="RefreshOverviewButton"/>
 
-                <Button Width="36" Height="34" Padding="0" Margin="0,0,8,0"
-                        Command="{Binding ToggleThemeCommand}"
-                        ToolTip="Toggle Light / Dark theme"
-                        AutomationProperties.AutomationId="ThemeToggleButton">
-                    <TextBlock Text="&#xE708;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15"/>
-                </Button>
-
                 <Button Content="{Binding ScanButtonText}"
                         Style="{StaticResource PrimaryButton}"
                         Height="34" Padding="16,0"
