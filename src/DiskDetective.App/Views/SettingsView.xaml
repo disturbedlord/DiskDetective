@@ -12,7 +12,7 @@
             <Grid MaxWidth="1120" HorizontalAlignment="Stretch">
                 <StackPanel>
                     <TextBlock Text="Settings" Style="{StaticResource PageTitle}" Margin="0,0,0,2"/>
-                    <TextBlock Text="Configure scanning behavior, storage footprint on disk, theme, and excluded folders." FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+                    <TextBlock Text="Configure scanning behavior, storage footprint on disk, theme, and excluded folders." FontSize="13" Foreground="{DynamicResource TextSecondary}"/>
                 </StackPanel>
                 <Button Content="Save Settings" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}"
                         HorizontalAlignment="Right" VerticalAlignment="Center" Padding="20,8"/>
@@ -51,9 +51,9 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="Individual file index threshold (MB)" FontSize="12" FontWeight="SemiBold"/>
+                            <TextBlock Text="Individual file index threshold (MB)" FontSize="13" FontWeight="SemiBold"/>
                             <TextBlock Text="Files smaller than this are still counted in folder totals and extension stats. Set 0 to store every file (warning: large DB on C:)."
-                                       FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"/>
+                                       FontSize="12.5" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"/>
                         </StackPanel>
                         <TextBox Grid.Column="1" Width="120" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0"
                                  Text="{Binding LargeFileThresholdMb, Mode=TwoWay}"/>
@@ -65,9 +65,9 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="Scan parallelism" FontSize="12" FontWeight="SemiBold"/>
+                            <TextBlock Text="Scan parallelism" FontSize="13" FontWeight="SemiBold"/>
                             <TextBlock Text="Auto uses 1 thread for HDDs and up to 4 for SSDs. Note: Using multiple threads on a spinning HDD causes read-head thrashing and hurts performance — keeping it at 1 (or Auto) is most efficient."
-                                       FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"/>
+                                       FontSize="12.5" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"/>
                         </StackPanel>
                         <ComboBox Grid.Column="1" Width="260" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0"
                                   ItemsSource="{Binding ParallelismOptions}"
@@ -81,8 +81,8 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="Hard-link deduplication" FontSize="12" FontWeight="SemiBold"/>
-                            <TextBlock Text="WindowsDirectoryOnly avoids WinSxS inflation without slowing scans across the whole drive." FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"/>
+                            <TextBlock Text="Hard-link deduplication" FontSize="13" FontWeight="SemiBold"/>
+                            <TextBlock Text="WindowsDirectoryOnly avoids WinSxS inflation without slowing scans across the whole drive." FontSize="12.5" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"/>
                         </StackPanel>
                         <ComboBox Grid.Column="1" Width="220" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0"
                                   ItemsSource="{Binding HardLinkModes}" SelectedItem="{Binding SelectedHardLinkMode, Mode=TwoWay}"/>
@@ -94,8 +94,8 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="Detailed scans kept per drive" FontSize="12" FontWeight="SemiBold"/>
-                            <TextBlock Text="Older scans keep summary rows forever, while their file entries are pruned automatically." FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"/>
+                            <TextBlock Text="Detailed scans kept per drive" FontSize="13" FontWeight="SemiBold"/>
+                            <TextBlock Text="Older scans keep summary rows forever, while their file entries are pruned automatically." FontSize="12.5" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"/>
                         </StackPanel>
                         <TextBox Grid.Column="1" Width="80" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0"
                                  Text="{Binding DetailedScansToKeep, Mode=TwoWay}"/>
@@ -124,7 +124,7 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="0" Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                    <Button Grid.Column="1" Content="Remove" Padding="8,2" FontSize="11"
+                                    <Button Grid.Column="1" Content="Remove" Padding="8,2" FontSize="12.5"
                                             Command="{Binding DataContext.RemoveExcludedFolderCommand, ElementName=ExcludedList}"
                                             CommandParameter="{Binding}"/>
                                 </Grid>
@@ -140,15 +140,15 @@
                     <TextBlock Text="Database &amp; Diagnostics" Style="{StaticResource SectionTitle}"/>
                     <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
                         <TextBlock Text="Why Disk Detective uses a local SQLite database: Storing your scanned directory tree, file classifications, cleanup history, and 24-hour growth snapshots locally lets Overview, Treemap, Disk Analyzer, Cleanup, and Search load instantly without re-scanning your drives. All data stays 100% offline on your PC."
-                                   FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" LineHeight="17"/>
+                                   FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" LineHeight="17"/>
                     </Border>
-                    <TextBlock Text="{Binding DatabasePath, StringFormat='Database: {0}'}" FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,4"/>
+                    <TextBlock Text="{Binding DatabasePath, StringFormat='Database: {0}'}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,4"/>
                     <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
-                        <TextBlock Text="{Binding DatabaseSizeText, StringFormat='Current size: {0}'}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                        <TextBlock Text="{Binding DatabaseSizeText, StringFormat='Current size: {0}'}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,14,0"/>
                         <Button Content="{Binding CompactButtonText}" IsEnabled="{Binding CanCompact}" Command="{Binding CompactDatabaseCommand}" Margin="0,0,8,0"/>
                         <Button Content="Open Logs Folder" Command="{Binding OpenLogFolderCommand}"/>
                     </StackPanel>
-                    <TextBlock Text="{Binding LogFolderPath, StringFormat='Logs: {0}'}" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                    <TextBlock Text="{Binding LogFolderPath, StringFormat='Logs: {0}'}" FontSize="12.5" Foreground="{DynamicResource TextMuted}"/>
                 </StackPanel>
             </Border>
             </StackPanel>

@@ -6,7 +6,7 @@
         <Canvas x:Name="RingCanvas" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
             <TextBlock x:Name="CenterTitleText" FontFamily="{StaticResource MonoFont}" FontSize="14" FontWeight="Bold" HorizontalAlignment="Center" TextAlignment="Center"/>
-            <TextBlock x:Name="CenterSubtitleText" FontSize="10" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" TextAlignment="Center"/>
+            <TextBlock x:Name="CenterSubtitleText" FontSize="11.5" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" TextAlignment="Center"/>
         </StackPanel>
     </Grid>
 </UserControl>

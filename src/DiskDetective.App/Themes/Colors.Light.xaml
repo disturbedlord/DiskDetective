@@ -9,8 +9,8 @@
     <SolidColorBrush x:Key="BgSelected" Color="#E6ECF7"/>
     <SolidColorBrush x:Key="BorderBrushSubtle" Color="#E2DCD0"/>
     <SolidColorBrush x:Key="TextPrimary" Color="#1F2328"/>
-    <SolidColorBrush x:Key="TextSecondary" Color="#5B6168"/>
-    <SolidColorBrush x:Key="TextMuted" Color="#8A8F96"/>
+    <SolidColorBrush x:Key="TextSecondary" Color="#424850"/>
+    <SolidColorBrush x:Key="TextMuted" Color="#5F6670"/>
     <SolidColorBrush x:Key="AccentBrush" Color="#0B3D91"/>
     <SolidColorBrush x:Key="AccentHoverBrush" Color="#0A3278"/>
     <SolidColorBrush x:Key="HealthGreen" Color="#15803D"/>

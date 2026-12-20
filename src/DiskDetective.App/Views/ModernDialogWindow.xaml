@@ -41,7 +41,7 @@
                 <TextBlock x:Name="TitleText" Grid.Column="1" FontFamily="Georgia" FontSize="17" FontWeight="Bold"
                            Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" TextWrapping="Wrap"/>
 
-                <Button Grid.Column="2" Content="&#xE8BB;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"
+                <Button Grid.Column="2" Content="&#xE8BB;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11.5"
                         Style="{StaticResource LinkButton}" Foreground="{DynamicResource TextMuted}"
                         Padding="6,4" VerticalAlignment="Top" Click="Cancel_Click" ToolTip="Close"/>
             </Grid>

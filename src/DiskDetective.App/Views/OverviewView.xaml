@@ -21,7 +21,7 @@
             <StackPanel Grid.Column="0">
                 <TextBlock Text="Overview" Style="{StaticResource PageTitle}"/>
                 <TextBlock Text="Proportional storage map highlighting re-downloadable dev caches, node_modules, build outputs, and virtual disks."
-                           FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
+                           FontSize="13" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
             </StackPanel>
 
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -55,7 +55,7 @@
         <Border Grid.Row="1" Margin="0,0,0,10" CornerRadius="6" Padding="12,8"
                 Background="{DynamicResource DangerBg}" BorderBrush="{DynamicResource HealthRed}" BorderThickness="1"
                 Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVis}}">
-            <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource DangerText}" FontSize="12" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource DangerText}" FontSize="13" TextWrapping="Wrap"/>
         </Border>
 
         <!-- DRIVE TABS ROW + OPTIONAL PROGRESS STRIP -->
@@ -92,14 +92,14 @@
                                 <Grid>
                                     <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="Bold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                     <Border Background="{Binding PillBg}" CornerRadius="10" Padding="8,2" HorizontalAlignment="Right" ToolTip="{Binding PillTooltip}">
-                                        <TextBlock Text="{Binding PillText}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding PillFg}"/>
+                                        <TextBlock Text="{Binding PillText}" FontSize="12.5" FontWeight="SemiBold" Foreground="{Binding PillFg}"/>
                                     </Border>
                                 </Grid>
                                 <Grid Margin="0,5,0,0">
-                                    <TextBlock Text="{Binding SpaceLine}" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
-                                    <TextBlock Text="{Binding FreeLine}" FontSize="11" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Right"/>
+                                    <TextBlock Text="{Binding SpaceLine}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}"/>
+                                    <TextBlock Text="{Binding FreeLine}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Right"/>
                                 </Grid>
-                                <TextBlock Text="{Binding LastScanLine}" FontSize="9.5" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding LastScanLine}" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
                         </Border>
                     </DataTemplate>
@@ -112,15 +112,15 @@
                 <StackPanel>
                     <ProgressBar IsIndeterminate="True" Height="5" Margin="0,0,0,6"/>
                     <WrapPanel>
-                        <TextBlock Text="{Binding ActiveProgress.Status, StringFormat='{}{0}  ·  '}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
-                        <TextBlock Text="{Binding ActiveProgress.FilesScanned, StringFormat='{}{0:N0} files  ·  '}" FontFamily="{StaticResource MonoFont}" FontSize="11"/>
-                        <TextBlock Text="{Binding ActiveProgress.DirectoriesScanned, StringFormat='{}{0:N0} dirs  ·  '}" FontFamily="{StaticResource MonoFont}" FontSize="11"/>
-                        <TextBlock Text="{Binding ActiveProgress.LogicalBytes, Converter={StaticResource BytesToHuman}, StringFormat='{}{0}  ·  '}" FontFamily="{StaticResource MonoFont}" FontSize="11"/>
-                        <TextBlock Text="{Binding ActiveProgress.FilesPerSecond, StringFormat='{}{0:0} files/s  ·  '}" FontFamily="{StaticResource MonoFont}" FontSize="11"/>
-                        <TextBlock Text="{Binding ActiveProgress.ErrorCount, StringFormat='{}{0:N0} errors  ·  '}" FontFamily="{StaticResource MonoFont}" FontSize="11" Foreground="{DynamicResource HealthAmber}"/>
-                        <TextBlock Text="{Binding ActiveProgress.SkippedCount, StringFormat='{}{0:N0} skipped'}" FontFamily="{StaticResource MonoFont}" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                        <TextBlock Text="{Binding ActiveProgress.Status, StringFormat='{}{0}  ·  '}" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                        <TextBlock Text="{Binding ActiveProgress.FilesScanned, StringFormat='{}{0:N0} files  ·  '}" FontFamily="{StaticResource MonoFont}" FontSize="12.5"/>
+                        <TextBlock Text="{Binding ActiveProgress.DirectoriesScanned, StringFormat='{}{0:N0} dirs  ·  '}" FontFamily="{StaticResource MonoFont}" FontSize="12.5"/>
+                        <TextBlock Text="{Binding ActiveProgress.LogicalBytes, Converter={StaticResource BytesToHuman}, StringFormat='{}{0}  ·  '}" FontFamily="{StaticResource MonoFont}" FontSize="12.5"/>
+                        <TextBlock Text="{Binding ActiveProgress.FilesPerSecond, StringFormat='{}{0:0} files/s  ·  '}" FontFamily="{StaticResource MonoFont}" FontSize="12.5"/>
+                        <TextBlock Text="{Binding ActiveProgress.ErrorCount, StringFormat='{}{0:N0} errors  ·  '}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" Foreground="{DynamicResource HealthAmber}"/>
+                        <TextBlock Text="{Binding ActiveProgress.SkippedCount, StringFormat='{}{0:N0} skipped'}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}"/>
                     </WrapPanel>
-                    <TextBlock Text="{Binding ActiveProgress.CurrentPath}" FontFamily="{StaticResource MonoFont}" FontSize="10.5" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                    <TextBlock Text="{Binding ActiveProgress.CurrentPath}" FontFamily="{StaticResource MonoFont}" FontSize="12" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
                 </StackPanel>
             </Border>
         </StackPanel>
@@ -140,13 +140,13 @@
                 <Grid Grid.Row="0" Margin="0,0,0,4">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Text="{Binding MapTitle}" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center"/>
-                        <TextBlock Text="{Binding MapSubtitle}" FontFamily="{StaticResource MonoFont}" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                        <TextBlock Text="{Binding MapSubtitle}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="10,0,0,0"/>
                     </StackPanel>
 
                     <!-- Segmented mode toggle -->
                     <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="2" HorizontalAlignment="Right" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
-                            <Button Content="All Storage" Padding="10,3" FontSize="11" BorderThickness="0"
+                            <Button Content="All Storage" Padding="10,3" FontSize="12.5" BorderThickness="0"
                                     Command="{Binding SetAllStorageModeCommand}"
                                     AutomationProperties.AutomationId="AllStorageMapToggle">
                                 <Button.Style>
@@ -162,7 +162,7 @@
                                     </Style>
                                 </Button.Style>
                             </Button>
-                            <Button Content="Re-downloadable &amp; Dev" Padding="10,3" FontSize="11" BorderThickness="0"
+                            <Button Content="Re-downloadable &amp; Dev" Padding="10,3" FontSize="12.5" BorderThickness="0"
                                     Command="{Binding SetDevPriorityModeCommand}"
                                     AutomationProperties.AutomationId="DevOnlyMapToggle">
                                 <Button.Style>
@@ -189,21 +189,21 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0" Text="Surfacing re-downloadable caches, node_modules, build outputs &amp; WSL/Docker disks."
-                               FontSize="10.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"
+                               FontSize="12" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"
                                TextTrimming="CharacterEllipsis" Margin="0,0,14,0"/>
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                         <Border Width="11" Height="11" CornerRadius="2" Background="{DynamicResource TileCacheFill}" BorderBrush="{DynamicResource TileCacheBorder}" BorderThickness="1" Margin="0,0,4,0"/>
-                        <TextBlock Text="Safe to Delete" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Margin="0,0,12,0"/>
+                        <TextBlock Text="Safe to Delete" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,0,12,0"/>
 
                         <Border Width="11" Height="11" CornerRadius="2" Background="{DynamicResource TileDevFill}" BorderBrush="{DynamicResource TileDevBorder}" BorderThickness="1" Margin="0,0,4,0"/>
-                        <TextBlock Text="Review / Compact" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Margin="0,0,12,0"/>
+                        <TextBlock Text="Review / Compact" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,0,12,0"/>
 
                         <Border Width="11" Height="11" CornerRadius="2" Background="{DynamicResource TileSystemFill}" BorderBrush="{DynamicResource TileSystemBorder}" BorderThickness="1" Margin="0,0,4,0"/>
-                        <TextBlock Text="Protected" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Margin="0,0,12,0"/>
+                        <TextBlock Text="Protected" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,0,12,0"/>
 
                         <Border Width="11" Height="11" CornerRadius="2" Background="{DynamicResource TileUserFill}" BorderBrush="{DynamicResource TileUserBorder}" BorderThickness="1" Margin="0,0,4,0"/>
-                        <TextBlock Text="App / User Data" FontSize="10.5" Foreground="{DynamicResource TextSecondary}"/>
+                        <TextBlock Text="App / User Data" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
                     </StackPanel>
                 </Grid>
 
@@ -219,10 +219,10 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <Button Grid.Column="0" Content="← Back" Padding="10,4" FontSize="11" FontWeight="SemiBold"
+                        <Button Grid.Column="0" Content="← Back" Padding="10,4" FontSize="12.5" FontWeight="SemiBold"
                                 Command="{Binding ExitOtherZoomCommand}" Margin="0,0,10,0"/>
 
-                        <TextBlock Grid.Column="1" Text="{Binding OtherZoomBreadcrumbTitle}" FontSize="11.5" FontWeight="SemiBold"
+                        <TextBlock Grid.Column="1" Text="{Binding OtherZoomBreadcrumbTitle}" FontSize="12.5" FontWeight="SemiBold"
                                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
 
                         <TextBox Grid.Column="2" Width="200" Height="28" Margin="0,0,8,0"
@@ -232,7 +232,7 @@
 
                         <Border Grid.Column="3" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="2" VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal">
-                                <Button Content="Treemap" Padding="9,3" FontSize="11" BorderThickness="0" Command="{Binding ShowOtherTreemapViewCommand}">
+                                <Button Content="Treemap" Padding="9,3" FontSize="12.5" BorderThickness="0" Command="{Binding ShowOtherTreemapViewCommand}">
                                     <Button.Style>
                                         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                             <Setter Property="Background" Value="Transparent"/>
@@ -246,7 +246,7 @@
                                         </Style>
                                     </Button.Style>
                                 </Button>
-                                <Button Content="Table" Padding="9,3" FontSize="11" BorderThickness="0" Command="{Binding ShowOtherTableViewCommand}">
+                                <Button Content="Table" Padding="9,3" FontSize="12.5" BorderThickness="0" Command="{Binding ShowOtherTableViewCommand}">
                                     <Button.Style>
                                         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                             <Setter Property="Background" Value="Transparent"/>
@@ -271,7 +271,7 @@
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24">
                         <TextBlock Text="Scan this drive to build its storage map." FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                         <TextBlock Text="No fake or placeholder numbers are shown. The proportional treemap populates from real scan data."
-                                   FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,6,0,14" HorizontalAlignment="Center"/>
+                                   FontSize="13" Foreground="{DynamicResource TextSecondary}" Margin="0,6,0,14" HorizontalAlignment="Center"/>
                         <Button Content="{Binding ScanButtonText}" Style="{StaticResource PrimaryButton}" Command="{Binding StartScanSelectedCommand}" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Border>
@@ -301,8 +301,8 @@
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
-                                        <TextBlock Grid.Column="1" Text="{Binding HeaderRightText}" FontFamily="{StaticResource MonoFont}" FontSize="10" Foreground="{DynamicResource TextMuted}"
+                                        <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding HeaderRightText}" FontFamily="{StaticResource MonoFont}" FontSize="11.5" Foreground="{DynamicResource TextMuted}"
                                                    Visibility="{Binding ShowHeaderRight, Converter={StaticResource BoolToVis}}"/>
                                     </Grid>
 
@@ -335,7 +335,7 @@
                                                        Foreground="{Binding TextBrush}" TextTrimming="CharacterEllipsis"/>
                                             <TextBlock Grid.Row="2" Text="{Binding SizeText}" FontFamily="{StaticResource MonoFont}"
                                                        FontSize="{Binding SizeFontSize}" FontWeight="Bold" Foreground="{Binding TextBrush}"/>
-                                            <TextBlock Grid.Row="3" Text="{Binding CaptionText}" FontSize="9" FontWeight="SemiBold"
+                                            <TextBlock Grid.Row="3" Text="{Binding CaptionText}" FontSize="10.5" FontWeight="SemiBold"
                                                        Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"
                                                        Visibility="{Binding ShowCaption, Converter={StaticResource BoolToVis}}" Margin="0,1,0,0"/>
                                         </Grid>
@@ -363,11 +363,11 @@
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Button Content="Inspect" Style="{StaticResource LinkButton}" FontSize="11" Margin="0,0,10,0"
+                                            <Button Content="Inspect" Style="{StaticResource LinkButton}" FontSize="12.5" Margin="0,0,10,0"
                                                     IsEnabled="{Binding CanInspect}"
                                                     Command="{Binding DataContext.InspectOtherRowCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                     CommandParameter="{Binding}"/>
-                                            <Button Content="Explorer" Style="{StaticResource LinkButton}" FontSize="11"
+                                            <Button Content="Explorer" Style="{StaticResource LinkButton}" FontSize="12.5"
                                                     Command="{Binding DataContext.OpenOtherRowInExplorerCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                     CommandParameter="{Binding}"/>
                                         </StackPanel>
@@ -392,28 +392,28 @@
 
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{Binding SelectedTile.FullPath}" FontFamily="{StaticResource MonoFont}" FontSize="11.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="460"/>
+                                <TextBlock Text="{Binding SelectedTile.FullPath}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="460"/>
                                 <Border Background="{Binding SelectedTile.FillBrush}" BorderBrush="{Binding SelectedTile.BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="6,1" Margin="8,0,0,0">
-                                    <TextBlock Text="{Binding SelectedTile.CaptionText}" FontSize="9.5" FontWeight="Bold" Foreground="{Binding SelectedTile.TextBrush}"/>
+                                    <TextBlock Text="{Binding SelectedTile.CaptionText}" FontSize="11" FontWeight="Bold" Foreground="{Binding SelectedTile.TextBrush}"/>
                                 </Border>
                                 <Border Background="{DynamicResource BadgeAmberBg}" CornerRadius="4" Padding="6,1" Margin="6,0,0,0"
                                         Visibility="{Binding SelectedTile.IsStaleBuild, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="STALE (&gt;3 MO)" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource BadgeAmberText}"/>
+                                    <TextBlock Text="STALE (&gt;3 MO)" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource BadgeAmberText}"/>
                                 </Border>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,2,0,0"
                                         Visibility="{Binding SelectedTile.HasRegenerationHint, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Text="{Binding SelectedTile.RegenerationHint}" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,0,10,0" MaxWidth="420"/>
+                                <TextBlock Text="{Binding SelectedTile.RegenerationHint}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,0,10,0" MaxWidth="420"/>
                                 <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="4" Padding="6,1"
                                         Visibility="{Binding SelectedTile.HasSuggestedCommand, Converter={StaticResource BoolToVis}}">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="{Binding SelectedTile.SuggestedCommand}" FontFamily="{StaticResource MonoFont}" FontSize="10" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                        <Button Content="Copy Cmd" Style="{StaticResource LinkButton}" FontSize="10" Margin="6,0,0,0" Padding="2,0"
+                                        <TextBlock Text="{Binding SelectedTile.SuggestedCommand}" FontFamily="{StaticResource MonoFont}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <Button Content="Copy Cmd" Style="{StaticResource LinkButton}" FontSize="11.5" Margin="6,0,0,0" Padding="2,0"
                                                 Command="{Binding CopyCommandCommand}" CommandParameter="{Binding SelectedTile.SuggestedCommand}"/>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
-                            <TextBlock FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0"
+                            <TextBlock FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0"
                                        Visibility="{Binding SelectedTile.HasRegenerationHint, Converter={StaticResource InverseBoolToVis}}">
                                 <Run Text="Logical: "/>
                                 <Run Text="{Binding SelectedTile.LogicalBytes, Converter={StaticResource BytesToHuman}, Mode=OneWay}"/>
@@ -423,11 +423,11 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,14,0">
-                            <TextBlock FontFamily="{StaticResource MonoFont}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right">
+                            <TextBlock FontFamily="{StaticResource MonoFont}" FontSize="13" FontWeight="Bold" HorizontalAlignment="Right">
                                 <Run Text="{Binding SelectedTile.SizeText, Mode=OneWay}"/>
                                 <Run Text="{Binding SelectedTile.PercentOfUsed, StringFormat=' ({0:0.0}%)', Mode=OneWay}" Foreground="{DynamicResource TextSecondary}"/>
                             </TextBlock>
-                            <TextBlock Text="allocated of used" FontSize="10" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Right"/>
+                            <TextBlock Text="allocated of used" FontSize="11.5" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Right"/>
                         </StackPanel>
 
                         <Button Grid.Column="2" Content="{Binding SelectedTile.InspectButtonText}" Padding="12,5" Margin="0,0,6,0" VerticalAlignment="Center"
@@ -456,13 +456,13 @@
             <Border Grid.Column="0" Style="{StaticResource CardBorder}" Padding="16,13">
                 <StackPanel>
                     <TextBlock Text="Potential Cleanup Space" FontSize="13.5" FontWeight="Bold"/>
-                    <TextBlock Text="{Binding DevSpaceSubtitle}" FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,8" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding DevSpaceSubtitle}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,8" TextTrimming="CharacterEllipsis"/>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                         <TextBlock Text="{Binding DevSpaceTotalText}" FontFamily="{StaticResource MonoFont}" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
-                        <TextBlock Text="{Binding DevSpaceUnitText}" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Bottom" Margin="8,0,0,5"/>
+                        <TextBlock Text="{Binding DevSpaceUnitText}" FontSize="13" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Bottom" Margin="8,0,0,5"/>
                     </StackPanel>
                     <Grid>
-                        <TextBlock Text="Recycle Bin supported · Revalidated before deletion" FontSize="10.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
+                        <TextBlock Text="Recycle Bin supported · Revalidated before deletion" FontSize="12" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
                         <Button Content="Review Cleanup" Style="{StaticResource PrimaryButton}"
                                 IsEnabled="{Binding HasScanData}" HorizontalAlignment="Right"
                                 Command="{Binding OpenCleanupRecommendationsCommand}"
@@ -478,15 +478,15 @@
                         <TextBlock Text="Recent Alerts &amp; Growth Movers" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center"/>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
                                     Visibility="{Binding HasAlerts, Converter={StaticResource BoolToVis}}">
-                            <Button Content="Clear All" Style="{StaticResource LinkButton}" FontSize="10.5" Padding="6,0" Margin="0,0,6,0"
+                            <Button Content="Clear All" Style="{StaticResource LinkButton}" FontSize="12" Padding="6,0" Margin="0,0,6,0"
                                     Command="{Binding DismissAllAlertsCommand}" ToolTip="Dismiss all alerts"/>
                             <Border Background="{DynamicResource HealthRed}" CornerRadius="10" MinWidth="20" Height="20" Padding="6,0">
-                                <TextBlock Text="{Binding AlertCount}" FontSize="11" FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding AlertCount}" FontSize="12.5" FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                         </StackPanel>
                     </Grid>
 
-                    <TextBlock Text="No alerts — all drives healthy." FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,8,0,12"
+                    <TextBlock Text="No alerts — all drives healthy." FontSize="13" Foreground="{DynamicResource TextSecondary}" Margin="0,8,0,12"
                                Visibility="{Binding HasAlerts, Converter={StaticResource InverseBoolToVis}}"/>
 
                     <ScrollViewer MaxHeight="98" VerticalScrollBarVisibility="Auto" Visibility="{Binding HasAlerts, Converter={StaticResource BoolToVis}}">
@@ -503,15 +503,15 @@
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{Binding Icon}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13"
                                                    Foreground="{Binding IconBrush}" VerticalAlignment="Center"/>
-                                        <TextBlock Grid.Column="1" Text="{Binding Message}" FontSize="11.5" TextTrimming="CharacterEllipsis"
+                                        <TextBlock Grid.Column="1" Text="{Binding Message}" FontSize="12.5" TextTrimming="CharacterEllipsis"
                                                    ToolTip="{Binding Message}" VerticalAlignment="Center" Margin="2,0,6,0"/>
-                                        <Button Grid.Column="2" Content="{Binding ActionLabel}" Style="{StaticResource LinkButton}" FontSize="10.5" Padding="4,0" Margin="0,0,6,0"
+                                        <Button Grid.Column="2" Content="{Binding ActionLabel}" Style="{StaticResource LinkButton}" FontSize="12" Padding="4,0" Margin="0,0,6,0"
                                                 Visibility="{Binding HasAction, Converter={StaticResource BoolToVis}}"
                                                 Command="{Binding DataContext.ExecuteAlertActionCommand, ElementName=AlertsList}"
                                                 CommandParameter="{Binding}"/>
-                                        <TextBlock Grid.Column="3" Text="{Binding TimeText}" FontFamily="{StaticResource MonoFont}" FontSize="10"
+                                        <TextBlock Grid.Column="3" Text="{Binding TimeText}" FontFamily="{StaticResource MonoFont}" FontSize="11.5"
                                                    Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                        <Button Grid.Column="4" Content="&#xE8BB;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="9"
+                                        <Button Grid.Column="4" Content="&#xE8BB;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10.5"
                                                 Style="{StaticResource LinkButton}" Foreground="{DynamicResource TextMuted}" Padding="4,2"
                                                 ToolTip="Dismiss alert"
                                                 Command="{Binding DataContext.DismissAlertCommand, ElementName=AlertsList}"
@@ -523,8 +523,8 @@
                     </ScrollViewer>
 
                     <Grid Margin="0,6,0,0">
-                        <TextBlock Text="Live monitoring alerts &amp; scan insights · Stored in SQLite" FontSize="10" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
-                        <Button Content="Open Alerts" Style="{StaticResource LinkButton}" FontSize="10.5" Padding="4,0" HorizontalAlignment="Right"
+                        <TextBlock Text="Live monitoring alerts &amp; scan insights · Stored in SQLite" FontSize="11.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
+                        <Button Content="Open Alerts" Style="{StaticResource LinkButton}" FontSize="12" Padding="4,0" HorizontalAlignment="Right"
                                 Command="{Binding OpenGrowthAlertsCommand}"/>
                     </Grid>
                 </StackPanel>

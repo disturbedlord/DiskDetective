@@ -19,7 +19,7 @@
             <StackPanel Grid.Column="0">
                 <TextBlock Text="Growth Monitor" Style="{StaticResource PageTitle}"/>
                 <TextBlock Text="Continuous disk growth tracking, storage timeline, scan-to-scan diff, and configurable low-space/growth alerts."
-                           FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
+                           FontSize="13" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
             </StackPanel>
 
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -27,7 +27,7 @@
 
                 <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="2" Margin="0,0,8,0">
                     <StackPanel Orientation="Horizontal">
-                        <Button Content="Live Monitor" Padding="10,4" FontSize="11.5" BorderThickness="0"
+                        <Button Content="Live Monitor" Padding="10,4" FontSize="12.5" BorderThickness="0"
                                 Command="{Binding ShowLiveTabCommand}"
                                 AutomationProperties.AutomationId="LiveMonitorTabButton">
                             <Button.Style>
@@ -43,7 +43,7 @@
                                 </Style>
                             </Button.Style>
                         </Button>
-                        <Button Content="Scan-to-Scan Diff" Padding="10,4" FontSize="11.5" BorderThickness="0"
+                        <Button Content="Scan-to-Scan Diff" Padding="10,4" FontSize="12.5" BorderThickness="0"
                                 Command="{Binding ShowDiffTabCommand}"
                                 AutomationProperties.AutomationId="ScanDiffTabButton">
                             <Button.Style>
@@ -69,7 +69,7 @@
         <!-- ERROR BANNER -->
         <Border Grid.Row="1" Background="{DynamicResource DangerBg}" CornerRadius="6" Padding="10,7" Margin="0,0,0,10"
                 Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVis}}">
-            <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource DangerText}" FontSize="12"/>
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource DangerText}" FontSize="13"/>
         </Border>
 
         <!-- ================================================================ -->
@@ -112,13 +112,13 @@
                                 AutomationProperties.AutomationId="SnapshotNowButton"/>
                     </StackPanel>
 
-                    <TextBlock Grid.Column="1" Text="{Binding MonitoringLimitationNote}" FontSize="11"
+                    <TextBlock Grid.Column="1" Text="{Binding MonitoringLimitationNote}" FontSize="12.5"
                                Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"
                                TextTrimming="CharacterEllipsis" ToolTip="{Binding MonitoringLimitationNote}" Margin="4,0,10,0"/>
 
                     <Border Grid.Column="2" Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}"
                             BorderThickness="1" CornerRadius="4" Padding="8,3" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding MonitoringEngineText}" FontFamily="{StaticResource MonoFont}" FontSize="10.5"
+                        <TextBlock Text="{Binding MonitoringEngineText}" FontFamily="{StaticResource MonoFont}" FontSize="12"
                                    FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"/>
                     </Border>
                 </Grid>
@@ -128,30 +128,30 @@
             <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,-10,10">
                 <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0" Padding="14,10">
                     <StackPanel>
-                        <TextBlock Text="MONITORING STATUS" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                        <TextBlock Text="MONITORING STATUS" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
                         <TextBlock Text="{Binding MonitoringStateText}" FontFamily="{StaticResource MonoFont}" FontSize="19" FontWeight="Bold" Margin="0,3,0,1"/>
-                        <TextBlock Text="{Binding LastSnapshotText}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding LastSnapshotText}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0" Padding="14,10">
                     <StackPanel>
-                        <TextBlock Text="GROWTH (LAST HOUR)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                        <TextBlock Text="GROWTH (LAST HOUR)" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
                         <TextBlock Text="{Binding GrowthLastHourText}" FontFamily="{StaticResource MonoFont}" FontSize="19" FontWeight="Bold" Margin="0,3,0,1"/>
-                        <TextBlock Text="Net used-space change" FontSize="10.5" Foreground="{DynamicResource TextSecondary}"/>
+                        <TextBlock Text="Net used-space change" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0" Padding="14,10">
                     <StackPanel>
-                        <TextBlock Text="GROWTH (24 HOURS)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                        <TextBlock Text="GROWTH (24 HOURS)" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
                         <TextBlock Text="{Binding GrowthLast24HoursText}" FontFamily="{StaticResource MonoFont}" FontSize="19" FontWeight="Bold" Margin="0,3,0,1"/>
-                        <TextBlock Text="Rolling 24h snapshot delta" FontSize="10.5" Foreground="{DynamicResource TextSecondary}"/>
+                        <TextBlock Text="Rolling 24h snapshot delta" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0" Padding="14,10">
                     <StackPanel>
-                        <TextBlock Text="EVENTS CAPTURED" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                        <TextBlock Text="EVENTS CAPTURED" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
                         <TextBlock Text="{Binding EventsCapturedText}" FontFamily="{StaticResource MonoFont}" FontSize="19" FontWeight="Bold" Margin="0,3,0,1"/>
-                        <TextBlock Text="This monitoring session" FontSize="10.5" Foreground="{DynamicResource TextSecondary}"/>
+                        <TextBlock Text="This monitoring session" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
                     </StackPanel>
                 </Border>
             </UniformGrid>
@@ -175,7 +175,7 @@
                         </Grid.RowDefinitions>
                         <StackPanel Grid.Row="0" Margin="0,0,0,6">
                             <TextBlock Text="{Binding TimelineHeadingText}" FontSize="12.5" FontWeight="SemiBold"/>
-                            <TextBlock Text="Hourly drive used-space snapshots (auto-captured every 15m or ≥ 10 MB change)" FontSize="10" Foreground="{DynamicResource TextMuted}"/>
+                            <TextBlock Text="Hourly drive used-space snapshots (auto-captured every 15m or ≥ 10 MB change)" FontSize="11.5" Foreground="{DynamicResource TextMuted}"/>
                         </StackPanel>
                         <controls:GrowthTimelineChart Grid.Row="1" Points="{Binding TimelinePoints}"/>
                     </Grid>
@@ -199,10 +199,10 @@
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
                                             <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                                                <TextBlock Text="{Binding Name}" FontSize="11.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding DirectoryPath}"/>
-                                                <TextBlock Text="{Binding EventsText}" FontSize="10" Foreground="{DynamicResource TextMuted}"/>
+                                                <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding DirectoryPath}"/>
+                                                <TextBlock Text="{Binding EventsText}" FontSize="11.5" Foreground="{DynamicResource TextMuted}"/>
                                             </StackPanel>
-                                            <TextBlock Grid.Column="1" Text="{Binding NetAddedText}" FontFamily="{StaticResource MonoFont}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding NetAddedText}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
                                         </Grid>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
@@ -228,8 +228,8 @@
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="{Binding ExtensionLabel}" FontFamily="{StaticResource MonoFont}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                            <TextBlock Grid.Column="1" Text="{Binding NetAddedText}" FontFamily="{StaticResource MonoFont}" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="0" Text="{Binding ExtensionLabel}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding NetAddedText}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
                                         </Grid>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
@@ -249,13 +249,13 @@
                 <Grid Grid.Row="0" Margin="0,0,0,6">
                     <TextBlock Text="{Binding LiveGrowthSectionHeadingText}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <TextBlock Text="Min size:" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0"
+                        <TextBlock Text="Min size:" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0"
                                    Visibility="{Binding IsLiveTableView, Converter={StaticResource BoolToVis}}"/>
                         <ComboBox Width="105" Margin="0,0,8,0" ItemsSource="{Binding LiveMinSizeOptions}" SelectedItem="{Binding SelectedLiveMinSize, Mode=TwoWay}"
                                   Visibility="{Binding IsLiveTableView, Converter={StaticResource BoolToVis}}"/>
                         <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="2">
                             <StackPanel Orientation="Horizontal">
-                                <Button Content="Treemap" Padding="9,3" FontSize="11" BorderThickness="0" Command="{Binding ShowLiveTreemapCommand}">
+                                <Button Content="Treemap" Padding="9,3" FontSize="12.5" BorderThickness="0" Command="{Binding ShowLiveTreemapCommand}">
                                     <Button.Style>
                                         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                             <Setter Property="Background" Value="Transparent"/>
@@ -269,7 +269,7 @@
                                         </Style>
                                     </Button.Style>
                                 </Button>
-                                <Button Content="Table" Padding="9,3" FontSize="11" BorderThickness="0" Command="{Binding ShowLiveTableCommand}">
+                                <Button Content="Table" Padding="9,3" FontSize="12.5" BorderThickness="0" Command="{Binding ShowLiveTableCommand}">
                                     <Button.Style>
                                         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                             <Setter Property="Background" Value="Transparent"/>
@@ -321,9 +321,9 @@
                                                           CommandParameter="{Binding}"/>
                                         </Border.InputBindings>
                                         <StackPanel Visibility="{Binding ShowLabels, Converter={StaticResource BoolToVis}}">
-                                            <TextBlock Text="{Binding Name}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding TextBrush}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" Foreground="{Binding TextBrush}" TextTrimming="CharacterEllipsis"/>
                                             <TextBlock Text="{Binding DeltaDisplay}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" FontWeight="Bold" Foreground="{Binding TextBrush}"/>
-                                            <TextBlock Text="{Binding ShareText}" FontSize="9" Foreground="{DynamicResource TextSecondary}"
+                                            <TextBlock Text="{Binding ShareText}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}"
                                                        Visibility="{Binding ShowShare, Converter={StaticResource BoolToVis}}" TextTrimming="CharacterEllipsis"/>
                                         </StackPanel>
                                     </Border>
@@ -341,8 +341,8 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                                <TextBlock Text="{Binding SelectedLiveTreemapTile.DirectoryPath}" FontFamily="{StaticResource MonoFont}" FontSize="10.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                                <TextBlock FontSize="10.5" Foreground="{DynamicResource TextSecondary}">
+                                <TextBlock Text="{Binding SelectedLiveTreemapTile.DirectoryPath}" FontFamily="{StaticResource MonoFont}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondary}">
                                     <Run Text="{Binding SelectedLiveTreemapTile.DeltaDisplay, Mode=OneWay}"/>
                                     <Run Text="  ·  "/>
                                     <Run Text="{Binding SelectedLiveTreemapTile.EventsText, Mode=OneWay}"/>
@@ -392,10 +392,10 @@
             <Grid Grid.Row="0" Margin="0,0,0,10">
                 <WrapPanel VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Margin="0,0,12,4" VerticalAlignment="Center">
-                        <TextBlock Text="Min change:" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Text="Min change:" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                         <ComboBox Width="110" ItemsSource="{Binding ThresholdOptions}" SelectedItem="{Binding SelectedThreshold, Mode=TwoWay}"/>
                     </StackPanel>
-                    <TextBlock Text="{Binding ComparisonWindowText}" FontSize="11.5" FontFamily="{StaticResource MonoFont}"
+                    <TextBlock Text="{Binding ComparisonWindowText}" FontSize="12.5" FontFamily="{StaticResource MonoFont}"
                                Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="4,0,0,4"/>
                 </WrapPanel>
                 <Button Content="Scan Drive Now" Command="{Binding ScanSelectedDriveCommand}"
@@ -417,21 +417,21 @@
 
                 <Border Grid.Column="0" Style="{StaticResource CardBorder}" Padding="14,10">
                     <StackPanel>
-                        <TextBlock Text="COMPARING SCANS" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                        <TextBlock Text="COMPARING SCANS" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
                         <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                            <TextBlock Text="Latest:" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Width="54"/>
-                            <TextBlock Text="{Binding LatestScanText}" FontSize="11.5" FontFamily="{StaticResource MonoFont}" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="Latest:" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Width="54"/>
+                            <TextBlock Text="{Binding LatestScanText}" FontSize="12.5" FontFamily="{StaticResource MonoFont}" Foreground="{DynamicResource TextPrimary}"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                            <TextBlock Text="Previous:" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Width="54"/>
-                            <TextBlock Text="{Binding PreviousScanText}" FontSize="11.5" FontFamily="{StaticResource MonoFont}" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="Previous:" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Width="54"/>
+                            <TextBlock Text="{Binding PreviousScanText}" FontSize="12.5" FontFamily="{StaticResource MonoFont}" Foreground="{DynamicResource TextPrimary}"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>
 
                 <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="14,10">
                     <StackPanel>
-                        <TextBlock Text="NET DRIVE CHANGE" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                        <TextBlock Text="NET DRIVE CHANGE" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
                         <TextBlock Text="{Binding NetDeltaText}" FontSize="20" FontWeight="Bold" FontFamily="{StaticResource MonoFont}" Margin="0,3,0,0">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
@@ -447,23 +447,23 @@
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
-                        <TextBlock Text="{Binding NetDeltaPercentText}" FontSize="11" FontFamily="{StaticResource MonoFont}" Foreground="{DynamicResource TextSecondary}"/>
+                        <TextBlock Text="{Binding NetDeltaPercentText}" FontSize="12.5" FontFamily="{StaticResource MonoFont}" Foreground="{DynamicResource TextSecondary}"/>
                     </StackPanel>
                 </Border>
 
                 <Border Grid.Column="4" Style="{StaticResource CardBorder}" Padding="14,10">
                     <StackPanel>
-                        <TextBlock Text="GROWING / NEW" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                        <TextBlock Text="GROWING / NEW" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
                         <TextBlock Text="{Binding GrowingBytesText}" FontSize="20" FontWeight="Bold" FontFamily="{StaticResource MonoFont}" Foreground="{DynamicResource HealthRed}" Margin="0,3,0,0"/>
-                        <TextBlock Text="{Binding GrowingSummaryText}" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                        <TextBlock Text="{Binding GrowingSummaryText}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}"/>
                     </StackPanel>
                 </Border>
 
                 <Border Grid.Column="6" Style="{StaticResource CardBorder}" Padding="14,10">
                     <StackPanel>
-                        <TextBlock Text="SHRANK / REMOVED" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                        <TextBlock Text="SHRANK / REMOVED" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
                         <TextBlock Text="{Binding ShrinkingBytesText}" FontSize="20" FontWeight="Bold" FontFamily="{StaticResource MonoFont}" Foreground="{DynamicResource HealthGreen}" Margin="0,3,0,0"/>
-                        <TextBlock Text="{Binding ShrinkingSummaryText}" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                        <TextBlock Text="{Binding ShrinkingSummaryText}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}"/>
                     </StackPanel>
                 </Border>
             </Grid>
@@ -493,7 +493,7 @@
 
                 <Grid Grid.Row="0" Margin="0,0,0,8">
                     <StackPanel Orientation="Horizontal">
-                        <Button Content="{Binding GrowingTabLabel}" Command="{Binding SwitchTabCommand}" CommandParameter="Growing" Padding="12,5" Margin="0,0,6,0" FontSize="11.5">
+                        <Button Content="{Binding GrowingTabLabel}" Command="{Binding SwitchTabCommand}" CommandParameter="Growing" Padding="12,5" Margin="0,0,6,0" FontSize="12.5">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                     <Style.Triggers>
@@ -507,7 +507,7 @@
                                 </Style>
                             </Button.Style>
                         </Button>
-                        <Button Content="{Binding ShrinkingTabLabel}" Command="{Binding SwitchTabCommand}" CommandParameter="Shrinking" Padding="12,5" FontSize="11.5">
+                        <Button Content="{Binding ShrinkingTabLabel}" Command="{Binding SwitchTabCommand}" CommandParameter="Shrinking" Padding="12,5" FontSize="12.5">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                     <Style.Triggers>
@@ -525,7 +525,7 @@
 
                     <Border HorizontalAlignment="Right" Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="2">
                         <StackPanel Orientation="Horizontal">
-                            <Button Content="Treemap" Padding="10,3.5" FontSize="11" BorderThickness="0" Command="{Binding ShowDiffTreemapCommand}"
+                            <Button Content="Treemap" Padding="10,3.5" FontSize="12.5" BorderThickness="0" Command="{Binding ShowDiffTreemapCommand}"
                                     AutomationProperties.AutomationId="GrowthTreemapToggleButton">
                                 <Button.Style>
                                     <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -540,7 +540,7 @@
                                     </Style>
                                 </Button.Style>
                             </Button>
-                            <Button Content="Table" Padding="10,3.5" FontSize="11" BorderThickness="0" Command="{Binding ShowDiffTableCommand}">
+                            <Button Content="Table" Padding="10,3.5" FontSize="12.5" BorderThickness="0" Command="{Binding ShowDiffTableCommand}">
                                 <Button.Style>
                                     <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                         <Setter Property="Background" Value="Transparent"/>
@@ -591,9 +591,9 @@
                                                           CommandParameter="{Binding}"/>
                                         </Border.InputBindings>
                                         <StackPanel Visibility="{Binding ShowLabels, Converter={StaticResource BoolToVis}}">
-                                            <TextBlock Text="{Binding Name}" FontSize="11.5" FontWeight="SemiBold" Foreground="{Binding TextBrush}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" Foreground="{Binding TextBrush}" TextTrimming="CharacterEllipsis"/>
                                             <TextBlock Text="{Binding DeltaDisplay}" FontFamily="{StaticResource MonoFont}" FontSize="14" FontWeight="Bold" Foreground="{Binding TextBrush}" Margin="0,2,0,0"/>
-                                            <TextBlock Text="{Binding SharePercentText}" FontSize="9.5" Foreground="{DynamicResource TextSecondary}"
+                                            <TextBlock Text="{Binding SharePercentText}" FontSize="11" Foreground="{DynamicResource TextSecondary}"
                                                        Visibility="{Binding ShowShare, Converter={StaticResource BoolToVis}}" TextTrimming="CharacterEllipsis"/>
                                         </StackPanel>
                                     </Border>
@@ -613,11 +613,11 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
-                                <TextBlock Text="{Binding SelectedGrowthTile.FullPath}" FontFamily="{StaticResource MonoFont}" FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding SelectedGrowthTile.FullPath}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                 <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                                    <TextBlock Text="{Binding SelectedGrowthTile.DeltaDisplay}" FontFamily="{StaticResource MonoFont}" FontSize="11" FontWeight="Bold" Margin="0,0,8,0"/>
-                                    <TextBlock Text="{Binding SelectedGrowthTile.SharePercentText}" FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="0,0,10,0"/>
-                                    <Button Content="Copy Cmd" Style="{StaticResource LinkButton}" FontSize="10.5" Padding="4,0"
+                                    <TextBlock Text="{Binding SelectedGrowthTile.DeltaDisplay}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" FontWeight="Bold" Margin="0,0,8,0"/>
+                                    <TextBlock Text="{Binding SelectedGrowthTile.SharePercentText}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,0,10,0"/>
+                                    <Button Content="Copy Cmd" Style="{StaticResource LinkButton}" FontSize="12" Padding="4,0"
                                             Visibility="{Binding SelectedGrowthTile.Row.HasSuggestedCommand, Converter={StaticResource BoolToVis}}"
                                             Command="{Binding CopyCommandCommand}" CommandParameter="{Binding SelectedGrowthTile.Row.SuggestedCommand}"/>
                                 </StackPanel>
@@ -648,7 +648,7 @@
                         <DataGridTemplateColumn Header="DELTA" Width="92" SortMemberPath="Item.DeltaBytes">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding DeltaDisplay}" FontFamily="{StaticResource MonoFont}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding DeltaDisplay}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Foreground" Value="{DynamicResource HealthGreen}"/>
@@ -680,7 +680,7 @@
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
-                                        <TextBlock Text="{Binding PercentDisplay}" FontFamily="{StaticResource MonoFont}" FontSize="10.5" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding PercentDisplay}" FontFamily="{StaticResource MonoFont}" FontSize="12" FontWeight="SemiBold"/>
                                     </Border>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
@@ -691,9 +691,9 @@
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
                                                 Visibility="{Binding HasSuggestedCommand, Converter={StaticResource BoolToVis}}">
-                                        <TextBlock Text="{Binding SuggestedCommand}" FontFamily="{StaticResource MonoFont}" FontSize="10"
+                                        <TextBlock Text="{Binding SuggestedCommand}" FontFamily="{StaticResource MonoFont}" FontSize="11.5"
                                                    TextTrimming="CharacterEllipsis" MaxWidth="92" VerticalAlignment="Center" ToolTip="{Binding SuggestedCommand}"/>
-                                        <Button Content="Copy" Padding="6,1" FontSize="10" Margin="4,0,0,0"
+                                        <Button Content="Copy" Padding="6,1" FontSize="11.5" Margin="4,0,0,0"
                                                 Command="{Binding DataContext.CopyCommandCommand, ElementName=GrowthGrid}"
                                                 CommandParameter="{Binding SuggestedCommand}"/>
                                     </StackPanel>
@@ -704,11 +704,11 @@
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Button Content="Inspect" Padding="6,2" FontSize="10.5" Margin="0,0,4,0"
+                                        <Button Content="Inspect" Padding="6,2" FontSize="12" Margin="0,0,4,0"
                                                 IsEnabled="{Binding CanInspect}"
                                                 Command="{Binding DataContext.InspectInAnalyzerCommand, ElementName=GrowthGrid}"
                                                 CommandParameter="{Binding}"/>
-                                        <Button Content="Open" Padding="6,2" FontSize="10.5"
+                                        <Button Content="Open" Padding="6,2" FontSize="12"
                                                 Command="{Binding DataContext.OpenInExplorerCommand, ElementName=GrowthGrid}"
                                                 CommandParameter="{Binding}"/>
                                     </StackPanel>
@@ -723,7 +723,7 @@
                     <TextBlock Text="{Binding TableEmptyMessage}" FontSize="13" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center"/>
                 </Border>
 
-                <TextBlock Grid.Row="2" Text="{Binding SnapshotCoverageNote}" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="2,8,0,0" TextWrapping="Wrap"/>
+                <TextBlock Grid.Row="2" Text="{Binding SnapshotCoverageNote}" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="2,8,0,0" TextWrapping="Wrap"/>
             </Grid>
         </Grid>
 

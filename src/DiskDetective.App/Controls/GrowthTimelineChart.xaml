@@ -6,7 +6,7 @@
         <Canvas x:Name="ChartCanvas" ClipToBounds="True" SizeChanged="ChartCanvas_SizeChanged"/>
         <TextBlock x:Name="EmptyText"
                    Text="Start monitoring or click 'Snapshot Now' to plot storage usage over time."
-                   FontSize="12"
+                   FontSize="13"
                    Foreground="{DynamicResource TextMuted}"
                    HorizontalAlignment="Center"
                    VerticalAlignment="Center"

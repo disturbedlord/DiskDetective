@@ -20,7 +20,7 @@
 
                 <StackPanel Grid.Column="0">
                     <TextBlock Text="Cleanup Recommendations" Style="{StaticResource PageTitle}"/>
-                    <TextBlock Text="{Binding StatusMessage}" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding StatusMessage}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -29,7 +29,7 @@
                     <!-- Sub-tab segmented toggle -->
                     <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="2" Margin="0,0,8,0">
                         <StackPanel Orientation="Horizontal">
-                            <Button Content="Candidates" Padding="10,4" FontSize="11.5" BorderThickness="0"
+                            <Button Content="Candidates" Padding="10,4" FontSize="12.5" BorderThickness="0"
                                     Command="{Binding ShowItemsTabCommand}"
                                     AutomationProperties.AutomationId="ClassifiedItemsTabButton">
                                 <Button.Style>
@@ -45,7 +45,7 @@
                                     </Style>
                                 </Button.Style>
                             </Button>
-                            <Button Content="History" Padding="10,4" FontSize="11.5" BorderThickness="0"
+                            <Button Content="History" Padding="10,4" FontSize="12.5" BorderThickness="0"
                                     Command="{Binding ShowHistoryTabCommand}"
                                     AutomationProperties.AutomationId="CleanupHistoryTabButton">
                                 <Button.Style>
@@ -61,7 +61,7 @@
                                     </Style>
                                 </Button.Style>
                             </Button>
-                            <Button Content="Rules" Padding="10,4" FontSize="11.5" BorderThickness="0"
+                            <Button Content="Rules" Padding="10,4" FontSize="12.5" BorderThickness="0"
                                     Command="{Binding ShowRulesTabCommand}"
                                     AutomationProperties.AutomationId="ClassificationRulesTabButton">
                                 <Button.Style>
@@ -117,9 +117,9 @@
                             <MouseBinding MouseAction="LeftClick" Command="{Binding SetFilterCommand}" CommandParameter="SafeToDelete"/>
                         </Border.InputBindings>
                         <StackPanel>
-                            <TextBlock Text="SAFE TO DELETE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BadgeGreenText}"/>
+                            <TextBlock Text="SAFE TO DELETE" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource BadgeGreenText}"/>
                             <TextBlock Text="{Binding SafeTotalText}" FontFamily="{StaticResource MonoFont}" FontSize="21" FontWeight="Bold" Margin="0,3,0,1"/>
-                            <TextBlock Text="{Binding SafeCountText}" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                            <TextBlock Text="{Binding SafeCountText}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}"/>
                         </StackPanel>
                     </Border>
 
@@ -128,9 +128,9 @@
                             <MouseBinding MouseAction="LeftClick" Command="{Binding SetFilterCommand}" CommandParameter="ReviewBeforeDeleting"/>
                         </Border.InputBindings>
                         <StackPanel>
-                            <TextBlock Text="REVIEW BEFORE DELETING" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BadgeAmberText}"/>
+                            <TextBlock Text="REVIEW BEFORE DELETING" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource BadgeAmberText}"/>
                             <TextBlock Text="{Binding ReviewTotalText}" FontFamily="{StaticResource MonoFont}" FontSize="21" FontWeight="Bold" Margin="0,3,0,1"/>
-                            <TextBlock Text="{Binding ReviewCountText}" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                            <TextBlock Text="{Binding ReviewCountText}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}"/>
                         </StackPanel>
                     </Border>
 
@@ -139,9 +139,9 @@
                             <MouseBinding MouseAction="LeftClick" Command="{Binding SetFilterCommand}" CommandParameter="StaleBuilds"/>
                         </Border.InputBindings>
                         <StackPanel>
-                            <TextBlock Text="STALE BUILDS (&gt; 3 MO)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                            <TextBlock Text="STALE BUILDS (&gt; 3 MO)" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                             <TextBlock Text="{Binding StaleTotalText}" FontFamily="{StaticResource MonoFont}" FontSize="21" FontWeight="Bold" Margin="0,3,0,1"/>
-                            <TextBlock Text="{Binding StaleCountText}" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                            <TextBlock Text="{Binding StaleCountText}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}"/>
                         </StackPanel>
                     </Border>
 
@@ -150,9 +150,9 @@
                             <MouseBinding MouseAction="LeftClick" Command="{Binding SetFilterCommand}" CommandParameter="Protected"/>
                         </Border.InputBindings>
                         <StackPanel>
-                            <TextBlock Text="PROTECTED (BLOCKED)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BadgeRedText}"/>
+                            <TextBlock Text="PROTECTED (BLOCKED)" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource BadgeRedText}"/>
                             <TextBlock Text="{Binding ProtectedTotalText}" FontFamily="{StaticResource MonoFont}" FontSize="21" FontWeight="Bold" Margin="0,3,0,1"/>
-                            <TextBlock Text="{Binding ProtectedCountText}" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                            <TextBlock Text="{Binding ProtectedCountText}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}"/>
                         </StackPanel>
                     </Border>
                 </UniformGrid>
@@ -165,7 +165,7 @@
                     </Grid.ColumnDefinitions>
 
                     <WrapPanel Grid.Column="0" VerticalAlignment="Center">
-                        <Button Content="All" Padding="10,4" Margin="0,0,6,0" FontSize="11.5" Command="{Binding SetFilterCommand}" CommandParameter="All">
+                        <Button Content="All" Padding="10,4" Margin="0,0,6,0" FontSize="12.5" Command="{Binding SetFilterCommand}" CommandParameter="All">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                     <Style.Triggers>
@@ -177,7 +177,7 @@
                                 </Style>
                             </Button.Style>
                         </Button>
-                        <Button Content="Safe to Delete" Padding="10,4" Margin="0,0,6,0" FontSize="11.5" Command="{Binding SetFilterCommand}" CommandParameter="SafeToDelete">
+                        <Button Content="Safe to Delete" Padding="10,4" Margin="0,0,6,0" FontSize="12.5" Command="{Binding SetFilterCommand}" CommandParameter="SafeToDelete">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                     <Style.Triggers>
@@ -189,7 +189,7 @@
                                 </Style>
                             </Button.Style>
                         </Button>
-                        <Button Content="Review Before Deleting" Padding="10,4" Margin="0,0,6,0" FontSize="11.5" Command="{Binding SetFilterCommand}" CommandParameter="ReviewBeforeDeleting">
+                        <Button Content="Review Before Deleting" Padding="10,4" Margin="0,0,6,0" FontSize="12.5" Command="{Binding SetFilterCommand}" CommandParameter="ReviewBeforeDeleting">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                     <Style.Triggers>
@@ -201,7 +201,7 @@
                                 </Style>
                             </Button.Style>
                         </Button>
-                        <Button Content="Stale Builds (&gt; 3 mo)" Padding="10,4" Margin="0,0,6,0" FontSize="11.5" Command="{Binding SetFilterCommand}" CommandParameter="StaleBuilds">
+                        <Button Content="Stale Builds (&gt; 3 mo)" Padding="10,4" Margin="0,0,6,0" FontSize="12.5" Command="{Binding SetFilterCommand}" CommandParameter="StaleBuilds">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                     <Style.Triggers>
@@ -213,7 +213,7 @@
                                 </Style>
                             </Button.Style>
                         </Button>
-                        <Button Content="Protected" Padding="10,4" Margin="0,0,6,0" FontSize="11.5" Command="{Binding SetFilterCommand}" CommandParameter="Protected">
+                        <Button Content="Protected" Padding="10,4" Margin="0,0,6,0" FontSize="12.5" Command="{Binding SetFilterCommand}" CommandParameter="Protected">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                     <Style.Triggers>
@@ -225,7 +225,7 @@
                                 </Style>
                             </Button.Style>
                         </Button>
-                        <Button Content="Unknown" Padding="10,4" Margin="0,0,6,0" FontSize="11.5" Command="{Binding SetFilterCommand}" CommandParameter="Unknown">
+                        <Button Content="Unknown" Padding="10,4" Margin="0,0,6,0" FontSize="12.5" Command="{Binding SetFilterCommand}" CommandParameter="Unknown">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                     <Style.Triggers>
@@ -249,7 +249,7 @@
                         Visibility="{Binding HasScanData, Converter={StaticResource InverseBoolToVis}}">
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                         <TextBlock Text="No completed scan for this drive yet." FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                        <TextBlock Text="Run a scan from Overview to generate deletability classifications." FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,6,0,0" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Run a scan from Overview to generate deletability classifications." FontSize="13" Foreground="{DynamicResource TextSecondary}" Margin="0,6,0,0" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Border>
 
@@ -292,7 +292,7 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <Border Background="{Binding BadgeBg}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding CategoryLabel}" FontSize="9.5" FontWeight="Bold" Foreground="{Binding BadgeFg}"/>
+                                                <TextBlock Text="{Binding CategoryLabel}" FontSize="11" FontWeight="Bold" Foreground="{Binding BadgeFg}"/>
                                             </Border>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
@@ -303,13 +303,13 @@
                                         <DataTemplate>
                                             <StackPanel Margin="0,3">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12"/>
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13"/>
                                                     <Border Background="{DynamicResource BadgeAmberBg}" CornerRadius="3" Padding="4,1" Margin="6,0,0,0"
                                                             Visibility="{Binding IsStaleBuild, Converter={StaticResource BoolToVis}}">
                                                         <TextBlock Text="STALE" FontSize="8.5" FontWeight="Bold" Foreground="{DynamicResource BadgeAmberText}"/>
                                                     </Border>
                                                 </StackPanel>
-                                                <TextBlock Text="{Binding FullPath}" FontFamily="{StaticResource MonoFont}" FontSize="10" Foreground="{DynamicResource TextMuted}"/>
+                                                <TextBlock Text="{Binding FullPath}" FontFamily="{StaticResource MonoFont}" FontSize="11.5" Foreground="{DynamicResource TextMuted}"/>
                                             </StackPanel>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
@@ -352,7 +352,7 @@
                                 <DataGridTemplateColumn Header="" Width="68" CanUserSort="False">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <Button Content="Explorer" Style="{StaticResource LinkButton}" FontSize="11"
+                                            <Button Content="Explorer" Style="{StaticResource LinkButton}" FontSize="12.5"
                                                     ToolTip="Open in Windows Explorer (or double-click row)"
                                                     HorizontalAlignment="Center" VerticalAlignment="Center"
                                                     Command="{Binding DataContext.OpenInExplorerCommand, ElementName=CandidatesGrid}"
@@ -370,73 +370,73 @@
                             <StackPanel Visibility="{Binding SelectedItem, Converter={StaticResource NullToVis}}">
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                     <Border Background="{Binding SelectedItem.BadgeBg}" CornerRadius="4" Padding="8,3">
-                                        <TextBlock Text="{Binding SelectedItem.CategoryLongLabel}" FontSize="10.5" FontWeight="Bold" Foreground="{Binding SelectedItem.BadgeFg}"/>
+                                        <TextBlock Text="{Binding SelectedItem.CategoryLongLabel}" FontSize="12" FontWeight="Bold" Foreground="{Binding SelectedItem.BadgeFg}"/>
                                     </Border>
                                     <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="4" Padding="6,3" Margin="6,0,0,0">
-                                        <TextBlock Text="{Binding SelectedItem.ConfidenceText}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"/>
+                                        <TextBlock Text="{Binding SelectedItem.ConfidenceText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"/>
                                     </Border>
                                 </StackPanel>
 
                                 <TextBlock Text="{Binding SelectedItem.Name}" FontSize="15" FontWeight="Bold" TextWrapping="Wrap"/>
-                                <TextBlock Text="{Binding SelectedItem.FullPath}" FontFamily="{StaticResource MonoFont}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,8"/>
+                                <TextBlock Text="{Binding SelectedItem.FullPath}" FontFamily="{StaticResource MonoFont}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,8"/>
 
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                    <Button Content="Open in Explorer" Padding="10,4" FontSize="11" Margin="0,0,6,0"
+                                    <Button Content="Open in Explorer" Padding="10,4" FontSize="12.5" Margin="0,0,6,0"
                                             Command="{Binding OpenInExplorerCommand}" CommandParameter="{Binding SelectedItem.FullPath}"/>
-                                    <Button Content="Inspect in Analyzer" Style="{StaticResource LinkButton}" FontSize="11"
+                                    <Button Content="Inspect in Analyzer" Style="{StaticResource LinkButton}" FontSize="12.5"
                                             Command="{Binding InspectInAnalyzerCommand}" CommandParameter="{Binding SelectedItem}"/>
                                 </StackPanel>
 
                                 <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,12">
                                     <UniformGrid Columns="2">
                                         <StackPanel Margin="0,0,0,4">
-                                            <TextBlock Text="ALLOCATED" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                                            <TextBlock Text="ALLOCATED" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
                                             <TextBlock Text="{Binding SelectedItem.AllocatedText}" FontFamily="{StaticResource MonoFont}" FontSize="13" FontWeight="Bold"/>
                                         </StackPanel>
                                         <StackPanel Margin="0,0,0,4">
-                                            <TextBlock Text="LOGICAL" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                                            <TextBlock Text="LOGICAL" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
                                             <TextBlock Text="{Binding SelectedItem.LogicalText}" FontFamily="{StaticResource MonoFont}" FontSize="13" FontWeight="Bold"/>
                                         </StackPanel>
                                         <StackPanel>
-                                            <TextBlock Text="FILES" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
-                                            <TextBlock Text="{Binding SelectedItem.FileCountText}" FontFamily="{StaticResource MonoFont}" FontSize="12"/>
+                                            <TextBlock Text="FILES" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                                            <TextBlock Text="{Binding SelectedItem.FileCountText}" FontFamily="{StaticResource MonoFont}" FontSize="13"/>
                                         </StackPanel>
                                         <StackPanel>
-                                            <TextBlock Text="LAST MODIFIED" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
-                                            <TextBlock Text="{Binding SelectedItem.ModifiedText}" FontFamily="{StaticResource MonoFont}" FontSize="11"/>
+                                            <TextBlock Text="LAST MODIFIED" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                                            <TextBlock Text="{Binding SelectedItem.ModifiedText}" FontFamily="{StaticResource MonoFont}" FontSize="12.5"/>
                                         </StackPanel>
                                     </UniformGrid>
                                 </Border>
 
-                                <TextBlock Text="Matched Rule" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
-                                <TextBlock Text="{Binding SelectedItem.RuleName}" FontSize="12" FontWeight="SemiBold" Margin="0,2,0,10" TextWrapping="Wrap"/>
+                                <TextBlock Text="Matched Rule" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                                <TextBlock Text="{Binding SelectedItem.RuleName}" FontSize="13" FontWeight="SemiBold" Margin="0,2,0,10" TextWrapping="Wrap"/>
 
-                                <TextBlock Text="Why this classification" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
-                                <TextBlock Text="{Binding SelectedItem.Reason}" FontSize="12" Margin="0,2,0,10" TextWrapping="Wrap"/>
+                                <TextBlock Text="Why this classification" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                                <TextBlock Text="{Binding SelectedItem.Reason}" FontSize="13" Margin="0,2,0,10" TextWrapping="Wrap"/>
 
-                                <TextBlock Text="Potential consequences" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
-                                <TextBlock Text="{Binding SelectedItem.Consequences}" FontSize="12" Margin="0,2,0,10" TextWrapping="Wrap"/>
+                                <TextBlock Text="Potential consequences" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                                <TextBlock Text="{Binding SelectedItem.Consequences}" FontSize="13" Margin="0,2,0,10" TextWrapping="Wrap"/>
 
-                                <TextBlock Text="Recommended action" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
-                                <TextBlock Text="{Binding SelectedItem.RecommendedAction}" FontSize="12" Margin="0,2,0,10" TextWrapping="Wrap"/>
+                                <TextBlock Text="Recommended action" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                                <TextBlock Text="{Binding SelectedItem.RecommendedAction}" FontSize="13" Margin="0,2,0,10" TextWrapping="Wrap"/>
 
                                 <StackPanel Visibility="{Binding SelectedItem.HasSuggestedCommand, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12">
-                                    <TextBlock Text="Suggested command" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Suggested command" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
                                     <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="5" Padding="8,6">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="{Binding SelectedItem.SuggestedCommand}" FontFamily="{StaticResource MonoFont}" FontSize="10.5" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                                            <Button Grid.Column="1" Content="Copy" Style="{StaticResource LinkButton}" FontSize="10.5" Margin="6,0,0,0"
+                                            <TextBlock Grid.Column="0" Text="{Binding SelectedItem.SuggestedCommand}" FontFamily="{StaticResource MonoFont}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                            <Button Grid.Column="1" Content="Copy" Style="{StaticResource LinkButton}" FontSize="12" Margin="6,0,0,0"
                                                     Command="{Binding CopyCommandCommand}" CommandParameter="{Binding SelectedItem.SuggestedCommand}"/>
                                         </Grid>
                                     </Border>
                                 </StackPanel>
 
                                 <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="5" Padding="8,6" Margin="0,0,0,12">
-                                    <TextBlock Text="{Binding SelectedItem.DeletionStatusText}" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding SelectedItem.DeletionStatusText}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
                                 </Border>
 
                                 <StackPanel Orientation="Horizontal">
@@ -461,19 +461,19 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Content="Select All Safe" Padding="10,5" FontSize="11.5" Margin="0,0,6,0"
+                            <Button Content="Select All Safe" Padding="10,5" FontSize="12.5" Margin="0,0,6,0"
                                     Command="{Binding SelectAllSafeCommand}"
                                     ToolTip="Select all eligible Safe to Delete items in the current view"
                                     AutomationProperties.AutomationId="SelectAllSafeButton"/>
-                            <Button Content="Select All Stale" Padding="10,5" FontSize="11.5" Margin="0,0,6,0"
+                            <Button Content="Select All Stale" Padding="10,5" FontSize="12.5" Margin="0,0,6,0"
                                     Command="{Binding SelectAllStaleCommand}"
                                     ToolTip="Select all eligible stale build folders (> 3 months unused) in the current view"
                                     AutomationProperties.AutomationId="SelectAllStaleButton"/>
-                            <Button Content="Select All" Padding="10,5" FontSize="11.5" Margin="0,0,6,0"
+                            <Button Content="Select All" Padding="10,5" FontSize="12.5" Margin="0,0,6,0"
                                     Command="{Binding SelectAllEligibleCommand}"
                                     ToolTip="Select all eligible cleanup candidates in the current view (Protected &amp; Unknown items are never selected)"
                                     AutomationProperties.AutomationId="SelectAllEligibleButton"/>
-                            <Button Content="Clear" Style="{StaticResource LinkButton}" FontSize="11.5"
+                            <Button Content="Clear" Style="{StaticResource LinkButton}" FontSize="12.5"
                                     Command="{Binding ClearCleanupSelectionCommand}"/>
                         </StackPanel>
 
@@ -481,7 +481,7 @@
                             <TextBlock Text="{Binding SelectedCleanupCount, StringFormat='{}{0} selected'}" FontWeight="SemiBold" FontSize="12.5"/>
                             <TextBlock Text="  ·  " Foreground="{DynamicResource TextMuted}"/>
                             <TextBlock Text="{Binding SelectedCleanupBytesText}" FontFamily="{StaticResource MonoFont}" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource AccentBrush}"/>
-                            <TextBlock Text=" recoverable" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+                            <TextBlock Text=" recoverable" FontSize="13" Foreground="{DynamicResource TextSecondary}"/>
                         </StackPanel>
 
                         <Button Grid.Column="2" Content="Preview Cleanup" Style="{StaticResource PrimaryButton}"
@@ -503,11 +503,11 @@
                     <Grid>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <StackPanel Margin="0,0,28,0">
-                                <TextBlock Text="TOTAL SPACE RECLAIMED" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BadgeGreenText}"/>
+                                <TextBlock Text="TOTAL SPACE RECLAIMED" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource BadgeGreenText}"/>
                                 <TextBlock Text="{Binding TotalReclaimedHistoryText}" FontFamily="{StaticResource MonoFont}" FontSize="24" FontWeight="Bold" Margin="0,2,0,0"/>
                             </StackPanel>
                             <StackPanel>
-                                <TextBlock Text="AUDIT RECORDS" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                                <TextBlock Text="AUDIT RECORDS" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
                                 <TextBlock Text="{Binding HistoryCount, StringFormat='{}{0:N0} entries'}" FontFamily="{StaticResource MonoFont}" FontSize="18" FontWeight="Bold" Margin="0,5,0,0"/>
                             </StackPanel>
                         </StackPanel>
@@ -544,7 +544,7 @@
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Border Background="{Binding BadgeBg}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding StatusLabel}" FontSize="9.5" FontWeight="Bold" Foreground="{Binding BadgeFg}"/>
+                                            <TextBlock Text="{Binding StatusLabel}" FontSize="11" FontWeight="Bold" Foreground="{Binding BadgeFg}"/>
                                         </Border>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
@@ -563,8 +563,8 @@
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel Margin="0,3">
-                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12"/>
-                                            <TextBlock Text="{Binding FullPath}" FontFamily="{StaticResource MonoFont}" FontSize="10" Foreground="{DynamicResource TextMuted}"/>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13"/>
+                                            <TextBlock Text="{Binding FullPath}" FontFamily="{StaticResource MonoFont}" FontSize="11.5" Foreground="{DynamicResource TextMuted}"/>
                                         </StackPanel>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
@@ -633,7 +633,7 @@
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Border Background="{Binding BadgeBg}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left">
-                                            <TextBlock Text="{Binding CategoryLabel}" FontSize="9.5" FontWeight="Bold" Foreground="{Binding BadgeFg}"/>
+                                            <TextBlock Text="{Binding CategoryLabel}" FontSize="11" FontWeight="Bold" Foreground="{Binding BadgeFg}"/>
                                         </Border>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
@@ -644,10 +644,10 @@
                                     <DataTemplate>
                                         <StackPanel Margin="0,3">
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12"/>
-                                                <TextBlock Text="{Binding OriginLabel, StringFormat='  ·  {0}'}" FontSize="10" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13"/>
+                                                <TextBlock Text="{Binding OriginLabel, StringFormat='  ·  {0}'}" FontSize="11.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
                                             </StackPanel>
-                                            <TextBlock Text="{Binding PatternSummary}" FontFamily="{StaticResource MonoFont}" FontSize="10" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding PatternSummary}" FontFamily="{StaticResource MonoFont}" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"/>
                                         </StackPanel>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
@@ -674,37 +674,37 @@
                             <TextBlock Text="Add Custom Rule" Style="{StaticResource SectionTitle}" Margin="0,0,0,6"/>
                             <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="5" Padding="8,6" Margin="0,0,0,10">
                                 <TextBlock Text="Safety invariant: rules targeting Safe to Delete require a concrete folder or path scope. Built-in Protected Windows rules can never be overridden."
-                                           FontSize="10.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
+                                           FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
                             </Border>
 
-                            <TextBlock Text="Rule name" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                            <TextBlock Text="Rule name" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,3"/>
                             <TextBox Text="{Binding NewRuleName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
 
-                            <TextBlock Text="Classification" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                            <TextBlock Text="Classification" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,3"/>
                             <ComboBox ItemsSource="{Binding RuleCategories}" SelectedItem="{Binding NewRuleCategory}" Margin="0,0,0,8"/>
 
-                            <TextBlock Text="Pattern kind" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                            <TextBlock Text="Pattern kind" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,3"/>
                             <ComboBox ItemsSource="{Binding PatternKinds}" SelectedItem="{Binding NewRulePatternKind}" Margin="0,0,0,8"/>
 
-                            <TextBlock Text="Pattern (e.g. \MyCache\ or .bak)" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                            <TextBlock Text="Pattern (e.g. \MyCache\ or .bak)" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,3"/>
                             <TextBox Text="{Binding NewRulePattern, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource MonoFont}" Margin="0,0,0,8"/>
 
-                            <TextBlock Text="Required parent path scope (optional)" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                            <TextBlock Text="Required parent path scope (optional)" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,3"/>
                             <TextBox Text="{Binding NewRuleParentScope, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource MonoFont}" Margin="0,0,0,8"/>
 
-                            <TextBlock Text="Reason" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                            <TextBlock Text="Reason" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,3"/>
                             <TextBox Text="{Binding NewRuleReason, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
 
-                            <TextBlock Text="Consequences" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                            <TextBlock Text="Consequences" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,3"/>
                             <TextBox Text="{Binding NewRuleConsequences, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
 
-                            <TextBlock Text="Recommended action" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                            <TextBlock Text="Recommended action" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,3"/>
                             <TextBox Text="{Binding NewRuleAction, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
 
-                            <TextBlock Text="Suggested command (optional)" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                            <TextBlock Text="Suggested command (optional)" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,3"/>
                             <TextBox Text="{Binding NewRuleCommand, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource MonoFont}" Margin="0,0,0,10"/>
 
-                            <TextBlock Text="{Binding RuleFormError}" Foreground="{DynamicResource DangerText}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"
+                            <TextBlock Text="{Binding RuleFormError}" Foreground="{DynamicResource DangerText}" FontSize="12.5" TextWrapping="Wrap" Margin="0,0,0,8"
                                        Visibility="{Binding RuleFormError, Converter={StaticResource NullToVis}}"/>
 
                             <Button Content="Save Custom Rule" Style="{StaticResource PrimaryButton}" Command="{Binding AddCustomRuleCommand}" HorizontalAlignment="Stretch"/>
@@ -732,18 +732,18 @@
                     <!-- Modal Header -->
                     <StackPanel Grid.Row="0" Margin="0,0,0,10">
                         <TextBlock Text="Preview &amp; Confirm Cleanup" FontFamily="Georgia" FontSize="20" FontWeight="Bold"/>
-                        <TextBlock Text="{Binding PreviewSummaryText}" FontFamily="{StaticResource MonoFont}" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,0"/>
+                        <TextBlock Text="{Binding PreviewSummaryText}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,0"/>
                     </StackPanel>
 
                     <!-- Progress / Execution Banner -->
                     <StackPanel Grid.Row="1" Margin="0,0,0,10">
                         <ProgressBar IsIndeterminate="True" Height="4" Visibility="{Binding IsPreviewLoading, Converter={StaticResource BoolToVis}}"/>
                         <ProgressBar IsIndeterminate="True" Height="4" Visibility="{Binding IsExecutingCleanup, Converter={StaticResource BoolToVis}}"/>
-                        <TextBlock Text="{Binding CleanupProgressText}" FontSize="11.5" Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,0"
+                        <TextBlock Text="{Binding CleanupProgressText}" FontSize="12.5" Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,0"
                                    Visibility="{Binding IsExecutingCleanup, Converter={StaticResource BoolToVis}}"/>
                         <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="10,7" Margin="0,4,0,0"
                                 Visibility="{Binding ExecutionBannerText, Converter={StaticResource NullToVis}}">
-                            <TextBlock Text="{Binding ExecutionBannerText}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding ExecutionBannerText}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"/>
                         </Border>
                     </StackPanel>
 
@@ -761,16 +761,16 @@
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
                                                 <Border Grid.Column="0" Background="{Binding BadgeBg}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Top">
-                                                    <TextBlock Text="{Binding StatusLabel}" FontSize="9.5" FontWeight="Bold" Foreground="{Binding BadgeFg}"/>
+                                                    <TextBlock Text="{Binding StatusLabel}" FontSize="11" FontWeight="Bold" Foreground="{Binding BadgeFg}"/>
                                                 </Border>
                                                 <StackPanel Grid.Column="1" Margin="4,0,10,0">
-                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12"/>
-                                                    <TextBlock Text="{Binding FullPath}" FontFamily="{StaticResource MonoFont}" FontSize="10" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis"/>
-                                                    <TextBlock Text="{Binding Reason}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
-                                                    <TextBlock Text="{Binding BlockOrWarningMessage}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource HealthAmber}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13"/>
+                                                    <TextBlock Text="{Binding FullPath}" FontFamily="{StaticResource MonoFont}" FontSize="11.5" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{Binding Reason}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                                    <TextBlock Text="{Binding BlockOrWarningMessage}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource HealthAmber}" TextWrapping="Wrap" Margin="0,2,0,0"
                                                                Visibility="{Binding HasWarning, Converter={StaticResource BoolToVis}}"/>
                                                 </StackPanel>
-                                                <TextBlock Grid.Column="2" Text="{Binding VerifiedSizeText}" FontFamily="{StaticResource MonoFont}" FontWeight="Bold" FontSize="12" VerticalAlignment="Top"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding VerifiedSizeText}" FontFamily="{StaticResource MonoFont}" FontWeight="Bold" FontSize="13" VerticalAlignment="Top"/>
                                             </Grid>
                                         </Border>
                                     </DataTemplate>
@@ -789,7 +789,7 @@
                         <CheckBox IsChecked="{Binding ReviewItemsConfirmed}"
                                   Visibility="{Binding PreviewHasReviewItems, Converter={StaticResource BoolToVis}}"
                                   Margin="0,4,0,0">
-                            <TextBlock Text="I have reviewed the warnings and consequences for Review-category items." FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource BadgeAmberText}"/>
+                            <TextBlock Text="I have reviewed the warnings and consequences for Review-category items." FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource BadgeAmberText}"/>
                         </CheckBox>
                     </StackPanel>
 

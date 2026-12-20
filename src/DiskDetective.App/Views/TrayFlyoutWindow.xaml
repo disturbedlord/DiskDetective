@@ -29,7 +29,7 @@
                     <Ellipse x:Name="HealthDot" Width="9" Height="9" Margin="0,0,8,0" Fill="{DynamicResource HealthGreen}"/>
                     <TextBlock Text="Disk Detective" FontFamily="Georgia" FontSize="15" FontWeight="Bold"/>
                 </StackPanel>
-                <TextBlock x:Name="HourlyRateText" Text="—" FontSize="11" FontWeight="SemiBold"
+                <TextBlock x:Name="HourlyRateText" Text="—" FontSize="12.5" FontWeight="SemiBold"
                            Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"
                            ToolTip="Net change in used space on your primary drive over the last hour (based on periodic storage snapshots)."/>
             </Grid>
@@ -42,8 +42,8 @@
                         <DataTemplate>
                             <StackPanel Margin="0,3">
                                 <Grid>
-                                    <TextBlock Text="{Binding LabelText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                                    <TextBlock Text="{Binding FreeText}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Right"/>
+                                    <TextBlock Text="{Binding LabelText}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                    <TextBlock Text="{Binding FreeText}" FontSize="12" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Right"/>
                                 </Grid>
                                 <ProgressBar Minimum="0" Maximum="100" Value="{Binding UsedPercent, Mode=OneWay}"
                                              Foreground="{Binding HealthBrush}" Height="4" Margin="0,3,0,0"/>
@@ -56,14 +56,14 @@
             <!-- BODY: LIVE GROWTH TREEMAP / TOP 5 LIST -->
             <StackPanel Margin="14,10,14,10">
                 <Grid Margin="0,0,0,7">
-                    <TextBlock x:Name="LiveGrowthHeaderText" Text="LIVE GROWTH (24H)" FontSize="9.5" FontWeight="Bold"
+                    <TextBlock x:Name="LiveGrowthHeaderText" Text="LIVE GROWTH (24H)" FontSize="11" FontWeight="Bold"
                                Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
                     <Border HorizontalAlignment="Right" Background="{DynamicResource BgCardAlt}"
                             BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="5" Padding="1.5">
                         <StackPanel Orientation="Horizontal">
-                            <Button x:Name="TreemapModeBtn" Content="Treemap" Padding="8,2" FontSize="10" BorderThickness="0"
+                            <Button x:Name="TreemapModeBtn" Content="Treemap" Padding="8,2" FontSize="11.5" BorderThickness="0"
                                     Click="ShowTreemap_Click"/>
-                            <Button x:Name="ListModeBtn" Content="List" Padding="8,2" FontSize="10" BorderThickness="0"
+                            <Button x:Name="ListModeBtn" Content="List" Padding="8,2" FontSize="11.5" BorderThickness="0"
                                     Click="ShowList_Click"/>
                         </StackPanel>
                     </Border>
@@ -74,7 +74,7 @@
                         BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"
                         CornerRadius="6" Padding="12,18" Visibility="Collapsed">
                     <TextBlock Text="No live folder growth captured yet. Click Resume or Start Monitoring in Dashboard."
-                               FontSize="11" Foreground="{DynamicResource TextSecondary}"
+                               FontSize="12.5" Foreground="{DynamicResource TextSecondary}"
                                TextWrapping="Wrap" TextAlignment="Center"/>
                 </Border>
 
@@ -103,11 +103,11 @@
                                         Cursor="Hand" ToolTip="{Binding TooltipText}"
                                         MouseLeftButtonUp="TreemapTile_Click" Tag="{Binding DirectoryPath}">
                                     <StackPanel Visibility="{Binding ShowLabels, Converter={StaticResource BoolToVis}}">
-                                        <TextBlock Text="{Binding Name}" FontSize="10.5" FontWeight="SemiBold"
+                                        <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold"
                                                    Foreground="{Binding TextBrush}" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="{Binding DeltaText}" FontFamily="{StaticResource MonoFont}" FontSize="11"
+                                        <TextBlock Text="{Binding DeltaText}" FontFamily="{StaticResource MonoFont}" FontSize="12.5"
                                                    FontWeight="Bold" Foreground="{Binding TextBrush}"/>
-                                        <TextBlock Text="{Binding ShareText}" FontSize="9" Foreground="{DynamicResource TextSecondary}"
+                                        <TextBlock Text="{Binding ShareText}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}"
                                                    Visibility="{Binding ShowShare, Converter={StaticResource BoolToVis}}"
                                                    TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
@@ -128,10 +128,10 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="11.5" FontWeight="SemiBold"
+                                    <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold"
                                                Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
                                     <TextBlock Grid.Column="1" Text="{Binding NetAddedText}" FontFamily="{StaticResource MonoFont}"
-                                               FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                                               FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                                 </Grid>
                             </Button>
                         </DataTemplate>
@@ -143,12 +143,12 @@
             <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}"
                     BorderThickness="0,1,0,0" CornerRadius="0,0,10,10" Padding="12,10">
                 <Grid>
-                    <Button Content="Open Dashboard" Style="{StaticResource PrimaryButton}" Padding="10,5" FontSize="11"
+                    <Button Content="Open Dashboard" Style="{StaticResource PrimaryButton}" Padding="10,5" FontSize="12.5"
                             HorizontalAlignment="Left" Click="OpenDashboard_Click"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button x:Name="ToggleMonitorButton" Content="Pause" Padding="9,5" FontSize="11" Margin="0,0,6,0"
+                        <Button x:Name="ToggleMonitorButton" Content="Pause" Padding="9,5" FontSize="12.5" Margin="0,0,6,0"
                                 Click="ToggleMonitor_Click"/>
-                        <Button Content="Exit" Style="{StaticResource DangerButton}" Padding="9,5" FontSize="11"
+                        <Button Content="Exit" Style="{StaticResource DangerButton}" Padding="9,5" FontSize="12.5"
                                 Click="Exit_Click"/>
                     </StackPanel>
                 </Grid>

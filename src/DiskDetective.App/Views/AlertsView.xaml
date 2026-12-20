@@ -12,7 +12,7 @@
             <StackPanel>
                 <TextBlock Text="Alerts" Style="{StaticResource PageTitle}"/>
                 <TextBlock Text="Configure low-space, high-usage, and rapid-growth alert thresholds and review alert history."
-                           FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
+                           FontSize="13" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                 <Button Content="Check Drives Now" Padding="12,5" Margin="0,0,8,0" Command="{Binding CheckAlertsNowCommand}"/>
@@ -34,22 +34,22 @@
                     <StackPanel>
                         <TextBlock Text="Alert &amp; Monitoring Thresholds" Style="{StaticResource SectionTitle}"/>
 
-                        <TextBlock Text="Low free space alert (GB)" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                        <TextBlock Text="Low free space alert (GB)" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,3"/>
                         <TextBox Text="{Binding LowSpaceThresholdGb, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
 
-                        <TextBlock Text="High drive usage alert (%)" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                        <TextBlock Text="High drive usage alert (%)" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,3"/>
                         <TextBox Text="{Binding HighUsageThresholdPercent, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
 
-                        <TextBlock Text="Rapid hourly growth alert (GB/hr)" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                        <TextBlock Text="Rapid hourly growth alert (GB/hr)" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,3"/>
                         <TextBox Text="{Binding HourlyGrowthAlertGb, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
 
-                        <TextBlock Text="Rapid folder growth alert (MB/hr)" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                        <TextBlock Text="Rapid folder growth alert (MB/hr)" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,3"/>
                         <TextBox Text="{Binding RapidDirectoryGrowthAlertMb, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
 
-                        <TextBlock Text="Snapshot interval (minutes)" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                        <TextBlock Text="Snapshot interval (minutes)" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,3"/>
                         <TextBox Text="{Binding SnapshotIntervalMinutes, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
 
-                        <TextBlock Text="History retention (days)" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                        <TextBlock Text="History retention (days)" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,3"/>
                         <TextBox Text="{Binding MonitoringRetentionDays, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
 
                         <CheckBox Content="Auto-start monitoring on app launch" IsChecked="{Binding AutoStartMonitoring}" Margin="0,0,0,12"/>
@@ -69,7 +69,7 @@
                         <TextBlock Text="No Threshold Alerts Recorded Yet" FontSize="15" FontWeight="SemiBold"
                                    HorizontalAlignment="Center" TextAlignment="Center"/>
                         <TextBlock Text="Alerts appear here when a drive drops below your free-space threshold, exceeds your usage % threshold, or grows rapidly during monitoring."
-                                   FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
+                                   FontSize="13" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
                                    TextAlignment="Center" Margin="0,6,0,14" LineHeight="18"/>
                         <Button Content="Check Drives Now" Style="{StaticResource PrimaryButton}" Padding="16,7"
                                 HorizontalAlignment="Center" Command="{Binding CheckAlertsNowCommand}"/>
@@ -84,7 +84,7 @@
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <Border Background="{Binding BadgeBg}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding SeverityLabel}" FontSize="9.5" FontWeight="Bold" Foreground="{Binding BadgeFg}"/>
+                                        <TextBlock Text="{Binding SeverityLabel}" FontSize="11" FontWeight="Bold" Foreground="{Binding BadgeFg}"/>
                                     </Border>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>

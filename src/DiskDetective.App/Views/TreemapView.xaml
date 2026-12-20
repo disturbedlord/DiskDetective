@@ -16,13 +16,13 @@
             <StackPanel>
                 <TextBlock Text="Treemap" Style="{StaticResource PageTitle}"/>
                 <TextBlock Text="Interactive drill-down treemap across folder hierarchy, file types, and re-downloadable dev artifacts."
-                           FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
+                           FontSize="13" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
             </StackPanel>
 
             <!-- 3-Way Mode Toggle -->
             <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="2" HorizontalAlignment="Right" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal">
-                    <Button Content="Folder Hierarchy" Padding="11,4" FontSize="11.5" BorderThickness="0" Command="{Binding SetFolderModeCommand}">
+                    <Button Content="Folder Hierarchy" Padding="11,4" FontSize="12.5" BorderThickness="0" Command="{Binding SetFolderModeCommand}">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                 <Setter Property="Background" Value="Transparent"/>
@@ -36,7 +36,7 @@
                             </Style>
                         </Button.Style>
                     </Button>
-                    <Button Content="File Types" Padding="11,4" FontSize="11.5" BorderThickness="0" Command="{Binding SetFileTypesModeCommand}">
+                    <Button Content="File Types" Padding="11,4" FontSize="12.5" BorderThickness="0" Command="{Binding SetFileTypesModeCommand}">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                 <Setter Property="Background" Value="Transparent"/>
@@ -50,7 +50,7 @@
                             </Style>
                         </Button.Style>
                     </Button>
-                    <Button Content="Re-downloadable &amp; Dev" Padding="11,4" FontSize="11.5" BorderThickness="0" Command="{Binding SetDevModeCommand}">
+                    <Button Content="Re-downloadable &amp; Dev" Padding="11,4" FontSize="12.5" BorderThickness="0" Command="{Binding SetDevModeCommand}">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                 <Setter Property="Background" Value="Transparent"/>
@@ -74,7 +74,7 @@
             <ComboBox Width="140" Margin="0,0,8,4" ItemsSource="{Binding CategoryFilterOptions}" SelectedItem="{Binding SelectedCategoryFilter, Mode=TwoWay}"
                       Visibility="{Binding IsFolderMode, Converter={StaticResource BoolToVis}}"/>
             <StackPanel Orientation="Horizontal" Margin="0,0,8,4" VerticalAlignment="Center" Visibility="{Binding IsFolderMode, Converter={StaticResource BoolToVis}}">
-                <TextBlock Text="Ext:" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <TextBlock Text="Ext:" FontSize="13" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,4,0"/>
                 <TextBox Width="80" Text="{Binding ExtensionFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="Filter direct files by extension (e.g. vhdx, zip)"/>
             </StackPanel>
             <Button Content="Apply" Command="{Binding ApplyFiltersCommand}" Margin="0,0,8,4" Visibility="{Binding IsFolderMode, Converter={StaticResource BoolToVis}}"/>
@@ -82,7 +82,7 @@
             <Button Content="Refresh" Command="{Binding RefreshCommand}" Margin="0,0,8,4"
                     ToolTip="Check disk for deleted files/folders and refresh treemap"
                     AutomationProperties.AutomationId="RefreshTreemapButton"/>
-            <TextBlock Text="{Binding SummaryText}" FontFamily="{StaticResource MonoFont}" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="4,0,0,4"/>
+            <TextBlock Text="{Binding SummaryText}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="4,0,0,4"/>
         </WrapPanel>
 
         <!-- BREADCRUMB -->
@@ -139,10 +139,10 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
-                            <Button Grid.Column="0" Content="← Back" Padding="10,4" FontSize="11" FontWeight="SemiBold"
+                            <Button Grid.Column="0" Content="← Back" Padding="10,4" FontSize="12.5" FontWeight="SemiBold"
                                     Command="{Binding ExitOtherZoomCommand}" Margin="0,0,10,0"/>
 
-                            <TextBlock Grid.Column="1" Text="{Binding OtherZoomBreadcrumbTitle}" FontSize="11.5" FontWeight="SemiBold"
+                            <TextBlock Grid.Column="1" Text="{Binding OtherZoomBreadcrumbTitle}" FontSize="12.5" FontWeight="SemiBold"
                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
 
                             <TextBox Grid.Column="2" Width="180" Height="28" Margin="0,0,8,0"
@@ -152,7 +152,7 @@
 
                             <Border Grid.Column="3" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="2" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal">
-                                    <Button Content="Treemap" Padding="9,3" FontSize="11" BorderThickness="0" Command="{Binding ShowOtherTreemapViewCommand}">
+                                    <Button Content="Treemap" Padding="9,3" FontSize="12.5" BorderThickness="0" Command="{Binding ShowOtherTreemapViewCommand}">
                                         <Button.Style>
                                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                                 <Setter Property="Background" Value="Transparent"/>
@@ -166,7 +166,7 @@
                                             </Style>
                                         </Button.Style>
                                     </Button>
-                                    <Button Content="Table" Padding="9,3" FontSize="11" BorderThickness="0" Command="{Binding ShowOtherTableViewCommand}">
+                                    <Button Content="Table" Padding="9,3" FontSize="12.5" BorderThickness="0" Command="{Binding ShowOtherTableViewCommand}">
                                         <Button.Style>
                                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                                 <Setter Property="Background" Value="Transparent"/>
@@ -229,7 +229,7 @@
                                                        Foreground="{Binding TextBrush}" TextTrimming="CharacterEllipsis"/>
                                             <TextBlock Grid.Row="2" Text="{Binding SizeText}" FontFamily="{StaticResource MonoFont}"
                                                        FontSize="{Binding SizeFontSize}" FontWeight="Bold" Foreground="{Binding TextBrush}"/>
-                                            <TextBlock Grid.Row="3" Text="{Binding CaptionText}" FontSize="9" FontWeight="SemiBold"
+                                            <TextBlock Grid.Row="3" Text="{Binding CaptionText}" FontSize="10.5" FontWeight="SemiBold"
                                                        Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"
                                                        Visibility="{Binding ShowCaption, Converter={StaticResource BoolToVis}}" Margin="0,1,0,0"/>
                                         </Grid>
@@ -255,11 +255,11 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Button Content="Inspect" Style="{StaticResource LinkButton}" FontSize="11" Margin="0,0,10,0"
+                                                <Button Content="Inspect" Style="{StaticResource LinkButton}" FontSize="12.5" Margin="0,0,10,0"
                                                         IsEnabled="{Binding CanInspect}"
                                                         Command="{Binding DataContext.InspectOtherRowCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                         CommandParameter="{Binding}"/>
-                                                <Button Content="Explorer" Style="{StaticResource LinkButton}" FontSize="11"
+                                                <Button Content="Explorer" Style="{StaticResource LinkButton}" FontSize="12.5"
                                                         Command="{Binding DataContext.OpenOtherRowInExplorerCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                         CommandParameter="{Binding}"/>
                                             </StackPanel>
@@ -293,9 +293,9 @@
                                             <ColumnDefinition Width="42"/>
                                         </Grid.ColumnDefinitions>
                                         <Border Grid.Column="0" Width="9" Height="9" CornerRadius="2" Background="{Binding ColorBrush}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                                        <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="11.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-                                        <TextBlock Grid.Column="2" Text="{Binding BytesText}" FontFamily="{StaticResource MonoFont}" FontSize="11" FontWeight="SemiBold" Margin="6,0" VerticalAlignment="Center"/>
-                                        <TextBlock Grid.Column="3" Text="{Binding PercentText}" FontFamily="{StaticResource MonoFont}" FontSize="10.5" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="12.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding BytesText}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" FontWeight="SemiBold" Margin="6,0" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding PercentText}" FontFamily="{StaticResource MonoFont}" FontSize="12" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -318,24 +318,24 @@
 
                 <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{Binding SelectedTile.FullPath}" FontFamily="{StaticResource MonoFont}" FontSize="11.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="480"/>
+                        <TextBlock Text="{Binding SelectedTile.FullPath}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="480"/>
                         <Border Background="{Binding SelectedTile.FillBrush}" BorderBrush="{Binding SelectedTile.BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="6,1" Margin="8,0,0,0">
-                            <TextBlock Text="{Binding SelectedTile.CaptionText}" FontSize="9.5" FontWeight="Bold" Foreground="{Binding SelectedTile.TextBrush}"/>
+                            <TextBlock Text="{Binding SelectedTile.CaptionText}" FontSize="11" FontWeight="Bold" Foreground="{Binding SelectedTile.TextBrush}"/>
                         </Border>
                         <Border Background="{DynamicResource BadgeAmberBg}" CornerRadius="4" Padding="6,1" Margin="6,0,0,0"
                                 Visibility="{Binding SelectedTile.IsStaleBuild, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="STALE (&gt;3 MO)" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource BadgeAmberText}"/>
+                            <TextBlock Text="STALE (&gt;3 MO)" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource BadgeAmberText}"/>
                         </Border>
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
-                        <TextBlock Text="{Binding SelectedTile.RegenerationHint}" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"
+                        <TextBlock Text="{Binding SelectedTile.RegenerationHint}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"
                                    Visibility="{Binding SelectedTile.HasRegenerationHint, Converter={StaticResource BoolToVis}}" Margin="0,0,10,0"/>
                         <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="4" Padding="6,1"
                                 Visibility="{Binding SelectedTile.HasSuggestedCommand, Converter={StaticResource BoolToVis}}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{Binding SelectedTile.SuggestedCommand}" FontFamily="{StaticResource MonoFont}" FontSize="10.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                <Button Content="Copy Cmd" Style="{StaticResource LinkButton}" FontSize="10.5" Margin="6,0,0,0"
+                                <TextBlock Text="{Binding SelectedTile.SuggestedCommand}" FontFamily="{StaticResource MonoFont}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <Button Content="Copy Cmd" Style="{StaticResource LinkButton}" FontSize="12" Margin="6,0,0,0"
                                         Command="{Binding CopyCommandCommand}" CommandParameter="{Binding SelectedTile.SuggestedCommand}"/>
                             </StackPanel>
                         </Border>
