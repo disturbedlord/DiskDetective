@@ -20,7 +20,9 @@ public sealed class WindowsProcessActivityService : IProcessActivityService, IDi
     private const int PersistIntervalMs = 30_000;
 
     private readonly SqliteConnectionFactory _connectionFactory;
+    private readonly ISettingsService _settingsService;
     private readonly ILogger<WindowsProcessActivityService> _logger;
+    private readonly int _currentPid = Environment.ProcessId;
     private readonly ProcessActivityAggregator _aggregator = new();
     private readonly ConcurrentDictionary<int, (string Name, string? ExePath)> _pidCache = new();
     private readonly ConcurrentDictionary<int, (ulong WriteBytes, ulong WriteOps)> _lastIoCounters = new();
@@ -57,9 +59,11 @@ public sealed class WindowsProcessActivityService : IProcessActivityService, IDi
 
     public WindowsProcessActivityService(
         SqliteConnectionFactory connectionFactory,
+        ISettingsService settingsService,
         ILogger<WindowsProcessActivityService> logger)
     {
         _connectionFactory = connectionFactory;
+        _settingsService = settingsService;
         _logger = logger;
         _isElevated = DetectIsElevated();
         _limitationNote = _isElevated
@@ -241,11 +245,13 @@ public sealed class WindowsProcessActivityService : IProcessActivityService, IDi
             var kernel = session.Source.Kernel;
             kernel.FileIOWrite += data =>
             {
+                if (_settingsService.Current.HideSelfFromMonitoring && data.ProcessID == _currentPid) return;
                 var (name, exe) = ResolveProcessInfo(data.ProcessID, data.ProcessName);
                 _aggregator.RecordEtwWrite(data.ProcessID, name, exe, data.FileName, Math.Max(0, data.IoSize), DateTimeOffset.UtcNow);
             };
             kernel.FileIOCreate += data =>
             {
+                if (_settingsService.Current.HideSelfFromMonitoring && data.ProcessID == _currentPid) return;
                 var (name, exe) = ResolveProcessInfo(data.ProcessID, data.ProcessName);
                 _aggregator.RecordEtwWrite(data.ProcessID, name, exe, data.FileName, 0, DateTimeOffset.UtcNow);
             };
@@ -303,7 +309,7 @@ public sealed class WindowsProcessActivityService : IProcessActivityService, IDi
                 var procName = proc.ProcessName;
                 proc.Dispose();
 
-                if (pid <= 4)
+                if (pid <= 4 || (_settingsService.Current.HideSelfFromMonitoring && pid == _currentPid))
                 {
                     continue;
                 }

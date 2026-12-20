@@ -11,6 +11,7 @@ namespace DiskDetective.App.Services;
 public interface IUiDispatcher
 {
     void Post(Action action);
+    void PostBackground(Action action);
 }
 
 public sealed class WpfUiDispatcher : IUiDispatcher
@@ -25,6 +26,18 @@ public sealed class WpfUiDispatcher : IUiDispatcher
         }
 
         dispatcher.BeginInvoke(action);
+    }
+
+    public void PostBackground(Action action)
+    {
+        var dispatcher = Application.Current?.Dispatcher;
+        if (dispatcher is null)
+        {
+            action();
+            return;
+        }
+
+        dispatcher.BeginInvoke(DispatcherPriority.Background, action);
     }
 }
 

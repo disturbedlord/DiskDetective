@@ -229,6 +229,7 @@ public sealed class AppSettings
     public bool AutoStartMonitoring { get; set; }
     public bool MinimizeToTray { get; set; } = true;
     public bool SkipCompressionQueriesOnHdd { get; set; } = true;
+    public bool HideSelfFromMonitoring { get; set; } = true;
 
     public AppSettings Clone() => new()
     {
@@ -247,6 +248,7 @@ public sealed class AppSettings
         MonitoringRetentionDays = MonitoringRetentionDays,
         AutoStartMonitoring = AutoStartMonitoring,
         MinimizeToTray = MinimizeToTray,
-        SkipCompressionQueriesOnHdd = SkipCompressionQueriesOnHdd
+        SkipCompressionQueriesOnHdd = SkipCompressionQueriesOnHdd,
+        HideSelfFromMonitoring = HideSelfFromMonitoring
     };
 }

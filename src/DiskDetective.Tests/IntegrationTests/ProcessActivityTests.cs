@@ -1,6 +1,7 @@
 using DiskDetective.Core.Models;
 using DiskDetective.Infrastructure.Persistence;
 using DiskDetective.Infrastructure.ProcessTracing;
+using DiskDetective.Infrastructure.Settings;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
@@ -73,7 +74,12 @@ public sealed class ProcessActivityTests : IDisposable
         var factory = new SqliteConnectionFactory(dbPath);
         await SchemaMigrator.MigrateAsync(factory, NullLogger.Instance);
 
-        using var service = new WindowsProcessActivityService(factory, NullLogger<WindowsProcessActivityService>.Instance);
+        var settings = new JsonSettingsService(_tempDir);
+        var updated = settings.Current.Clone();
+        updated.HideSelfFromMonitoring = false;
+        await settings.SaveAsync(updated);
+
+        using var service = new WindowsProcessActivityService(factory, settings, NullLogger<WindowsProcessActivityService>.Instance);
         await service.StartAsync();
         Assert.Equal(ProcessTracingState.Running, service.Status.State);
 

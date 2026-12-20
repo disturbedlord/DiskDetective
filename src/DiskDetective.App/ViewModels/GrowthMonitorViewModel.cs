@@ -225,16 +225,16 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
     private bool _showShrinkingTab;
 
     [ObservableProperty]
-    private bool _isDiffTreemapView;
+    private bool _isDiffTreemapView = true;
 
     [ObservableProperty]
-    private bool _isDiffTableView = true;
+    private bool _isDiffTableView;
 
     [ObservableProperty]
-    private bool _isLiveTreemapView;
+    private bool _isLiveTreemapView = true;
 
     [ObservableProperty]
-    private bool _isLiveTableView = true;
+    private bool _isLiveTableView;
 
     [ObservableProperty]
     private GrowthTreemapTileViewModel? _selectedGrowthTile;
@@ -512,7 +512,7 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
         ErrorMessage = null;
         try
         {
-            var drives = await _driveDiscovery.GetDrivesAsync();
+            var drives = await Task.Run(() => _driveDiscovery.GetDrivesAsync());
             var ready = drives.Where(d => d.IsReady).Select(d => d.RootPath).ToList();
 
             var prev = SelectedDrive;
@@ -564,10 +564,28 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
             return;
         }
 
-        await Task.WhenAll(
-            RefreshLiveAsync(),
-            RefreshDiffAsync(),
-            RefreshAlertsAsync());
+        await RefreshActiveTabAsync();
+    }
+
+    public async Task RefreshActiveTabAsync()
+    {
+        if (string.IsNullOrWhiteSpace(SelectedDrive))
+        {
+            return;
+        }
+
+        if (IsLiveTab)
+        {
+            await RefreshLiveAsync();
+        }
+        else if (IsDiffTab)
+        {
+            await RefreshDiffAsync();
+        }
+        else if (IsAlertsTab)
+        {
+            await RefreshAlertsAsync();
+        }
     }
 
     [RelayCommand]
@@ -691,21 +709,19 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
             var minBytes = SelectedLiveMinSize.Bytes;
             var needTable = IsLiveTableView;
 
-            var timelineTask = _monitoring.GetTimelineAsync(drive, TimeSpan.FromHours(24));
-            var rateTask = _monitoring.GetGrowthRateAsync(drive);
-            var foldersTask = _monitoring.GetTopGrowingFoldersAsync(drive, TimeSpan.FromHours(24), 15);
-            var extsTask = _monitoring.GetTopGrowingExtensionsAsync(drive, TimeSpan.FromHours(24), 12);
-            var changesTask = needTable
-                ? _monitoring.GetRecentChangesAsync(drive, 100, minBytes)
-                : Task.FromResult<IReadOnlyList<FileChangeRecord>>(Array.Empty<FileChangeRecord>());
-
-            await Task.WhenAll(timelineTask, rateTask, foldersTask, extsTask, changesTask);
-
-            var timeline = timelineTask.Result;
-            var rate = rateTask.Result;
-            var folders = foldersTask.Result;
-            var exts = extsTask.Result;
-            var changes = changesTask.Result;
+            // Offload SQLite queries to thread pool because Microsoft.Data.Sqlite executes
+            // *Async methods synchronously on the calling thread.
+            var (timeline, rate, folders, exts, changes) = await Task.Run(async () =>
+            {
+                var tl = await _monitoring.GetTimelineAsync(drive, TimeSpan.FromHours(24)).ConfigureAwait(false);
+                var rt = await _monitoring.GetGrowthRateAsync(drive).ConfigureAwait(false);
+                var fl = await _monitoring.GetTopGrowingFoldersAsync(drive, TimeSpan.FromHours(24), 15).ConfigureAwait(false);
+                var ex = await _monitoring.GetTopGrowingExtensionsAsync(drive, TimeSpan.FromHours(24), 12).ConfigureAwait(false);
+                var ch = needTable
+                    ? await _monitoring.GetRecentChangesAsync(drive, 100, minBytes).ConfigureAwait(false)
+                    : Array.Empty<FileChangeRecord>();
+                return (tl, rt, fl, ex, ch);
+            });
 
             var latestSnapId = timeline.Count > 0 ? timeline[^1].Id : -1;
             var latestSnapUsed = timeline.Count > 0 ? timeline[^1].UsedBytes : -1;
@@ -801,7 +817,7 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
     {
         try
         {
-            var items = await _monitoring.GetAlertsAsync(unacknowledgedOnly: false, limit: 100);
+            var items = await Task.Run(() => _monitoring.GetAlertsAsync(unacknowledgedOnly: false, limit: 100));
             Alerts.Clear();
             var unack = 0;
             foreach (var a in items)

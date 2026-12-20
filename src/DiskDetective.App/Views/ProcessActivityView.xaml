@@ -193,7 +193,7 @@
                         <ItemsControl x:Name="ProcessTreemapControl" ItemsSource="{Binding TreemapItems}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <Canvas ClipToBounds="True"/>
+                                    <Canvas ClipToBounds="True" SnapsToDevicePixels="True"/>
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemContainerStyle>
@@ -204,7 +204,7 @@
                             </ItemsControl.ItemContainerStyle>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Width="{Binding Width}" Height="{Binding Height}">
+                                    <Grid Width="{Binding Width}" Height="{Binding Height}" ClipToBounds="True" SnapsToDevicePixels="True">
                                         <TextBlock Visibility="{Binding IsGroupHeader, Converter={StaticResource BoolToVis}}"
                                                    Text="{Binding Name}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}"
                                                    TextTrimming="CharacterEllipsis" VerticalAlignment="Bottom" Margin="2,0,2,2"/>

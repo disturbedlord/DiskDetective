@@ -48,6 +48,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     private bool _skipCompressionQueriesOnHdd = true;
 
     [ObservableProperty]
+    private bool _hideSelfFromMonitoring = true;
+
+    [ObservableProperty]
     private string _databaseSizeText = "—";
 
     [ObservableProperty]
@@ -99,6 +102,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         DetailedScansToKeep = s.DetailedScansToKeepPerDrive;
         MinimizeToTray = s.MinimizeToTray;
         SkipCompressionQueriesOnHdd = s.SkipCompressionQueriesOnHdd;
+        HideSelfFromMonitoring = s.HideSelfFromMonitoring;
 
         ExcludedPaths.Clear();
         foreach (var p in s.ExcludedPaths)
@@ -145,6 +149,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             s.DetailedScansToKeepPerDrive = DetailedScansToKeep;
             s.MinimizeToTray = MinimizeToTray;
             s.SkipCompressionQueriesOnHdd = SkipCompressionQueriesOnHdd;
+            s.HideSelfFromMonitoring = HideSelfFromMonitoring;
             s.ExcludedPaths = new List<string>(ExcludedPaths);
 
             await _settingsService.SaveAsync(s);

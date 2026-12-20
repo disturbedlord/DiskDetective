@@ -20,6 +20,7 @@ public sealed class DiskMonitoringService : IDiskMonitoringService, IDisposable
     private readonly ISettingsService _settingsService;
     private readonly ILogger<DiskMonitoringService> _logger;
     private readonly string _excludedSelfDir;
+    private readonly string _excludedAppDir;
 
     private readonly object _stateLock = new();
     private readonly List<FileSystemWatcher> _watchers = new();
@@ -74,6 +75,9 @@ public sealed class DiskMonitoringService : IDiskMonitoringService, IDisposable
         _excludedSelfDir = string.IsNullOrWhiteSpace(dbDir)
             ? string.Empty
             : PathUtil.Normalize(dbDir);
+        _excludedAppDir = string.IsNullOrWhiteSpace(AppContext.BaseDirectory)
+            ? string.Empty
+            : PathUtil.Normalize(AppContext.BaseDirectory);
     }
 
     public async Task StartAsync(IReadOnlyList<string>? pathsToWatch = null, CancellationToken ct = default)
@@ -696,8 +700,16 @@ public sealed class DiskMonitoringService : IDiskMonitoringService, IDisposable
             return;
         }
 
-        // Exclude Disk Detective's own SQLite/log directory to prevent self-write feedback loops.
+        // Exclude Disk Detective's own SQLite/log directory to prevent self-write feedback loops,
+        // and optionally exclude its installation/runtime directory when HideSelfFromMonitoring is enabled.
         if (!string.IsNullOrEmpty(_excludedSelfDir) && PathUtil.IsSameOrUnder(fullPath, _excludedSelfDir))
+        {
+            return;
+        }
+
+        if (_settingsService.Current.HideSelfFromMonitoring &&
+            !string.IsNullOrEmpty(_excludedAppDir) &&
+            PathUtil.IsSameOrUnder(fullPath, _excludedAppDir))
         {
             return;
         }

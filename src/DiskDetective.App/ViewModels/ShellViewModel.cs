@@ -159,17 +159,34 @@ public sealed partial class ShellViewModel : ObservableObject
             return;
         }
 
-        _navigation.NavigateTo(item.Target);
-        if (item.Target is OverviewViewModel o) _ = o.LoadAsync();
-        else if (item.Target is DiskAnalyzerViewModel a) _ = a.LoadDrivesAsync();
-        else if (item.Target is TreemapViewModel t) _ = t.LoadDrivesAsync();
-        else if (item.Target is ClassificationViewModel c) _ = c.LoadDrivesAsync();
-        else if (item.Target is GrowthMonitorViewModel g) _ = g.LoadDrivesAsync();
-        else if (item.Target is ProcessActivityViewModel p) _ = p.LoadAsync();
-        else if (item.Target is ApplicationsViewModel ap) _ = ap.LoadDrivesAsync();
-        else if (item.Target is LargeFilesViewModel l) _ = l.LoadDrivesAsync();
-        else if (item.Target is ScanHistoryViewModel h) _ = h.LoadSessionsAsync();
-        else if (item.Target is SettingsViewModel s) s.Reload();
+        var target = item.Target;
+        if (ReferenceEquals(CurrentPage, target))
+        {
+            return;
+        }
+
+        _navigation.NavigateTo(target);
+
+        // Defer data loading to DispatcherPriority.Background so WPF paints the new section
+        // immediately (< 16 ms) without blocking on SQLite or drive-discovery calls.
+        // Pages that already have loaded data skip redundant full reloads on tab switch.
+        _dispatcher.PostBackground(() =>
+        {
+            if (target is OverviewViewModel o && o.Drives.Count == 0) _ = o.LoadAsync();
+            else if (target is DiskAnalyzerViewModel a && !a.HasScannedDrive) _ = a.LoadDrivesAsync();
+            else if (target is TreemapViewModel t && !t.HasScannedDrive) _ = t.LoadDrivesAsync();
+            else if (target is ClassificationViewModel c && !c.HasScanData) _ = c.LoadDrivesAsync();
+            else if (target is GrowthMonitorViewModel g)
+            {
+                if (!g.HasDrives) _ = g.LoadDrivesAsync();
+                else _ = g.RefreshActiveTabAsync();
+            }
+            else if (target is ProcessActivityViewModel p) _ = p.LoadAsync();
+            else if (target is ApplicationsViewModel ap && !ap.HasScanData) _ = ap.LoadDrivesAsync();
+            else if (target is LargeFilesViewModel l && !l.HasScannedDrive) _ = l.LoadDrivesAsync();
+            else if (target is ScanHistoryViewModel h && h.Sessions.Count == 0) _ = h.LoadSessionsAsync();
+            else if (target is SettingsViewModel s) s.Reload();
+        });
     }
 
     [RelayCommand]

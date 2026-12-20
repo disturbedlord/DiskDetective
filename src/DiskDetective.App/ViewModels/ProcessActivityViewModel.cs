@@ -113,8 +113,10 @@ public sealed partial class ProcessTreemapItemViewModel : ObservableObject
 public sealed partial class ProcessActivityViewModel : ObservableObject
 {
     private readonly IProcessActivityService _service;
+    private readonly ISettingsService _settingsService;
     private readonly IToastService _toasts;
     private readonly IUiDispatcher _dispatcher;
+    private readonly int _currentPid = Environment.ProcessId;
 
     [ObservableProperty]
     private bool _isLiveTab = true;
@@ -123,10 +125,10 @@ public sealed partial class ProcessActivityViewModel : ObservableObject
     private bool _isHistoryTab;
 
     [ObservableProperty]
-    private bool _isTreemapView;
+    private bool _isTreemapView = true;
 
     [ObservableProperty]
-    private bool _isTableView = true;
+    private bool _isTableView;
 
     [ObservableProperty]
     private string _selectedWindow = "15 min";
@@ -181,10 +183,12 @@ public sealed partial class ProcessActivityViewModel : ObservableObject
 
     public ProcessActivityViewModel(
         IProcessActivityService service,
+        ISettingsService settingsService,
         IToastService toasts,
         IUiDispatcher dispatcher)
     {
         _service = service;
+        _settingsService = settingsService;
         _toasts = toasts;
         _dispatcher = dispatcher;
 
@@ -385,6 +389,13 @@ public sealed partial class ProcessActivityViewModel : ObservableObject
         var selectedPid = SelectedProcess?.ProcessId;
         var items = _service.GetLiveProcessActivity(150);
 
+        if (_settingsService.Current.HideSelfFromMonitoring)
+        {
+            items = items.Where(p =>
+                p.ProcessId != _currentPid &&
+                !p.ProcessName.Equals("DiskDetective", StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+
         if (!string.IsNullOrWhiteSpace(SearchText))
         {
             var term = SearchText.Trim();
@@ -434,14 +445,37 @@ public sealed partial class ProcessActivityViewModel : ObservableObject
         }
 
         const long rollupThreshold = 1024L * 1024L; // 1 MiB
+        var allSum = Processes.Sum(p => Math.Max(0L, p.BytesWritten));
+        var minPctBytes = (long)(allSum * 0.02); // Roll up tiny writers (< 2% of window) beyond top entries
         var hasLarge = Processes.Any(p => p.BytesWritten >= rollupThreshold);
-        var major = hasLarge ? Processes.Where(p => p.BytesWritten >= rollupThreshold).Take(12).ToList() : Processes.Take(12).ToList();
-        var otherBytes = hasLarge ? Processes.Where(p => p.BytesWritten < rollupThreshold).Sum(p => p.BytesWritten) : 0L;
+
+        var major = new System.Collections.Generic.List<ProcessActivityRowViewModel>();
+        long otherBytes = 0;
+        foreach (var p in Processes)
+        {
+            var isTiny = (hasLarge && p.BytesWritten < rollupThreshold) ||
+                         (major.Count >= 10) ||
+                         (major.Count >= 6 && p.BytesWritten < minPctBytes);
+            if (isTiny)
+            {
+                otherBytes += Math.Max(0L, p.BytesWritten);
+            }
+            else
+            {
+                major.Add(p);
+            }
+        }
+
+        if (major.Count == 0 && Processes.Count > 0)
+        {
+            major.AddRange(Processes.Take(8));
+            otherBytes = Processes.Skip(8).Sum(p => Math.Max(0L, p.BytesWritten));
+        }
 
         var groupEntries = major.Select(p => (Label: $"{p.ProcessName} (PID {p.ProcessId})", Bytes: Math.Max(1L, p.BytesWritten), Row: (ProcessActivityRowViewModel?)p)).ToList();
         if (otherBytes > 0)
         {
-            groupEntries.Add(("Other processes (< 1 MB)", otherBytes, null));
+            groupEntries.Add(("Other processes", otherBytes, null));
         }
 
         var groupWeights = groupEntries.Select(g => (double)g.Bytes).ToList();
@@ -452,24 +486,37 @@ public sealed partial class ProcessActivityViewModel : ObservableObject
         {
             var g = groupEntries[i];
             var r = groupRects[i];
-            if (r.Width < 12 || r.Height < 12)
+            var rx = Math.Floor(r.X);
+            var ry = Math.Floor(r.Y);
+            var rw = Math.Floor(r.X + r.Width) - rx;
+            var rh = Math.Floor(r.Y + r.Height) - ry;
+            if (rw < 8 || rh < 8)
             {
                 continue;
             }
 
-            const double headerH = 18;
             var pct = totalBytes > 0 ? g.Bytes / totalBytes * 100.0 : 0;
-            TreemapItems.Add(new ProcessTreemapItemViewModel
-            {
-                IsGroupHeader = true,
-                X = r.X + 2,
-                Y = r.Y + 1,
-                Width = Math.Max(0, r.Width - 4),
-                Height = headerH,
-                Name = $"{g.Label} · {Math.Round(pct):0}%"
-            });
+            var showHeader = rw >= 56 && rh >= 36;
+            double headerH = showHeader ? 18 : 0;
 
-            var innerBounds = new TreemapRect(r.X + 2, r.Y + headerH, Math.Max(0, r.Width - 4), Math.Max(0, r.Height - headerH - 2));
+            if (showHeader)
+            {
+                TreemapItems.Add(new ProcessTreemapItemViewModel
+                {
+                    IsGroupHeader = true,
+                    X = rx + 2,
+                    Y = ry + 1,
+                    Width = Math.Max(0, rw - 4),
+                    Height = headerH,
+                    Name = $"{g.Label} · {Math.Round(pct):0}%"
+                });
+            }
+
+            var innerBounds = new TreemapRect(
+                rx + 2,
+                ry + headerH + (showHeader ? 0 : 2),
+                Math.Max(0, rw - 4),
+                Math.Max(0, rh - headerH - (showHeader ? 2 : 4)));
             if (innerBounds.Width < 4 || innerBounds.Height < 4)
             {
                 continue;
@@ -488,7 +535,7 @@ public sealed partial class ProcessActivityViewModel : ObservableObject
                 ? $"Bytes Written: {PathUtil.FormatBytes(g.Bytes)} · Net Growth: estimated via live watcher deltas"
                 : $"Bytes Written: {PathUtil.FormatBytes(g.Bytes)} · Write Ops: {g.Row?.WriteOperationsText ?? "—"}";
 
-            if (g.Row is not null && g.Row.Model.AssociatedDirectories.Count > 0)
+            if (g.Row is not null && g.Row.Model.AssociatedDirectories.Count > 0 && innerBounds.Width >= 60 && innerBounds.Height >= 40)
             {
                 var dirs = g.Row.Model.AssociatedDirectories.Take(6).ToList();
                 var dWeights = Enumerable.Range(0, dirs.Count).Select(idx => (double)(dirs.Count - idx)).ToList();
@@ -497,17 +544,21 @@ public sealed partial class ProcessActivityViewModel : ObservableObject
                 for (var j = 0; j < dirs.Count; j++)
                 {
                     var dr = dRects[j];
-                    if (dr.Width < 3 || dr.Height < 3) continue;
+                    var dx = Math.Floor(dr.X) + 1;
+                    var dy = Math.Floor(dr.Y) + 1;
+                    var dw = Math.Floor(dr.X + dr.Width) - dx - 1;
+                    var dh = Math.Floor(dr.Y + dr.Height) - dy - 1;
+                    if (dw < 4 || dh < 4) continue;
                     var dirName = System.IO.Path.GetFileName(dirs[j].TrimEnd('\\'));
                     if (string.IsNullOrWhiteSpace(dirName)) dirName = dirs[j];
                     var share = dSum > 0 ? dWeights[j] / dSum * 100.0 : 0;
                     TreemapItems.Add(new ProcessTreemapItemViewModel
                     {
                         IsGroupHeader = false,
-                        X = dr.X + 1,
-                        Y = dr.Y + 1,
-                        Width = Math.Max(0, dr.Width - 2),
-                        Height = Math.Max(0, dr.Height - 2),
+                        X = dx,
+                        Y = dy,
+                        Width = dw,
+                        Height = dh,
                         Name = dirName,
                         SizeText = PathUtil.FormatBytes((long)(g.Bytes * share / 100.0)),
                         ShareText = $"{share:0}% of process writes",
@@ -524,13 +575,19 @@ public sealed partial class ProcessActivityViewModel : ObservableObject
             }
             else
             {
+                var tx = Math.Floor(innerBounds.X) + 1;
+                var ty = Math.Floor(innerBounds.Y) + 1;
+                var tw = Math.Floor(innerBounds.X + innerBounds.Width) - tx - 1;
+                var th = Math.Floor(innerBounds.Y + innerBounds.Height) - ty - 1;
+                if (tw < 4 || th < 4) continue;
+
                 TreemapItems.Add(new ProcessTreemapItemViewModel
                 {
                     IsGroupHeader = false,
-                    X = innerBounds.X + 1,
-                    Y = innerBounds.Y + 1,
-                    Width = Math.Max(0, innerBounds.Width - 2),
-                    Height = Math.Max(0, innerBounds.Height - 2),
+                    X = tx,
+                    Y = ty,
+                    Width = tw,
+                    Height = th,
                     Name = g.Row?.ProcessName ?? g.Label,
                     SizeText = PathUtil.FormatBytes(g.Bytes),
                     ShareText = $"{Math.Round(pct):0}% of window · {g.Row?.ConfidenceLabel ?? "ROLLED UP"}",
