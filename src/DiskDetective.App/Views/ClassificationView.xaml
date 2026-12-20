@@ -731,7 +731,7 @@
 
                     <!-- Modal Header -->
                     <StackPanel Grid.Row="0" Margin="0,0,0,10">
-                        <TextBlock Text="Preview &amp; Confirm Cleanup" FontFamily="Segoe UI" FontSize="20" FontWeight="Bold"/>
+                        <TextBlock Text="Preview &amp; Confirm Cleanup" FontFamily="Georgia" FontSize="20" FontWeight="Bold"/>
                         <TextBlock Text="{Binding PreviewSummaryText}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,0"/>
                     </StackPanel>
 
@@ -790,8 +790,10 @@
                     <!-- Action Options & Explicit Review Confirmation -->
                     <StackPanel Grid.Row="3" Margin="0,12,0,12">
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                            <RadioButton Content="Move to Recycle Bin (Recommended)" IsChecked="{Binding UseRecycleBin}" GroupName="CleanupMode" Margin="0,0,20,0" VerticalContentAlignment="Center"/>
-                            <RadioButton Content="Permanently Delete (Cannot Undo)" IsChecked="{Binding UsePermanentDelete}" GroupName="CleanupMode" Foreground="{DynamicResource DangerText}" VerticalContentAlignment="Center"/>
+                            <RadioButton Content="Move to Recycle Bin (Recommended)" IsChecked="{Binding UseRecycleBin}" GroupName="CleanupMode"
+                                         FontFamily="Segoe UI" FontSize="13" Foreground="{DynamicResource TextPrimary}" Margin="0,0,20,0" VerticalContentAlignment="Center"/>
+                            <RadioButton Content="Permanently Delete (Cannot Undo)" IsChecked="{Binding UsePermanentDelete}" GroupName="CleanupMode"
+                                         FontFamily="Segoe UI" FontSize="13" Foreground="{DynamicResource DangerText}" VerticalContentAlignment="Center"/>
                         </StackPanel>
 
                         <CheckBox IsChecked="{Binding ReviewItemsConfirmed}"

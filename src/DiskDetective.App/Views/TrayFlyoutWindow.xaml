@@ -27,7 +27,7 @@
             <Grid Margin="14,12,14,10">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Ellipse x:Name="HealthDot" Width="9" Height="9" Margin="0,0,8,0" Fill="{DynamicResource HealthGreen}"/>
-                    <TextBlock Text="Disk Detective" FontFamily="Segoe UI" FontSize="15" FontWeight="Bold"/>
+                    <TextBlock Text="Disk Detective" FontFamily="Georgia" FontSize="15" FontWeight="Bold"/>
                 </StackPanel>
                 <TextBlock x:Name="HourlyRateText" Text="—" FontSize="12.5" FontWeight="SemiBold"
                            Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"
