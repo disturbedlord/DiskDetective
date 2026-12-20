@@ -383,6 +383,9 @@ public sealed partial class ClassificationViewModel : ObservableObject
     private string _cleanupProgressText = string.Empty;
 
     [ObservableProperty]
+    private double _cleanupProgressPercent;
+
+    [ObservableProperty]
     private string? _executionBannerText;
 
     public bool CanConfirmCleanup =>
@@ -714,6 +717,7 @@ public sealed partial class ClassificationViewModel : ObservableObject
 
         IsExecutingCleanup = true;
         ExecutionBannerText = null;
+        CleanupProgressPercent = 0;
         CleanupProgressText = "Starting cleanup...";
 
         try
@@ -722,7 +726,9 @@ public sealed partial class ClassificationViewModel : ObservableObject
             {
                 _dispatcher.Post(() =>
                 {
-                    CleanupProgressText = $"Cleaning {p.CompletedCount} of {p.TotalCount} · {PathUtil.FormatBytes(p.BytesFreedSoFar)} freed";
+                    var pct = p.TotalCount > 0 ? Math.Clamp((double)p.CompletedCount / p.TotalCount * 100.0, 0, 100) : 0;
+                    CleanupProgressPercent = pct;
+                    CleanupProgressText = $"Cleaning {p.CompletedCount} of {p.TotalCount} ({pct:0}%) · {PathUtil.FormatBytes(p.BytesFreedSoFar)} freed";
                 });
             });
 

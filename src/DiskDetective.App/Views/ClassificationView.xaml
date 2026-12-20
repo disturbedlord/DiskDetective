@@ -738,8 +738,10 @@
                     <!-- Progress / Execution Banner -->
                     <StackPanel Grid.Row="1" Margin="0,0,0,10">
                         <ProgressBar IsIndeterminate="True" Height="4" Visibility="{Binding IsPreviewLoading, Converter={StaticResource BoolToVis}}"/>
-                        <ProgressBar IsIndeterminate="True" Height="6" Visibility="{Binding IsExecutingCleanup, Converter={StaticResource BoolToVis}}"/>
-                        <TextBlock Text="{Binding CleanupProgressText}" FontSize="12.5" Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,0"
+                        <ProgressBar Minimum="0" Maximum="100" Value="{Binding CleanupProgressPercent, Mode=OneWay}"
+                                     Height="8" Foreground="{DynamicResource AccentBrush}"
+                                     Visibility="{Binding IsExecutingCleanup, Converter={StaticResource BoolToVis}}"/>
+                        <TextBlock Text="{Binding CleanupProgressText}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,5,0,0"
                                    Visibility="{Binding IsExecutingCleanup, Converter={StaticResource BoolToVis}}"/>
                         <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="10,7" Margin="0,4,0,0"
                                 Visibility="{Binding ExecutionBannerText, Converter={StaticResource NullToVis}}">
