@@ -12,7 +12,10 @@
                     <TextBlock Text="Appearance" Style="{StaticResource SectionTitle}"/>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                         <TextBlock Text="Theme:" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                        <ComboBox Width="140" ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"/>
+                        <ComboBox Width="140" ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding SelectedTheme, Mode=TwoWay}" Margin="0,0,24,0"/>
+                        <TextBlock Text="Tray live growth window:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <ComboBox Width="170" ItemsSource="{Binding TrayGrowthWindowOptions}" SelectedValuePath="Value"
+                                  SelectedValue="{Binding SelectedTrayGrowthWindowHours, Mode=TwoWay}"/>
                     </StackPanel>
                     <CheckBox Content="Minimize to System Tray when closing window (keeps live monitoring active)"
                               IsChecked="{Binding MinimizeToTray, Mode=TwoWay}" Margin="0,0,0,6"/>

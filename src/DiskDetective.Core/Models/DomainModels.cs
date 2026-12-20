@@ -230,6 +230,7 @@ public sealed class AppSettings
     public bool MinimizeToTray { get; set; } = true;
     public bool SkipCompressionQueriesOnHdd { get; set; } = true;
     public bool HideSelfFromMonitoring { get; set; } = true;
+    public int TrayGrowthWindowHours { get; set; } = 24;
 
     public AppSettings Clone() => new()
     {
@@ -249,6 +250,7 @@ public sealed class AppSettings
         AutoStartMonitoring = AutoStartMonitoring,
         MinimizeToTray = MinimizeToTray,
         SkipCompressionQueriesOnHdd = SkipCompressionQueriesOnHdd,
-        HideSelfFromMonitoring = HideSelfFromMonitoring
+        HideSelfFromMonitoring = HideSelfFromMonitoring,
+        TrayGrowthWindowHours = TrayGrowthWindowHours
     };
 }

@@ -51,6 +51,16 @@ public sealed partial class SettingsViewModel : ObservableObject
     private bool _hideSelfFromMonitoring = true;
 
     [ObservableProperty]
+    private int _selectedTrayGrowthWindowHours = 24;
+
+    public ParallelismOption[] TrayGrowthWindowOptions { get; } =
+    [
+        new("Last 1 hour (1h)", 1),
+        new("Last 12 hours (12h)", 12),
+        new("Last 24 hours (24h)", 24)
+    ];
+
+    [ObservableProperty]
     private string _databaseSizeText = "—";
 
     [ObservableProperty]
@@ -103,6 +113,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         MinimizeToTray = s.MinimizeToTray;
         SkipCompressionQueriesOnHdd = s.SkipCompressionQueriesOnHdd;
         HideSelfFromMonitoring = s.HideSelfFromMonitoring;
+        SelectedTrayGrowthWindowHours = s.TrayGrowthWindowHours is 1 or 12 or 24 ? s.TrayGrowthWindowHours : 24;
 
         ExcludedPaths.Clear();
         foreach (var p in s.ExcludedPaths)
@@ -150,6 +161,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             s.MinimizeToTray = MinimizeToTray;
             s.SkipCompressionQueriesOnHdd = SkipCompressionQueriesOnHdd;
             s.HideSelfFromMonitoring = HideSelfFromMonitoring;
+            s.TrayGrowthWindowHours = SelectedTrayGrowthWindowHours;
             s.ExcludedPaths = new List<string>(ExcludedPaths);
 
             await _settingsService.SaveAsync(s);

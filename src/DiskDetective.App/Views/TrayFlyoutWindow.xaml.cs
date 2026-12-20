@@ -44,6 +44,7 @@ public partial class TrayFlyoutWindow : Window
 
     private readonly IDriveDiscoveryService _driveDiscovery;
     private readonly IDiskMonitoringService _monitoring;
+    private readonly ISettingsService _settingsService;
     private readonly Action _openDashboard;
     private readonly Action _exitApp;
     private readonly DispatcherTimer _liveTimer;
@@ -55,12 +56,14 @@ public partial class TrayFlyoutWindow : Window
     public TrayFlyoutWindow(
         IDriveDiscoveryService driveDiscovery,
         IDiskMonitoringService monitoring,
+        ISettingsService settingsService,
         Action openDashboard,
         Action exitApp)
     {
         InitializeComponent();
         _driveDiscovery = driveDiscovery;
         _monitoring = monitoring;
+        _settingsService = settingsService;
         _openDashboard = openDashboard;
         _exitApp = exitApp;
 
@@ -150,7 +153,10 @@ public partial class TrayFlyoutWindow : Window
                     : (_monitoring.Status.State == MonitoringState.Running ? "Live" : "Paused/Off");
             }
 
-            var top = await _monitoring.GetTopGrowingFoldersAsync(null, TimeSpan.FromHours(24), 10);
+            var windowHours = Math.Clamp(_settingsService.Current.TrayGrowthWindowHours, 1, 168);
+            LiveGrowthHeaderText.Text = $"LIVE GROWTH ({windowHours}H)";
+
+            var top = await _monitoring.GetTopGrowingFoldersAsync(null, TimeSpan.FromHours(windowHours), 10);
             _hasFolders = top.Count > 0;
 
             var listItems = top.Take(5).Select(f => new TrayFolderItem(

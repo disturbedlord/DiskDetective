@@ -142,6 +142,7 @@ public partial class App : Application
             _trayIcon = new TrayIconService(
                 _host.Services.GetRequiredService<IDriveDiscoveryService>(),
                 _host.Services.GetRequiredService<IDiskMonitoringService>(),
+                _host.Services.GetRequiredService<ISettingsService>(),
                 _host.Services.GetRequiredService<IUiDispatcher>(),
                 openDashboard: () =>
                 {

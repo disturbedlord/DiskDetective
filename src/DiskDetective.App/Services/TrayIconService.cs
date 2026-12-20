@@ -14,6 +14,7 @@ public sealed class TrayIconService : IDisposable
 {
     private readonly IDriveDiscoveryService _driveDiscovery;
     private readonly IDiskMonitoringService _monitoring;
+    private readonly ISettingsService _settingsService;
     private readonly IUiDispatcher _dispatcher;
     private readonly Action _openDashboard;
     private readonly Action _exitApp;
@@ -26,12 +27,14 @@ public sealed class TrayIconService : IDisposable
     public TrayIconService(
         IDriveDiscoveryService driveDiscovery,
         IDiskMonitoringService monitoring,
+        ISettingsService settingsService,
         IUiDispatcher dispatcher,
         Action openDashboard,
         Action exitApp)
     {
         _driveDiscovery = driveDiscovery;
         _monitoring = monitoring;
+        _settingsService = settingsService;
         _dispatcher = dispatcher;
         _openDashboard = openDashboard;
         _exitApp = exitApp;
@@ -118,7 +121,7 @@ public sealed class TrayIconService : IDisposable
             return;
         }
 
-        _activeFlyout = new TrayFlyoutWindow(_driveDiscovery, _monitoring, _openDashboard, _exitApp);
+        _activeFlyout = new TrayFlyoutWindow(_driveDiscovery, _monitoring, _settingsService, _openDashboard, _exitApp);
         await _activeFlyout.ShowNearTrayAsync();
     }
 

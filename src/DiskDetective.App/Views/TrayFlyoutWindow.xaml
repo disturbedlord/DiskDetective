@@ -55,7 +55,7 @@
             <!-- BODY: LIVE GROWTH TREEMAP / TOP 5 LIST -->
             <StackPanel Margin="14,10,14,10">
                 <Grid Margin="0,0,0,7">
-                    <TextBlock Text="LIVE GROWTH (24H)" FontSize="9.5" FontWeight="Bold"
+                    <TextBlock x:Name="LiveGrowthHeaderText" Text="LIVE GROWTH (24H)" FontSize="9.5" FontWeight="Bold"
                                Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
                     <Border HorizontalAlignment="Right" Background="{DynamicResource BgCardAlt}"
                             BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="5" Padding="1.5">
