@@ -96,3 +96,28 @@ public sealed class RelativeTimeConverter : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
         throw new NotSupportedException();
 }
+
+public sealed class UtcToLocalConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        var format = parameter as string ?? "yyyy-MM-dd HH:mm";
+        if (value is DateTimeOffset dto)
+        {
+            return dto.ToLocalTime().ToString(format, culture);
+        }
+
+        if (value is DateTime dt)
+        {
+            var utc = dt.Kind == DateTimeKind.Unspecified
+                ? DateTime.SpecifyKind(dt, DateTimeKind.Utc)
+                : dt.ToUniversalTime();
+            return utc.ToLocalTime().ToString(format, culture);
+        }
+
+        return "—";
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}

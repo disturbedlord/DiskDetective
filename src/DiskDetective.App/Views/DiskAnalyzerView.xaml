@@ -138,7 +138,7 @@
                 </DataGridTemplateColumn>
                 <DataGridTextColumn Header="FILES" Binding="{Binding Entry.FileCount, StringFormat=N0}" SortMemberPath="Entry.FileCount" Width="74"/>
                 <DataGridTextColumn Header="SUBFOLDERS" Binding="{Binding Entry.SubdirectoryCount, StringFormat=N0}" SortMemberPath="Entry.SubdirectoryCount" Width="86"/>
-                <DataGridTextColumn Header="MODIFIED" Binding="{Binding Entry.ModifiedUtc, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" SortMemberPath="Entry.ModifiedUtc" Width="125"/>
+                <DataGridTextColumn Header="MODIFIED" Binding="{Binding Entry.ModifiedUtc, Converter={StaticResource UtcToLocal}, ConverterParameter='yyyy-MM-dd HH:mm'}" SortMemberPath="Entry.ModifiedUtc" Width="125"/>
                 <DataGridTextColumn Header="NOTES / FLAGS" Binding="{Binding FlagsDisplay}" SortMemberPath="FlagsDisplay" Width="Auto" MinWidth="200" MaxWidth="480">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="TextBlock">

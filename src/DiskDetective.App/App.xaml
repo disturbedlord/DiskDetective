@@ -17,6 +17,7 @@
             <conv:BytesToHumanConverter x:Key="BytesToHuman"/>
             <conv:HealthToBrushConverter x:Key="HealthToBrush"/>
             <conv:RelativeTimeConverter x:Key="RelativeTime"/>
+            <conv:UtcToLocalConverter x:Key="UtcToLocal"/>
 
             <DataTemplate DataType="{x:Type vm:OverviewViewModel}">
                 <views:OverviewView/>

@@ -30,7 +30,7 @@
             <DataGrid.Columns>
                 <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
                 <DataGridTextColumn Header="DRIVE" Binding="{Binding DriveLetter}" Width="64"/>
-                <DataGridTextColumn Header="STARTED" Binding="{Binding StartedAt, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" Width="125"/>
+                <DataGridTextColumn Header="STARTED" Binding="{Binding StartedAt, Converter={StaticResource UtcToLocal}, ConverterParameter='yyyy-MM-dd HH:mm'}" SortMemberPath="StartedAt" Width="125"/>
                 <DataGridTextColumn Header="DURATION" Binding="{Binding Duration, StringFormat='{}{0:mm\\:ss}'}" Width="74"/>
                 <DataGridTextColumn Header="STATUS" Binding="{Binding Status}" Width="90"/>
                 <DataGridTextColumn Header="FILES" Binding="{Binding TotalFiles, StringFormat=N0}" Width="86"/>

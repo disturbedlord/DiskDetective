@@ -226,7 +226,7 @@
                 </DataGridTextColumn>
                 <DataGridTextColumn Header="TYPE" Binding="{Binding TypeLabel}" SortMemberPath="TypeLabel" Width="66"/>
                 <DataGridTextColumn Header="ALLOCATED" Binding="{Binding Entry.AllocatedSize, Converter={StaticResource BytesToHuman}}" SortMemberPath="Entry.AllocatedSize" Width="86"/>
-                <DataGridTextColumn Header="MODIFIED" Binding="{Binding Entry.ModifiedUtc, StringFormat='{}{0:yyyy-MM-dd}'}" SortMemberPath="Entry.ModifiedUtc" Width="86"/>
+                <DataGridTextColumn Header="MODIFIED" Binding="{Binding Entry.ModifiedUtc, Converter={StaticResource UtcToLocal}, ConverterParameter='yyyy-MM-dd HH:mm'}" SortMemberPath="Entry.ModifiedUtc" Width="125"/>
                 <DataGridTextColumn Header="RECOMMENDATION" Binding="{Binding RecommendationText}" SortMemberPath="RecommendationText" Width="Auto" MinWidth="200" MaxWidth="420">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="TextBlock">
