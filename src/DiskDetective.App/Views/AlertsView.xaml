@@ -1,0 +1,110 @@
+<UserControl x:Class="DiskDetective.App.Views.AlertsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="22,18,22,18" DataContext="{Binding Monitor}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- HEADER -->
+        <Grid Grid.Row="0" Margin="0,0,0,14">
+            <StackPanel>
+                <TextBlock Text="Alerts" Style="{StaticResource PageTitle}"/>
+                <TextBlock Text="Configure low-space, high-usage, and rapid-growth alert thresholds and review alert history."
+                           FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Content="Check Drives Now" Padding="12,5" Margin="0,0,8,0" Command="{Binding CheckAlertsNowCommand}"/>
+                <Button Content="Acknowledge All" Padding="12,5" Command="{Binding AcknowledgeAllAlertsCommand}" IsEnabled="{Binding HasAlerts}"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- BODY: THRESHOLDS + ALERT HISTORY -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Threshold Configuration Card -->
+            <Border Grid.Column="0" Style="{StaticResource CardBorder}" Padding="16,14">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="Alert &amp; Monitoring Thresholds" Style="{StaticResource SectionTitle}"/>
+
+                        <TextBlock Text="Low free space alert (GB)" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                        <TextBox Text="{Binding LowSpaceThresholdGb, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+                        <TextBlock Text="High drive usage alert (%)" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                        <TextBox Text="{Binding HighUsageThresholdPercent, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+                        <TextBlock Text="Rapid hourly growth alert (GB/hr)" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                        <TextBox Text="{Binding HourlyGrowthAlertGb, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+                        <TextBlock Text="Rapid folder growth alert (MB/hr)" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                        <TextBox Text="{Binding RapidDirectoryGrowthAlertMb, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+                        <TextBlock Text="Snapshot interval (minutes)" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                        <TextBox Text="{Binding SnapshotIntervalMinutes, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+                        <TextBlock Text="History retention (days)" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                        <TextBox Text="{Binding MonitoringRetentionDays, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
+
+                        <CheckBox Content="Auto-start monitoring on app launch" IsChecked="{Binding AutoStartMonitoring}" Margin="0,0,0,12"/>
+
+                        <Button Content="Save Thresholds" Style="{StaticResource PrimaryButton}" Command="{Binding SaveAlertSettingsCommand}" HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Alert History Grid -->
+            <Grid Grid.Column="2">
+                <Border Style="{StaticResource CardBorder}" Padding="28" VerticalAlignment="Top"
+                        Visibility="{Binding HasAlerts, Converter={StaticResource InverseBoolToVis}}">
+                    <StackPanel HorizontalAlignment="Center" MaxWidth="460">
+                        <TextBlock Text="&#xE73E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="28"
+                                   Foreground="{DynamicResource HealthGreen}" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                        <TextBlock Text="No Threshold Alerts Recorded Yet" FontSize="15" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" TextAlignment="Center"/>
+                        <TextBlock Text="Alerts appear here when a drive drops below your free-space threshold, exceeds your usage % threshold, or grows rapidly during monitoring."
+                                   FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
+                                   TextAlignment="Center" Margin="0,6,0,14" LineHeight="18"/>
+                        <Button Content="Check Drives Now" Style="{StaticResource PrimaryButton}" Padding="16,7"
+                                HorizontalAlignment="Center" Command="{Binding CheckAlertsNowCommand}"/>
+                    </StackPanel>
+                </Border>
+
+                <DataGrid ItemsSource="{Binding Alerts}"
+                          Visibility="{Binding HasAlerts, Converter={StaticResource BoolToVis}}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="TIME" Binding="{Binding TimeText}" SortMemberPath="CreatedAt" Width="122"/>
+                        <DataGridTemplateColumn Header="SEVERITY" Width="88" SortMemberPath="SeverityLabel">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Background="{Binding BadgeBg}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding SeverityLabel}" FontSize="9.5" FontWeight="Bold" Foreground="{Binding BadgeFg}"/>
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="DRIVE" Binding="{Binding DriveLabel}" SortMemberPath="DriveLabel" Width="74"/>
+                        <DataGridTextColumn Header="TITLE" Binding="{Binding Title}" SortMemberPath="Title" Width="Auto" MinWidth="180" MaxWidth="340"/>
+                        <DataGridTextColumn Header="MESSAGE" Binding="{Binding Message}" SortMemberPath="Message" Width="Auto" MinWidth="320" MaxWidth="760">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="ToolTip" Value="{Binding Message}"/>
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="STATUS" Binding="{Binding StatusLabel}" SortMemberPath="StatusLabel" Width="96"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

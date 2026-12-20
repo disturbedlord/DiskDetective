@@ -495,6 +495,9 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
         _ = RefreshDiffAsync();
     }
 
+    public void PrepareAlertsView() => LoadThresholdSettings();
+    public Task RefreshAlertsPublicAsync() => RefreshAlertsAsync();
+
     [RelayCommand]
     private void ShowAlertsTab()
     {

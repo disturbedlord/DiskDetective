@@ -71,6 +71,7 @@ public sealed partial class ShellViewModel : ObservableObject
     public TreemapViewModel TreemapVm { get; }
     public ClassificationViewModel ClassificationVm { get; }
     public GrowthMonitorViewModel GrowthMonitorVm { get; }
+    public AlertsViewModel AlertsVm { get; }
     public ProcessActivityViewModel ProcessActivityVm { get; }
     public ApplicationsViewModel ApplicationsVm { get; }
     public LargeFilesViewModel LargeFilesVm { get; }
@@ -90,6 +91,7 @@ public sealed partial class ShellViewModel : ObservableObject
         TreemapViewModel treemapVm,
         ClassificationViewModel classificationVm,
         GrowthMonitorViewModel growthMonitorVm,
+        AlertsViewModel alertsVm,
         ProcessActivityViewModel processActivityVm,
         ApplicationsViewModel applicationsVm,
         LargeFilesViewModel largeFilesVm,
@@ -110,6 +112,7 @@ public sealed partial class ShellViewModel : ObservableObject
         TreemapVm = treemapVm;
         ClassificationVm = classificationVm;
         GrowthMonitorVm = growthMonitorVm;
+        AlertsVm = alertsVm;
         ProcessActivityVm = processActivityVm;
         ApplicationsVm = applicationsVm;
         LargeFilesVm = largeFilesVm;
@@ -132,6 +135,7 @@ public sealed partial class ShellViewModel : ObservableObject
         NavItems.Add(new NavItemViewModel("Treemap", "\uE80A", treemapVm));
         NavItems.Add(new NavItemViewModel("Cleanup Recommendations", "\uE74D", classificationVm));
         NavItems.Add(new NavItemViewModel("Growth Monitor", "\uE9D2", growthMonitorVm));
+        NavItems.Add(new NavItemViewModel("Alerts", "\uEA8F", alertsVm));
         NavItems.Add(new NavItemViewModel("Process Activity", "\uE9D9", processActivityVm));
         NavItems.Add(new NavItemViewModel("Applications", "\uE71D", applicationsVm));
         NavItems.Add(new NavItemViewModel("Large Files", "\uE8A5", largeFilesVm));
@@ -181,6 +185,7 @@ public sealed partial class ShellViewModel : ObservableObject
                 if (!g.HasDrives) _ = g.LoadDrivesAsync();
                 else _ = g.RefreshActiveTabAsync();
             }
+            else if (target is AlertsViewModel al) _ = al.LoadAsync();
             else if (target is ProcessActivityViewModel p) _ = p.LoadAsync();
             else if (target is ApplicationsViewModel ap && !ap.HasScanData) _ = ap.LoadDrivesAsync();
             else if (target is LargeFilesViewModel l && !l.HasScannedDrive) _ = l.LoadDrivesAsync();

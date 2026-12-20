@@ -112,6 +112,7 @@ public partial class App : Application
             builder.Services.AddSingleton<TreemapViewModel>();
             builder.Services.AddSingleton<ClassificationViewModel>();
             builder.Services.AddSingleton<GrowthMonitorViewModel>();
+            builder.Services.AddSingleton<AlertsViewModel>();
             builder.Services.AddSingleton<ProcessActivityViewModel>();
             builder.Services.AddSingleton<ApplicationsViewModel>();
             builder.Services.AddSingleton<LargeFilesViewModel>();

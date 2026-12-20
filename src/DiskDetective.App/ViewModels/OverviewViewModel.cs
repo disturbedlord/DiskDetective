@@ -276,6 +276,7 @@ public sealed partial class OverviewViewModel : ObservableObject
     private readonly DiskAnalyzerViewModel _analyzerVm;
     private readonly ClassificationViewModel _classificationVm;
     private readonly GrowthMonitorViewModel _growthMonitorVm;
+    private readonly AlertsViewModel _alertsVm;
     private readonly ScanHistoryViewModel _scanHistoryVm;
     private readonly HashSet<string> _dismissedAlertKeys = new(StringComparer.OrdinalIgnoreCase);
     private readonly IUiDispatcher _dispatcher;
@@ -388,6 +389,7 @@ public sealed partial class OverviewViewModel : ObservableObject
         DiskAnalyzerViewModel analyzerVm,
         ClassificationViewModel classificationVm,
         GrowthMonitorViewModel growthMonitorVm,
+        AlertsViewModel alertsVm,
         ScanHistoryViewModel scanHistoryVm,
         IUiDispatcher dispatcher,
         IDialogService dialogs,
@@ -406,6 +408,7 @@ public sealed partial class OverviewViewModel : ObservableObject
         _analyzerVm = analyzerVm;
         _classificationVm = classificationVm;
         _growthMonitorVm = growthMonitorVm;
+        _alertsVm = alertsVm;
         _scanHistoryVm = scanHistoryVm;
         _dispatcher = dispatcher;
         _dialogs = dialogs;
@@ -575,13 +578,8 @@ public sealed partial class OverviewViewModel : ObservableObject
     [RelayCommand]
     private async Task OpenGrowthAlertsAsync()
     {
-        if (!_growthMonitorVm.HasDrives)
-        {
-            await _growthMonitorVm.LoadDrivesAsync();
-        }
-
-        _growthMonitorVm.ShowAlertsTabCommand.Execute(null);
-        _navigation.NavigateTo(_growthMonitorVm);
+        _navigation.NavigateTo(_alertsVm);
+        await _alertsVm.LoadAsync();
     }
 
     [RelayCommand]
