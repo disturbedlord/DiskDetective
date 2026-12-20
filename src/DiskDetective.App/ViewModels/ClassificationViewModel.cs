@@ -657,7 +657,7 @@ public sealed partial class ClassificationViewModel : ObservableObject
                 i.AllocatedSize,
                 i.Classification)).ToList();
 
-            var preview = await _cleanupService.PreviewAsync(requests);
+            var preview = await Task.Run(() => _cleanupService.PreviewAsync(requests));
             CurrentPreview = preview;
             foreach (var p in preview.Items)
             {
@@ -726,7 +726,7 @@ public sealed partial class ClassificationViewModel : ObservableObject
                 });
             });
 
-            var result = await _cleanupService.ExecuteAsync(CurrentPreview, action, ReviewItemsConfirmed, progress);
+            var result = await Task.Run(() => _cleanupService.ExecuteAsync(CurrentPreview, action, ReviewItemsConfirmed, progress));
 
             // Sync PreviewItems: remove every item that was successfully deleted so only failed/in-use items (if any) remain.
             var succeededPaths = new HashSet<string>(
