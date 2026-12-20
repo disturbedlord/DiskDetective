@@ -2,6 +2,39 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:DiskDetective.App.Controls">
+    <UserControl.Resources>
+        <Style x:Key="FilterChipBase" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource BgCard}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSubtle}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter x:Name="Cp" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.88"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.78"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
     <Grid Margin="22,16,22,16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -23,7 +56,7 @@
         <WrapPanel Grid.Row="1" Margin="0,0,0,8">
             <Button Content="Largest 100" Padding="10,4" FontSize="12.5" Margin="0,0,6,4" Command="{Binding ApplyPresetCommand}" CommandParameter="Largest100">
                 <Button.Style>
-                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                    <Style TargetType="Button" BasedOn="{StaticResource FilterChipBase}">
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding ActivePreset}" Value="Largest100">
                                 <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
@@ -36,7 +69,7 @@
             </Button>
             <Button Content="Files &gt; 1 GB" Padding="10,4" FontSize="12.5" Margin="0,0,6,4" Command="{Binding ApplyPresetCommand}" CommandParameter="Over1GB">
                 <Button.Style>
-                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                    <Style TargetType="Button" BasedOn="{StaticResource FilterChipBase}">
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding ActivePreset}" Value="Over1GB">
                                 <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
@@ -49,7 +82,7 @@
             </Button>
             <Button Content="Not Modified 6 mo" Padding="10,4" FontSize="12.5" Margin="0,0,6,4" Command="{Binding ApplyPresetCommand}" CommandParameter="Old6Months">
                 <Button.Style>
-                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                    <Style TargetType="Button" BasedOn="{StaticResource FilterChipBase}">
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding ActivePreset}" Value="Old6Months">
                                 <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
@@ -62,7 +95,7 @@
             </Button>
             <Button Content="Last 7 Days" Padding="10,4" FontSize="12.5" Margin="0,0,6,4" Command="{Binding ApplyPresetCommand}" CommandParameter="Recent7Days">
                 <Button.Style>
-                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                    <Style TargetType="Button" BasedOn="{StaticResource FilterChipBase}">
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding ActivePreset}" Value="Recent7Days">
                                 <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
@@ -76,7 +109,7 @@
             <Button Content="Stale Builds (&gt; 3 mo)" Padding="10,4" FontSize="12.5" Margin="0,0,6,4"
                     Command="{Binding ApplyPresetCommand}" CommandParameter="StaleBuilds">
                 <Button.Style>
-                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                    <Style TargetType="Button" BasedOn="{StaticResource FilterChipBase}">
                         <Setter Property="Background" Value="{DynamicResource BadgeAmberBg}"/>
                         <Setter Property="Foreground" Value="{DynamicResource BadgeAmberText}"/>
                         <Setter Property="BorderBrush" Value="{DynamicResource TileDevBorder}"/>
@@ -93,7 +126,7 @@
             <Button Content="Re-downloadable &amp; Dev" Padding="10,4" FontSize="12.5" Margin="0,0,6,4"
                     Command="{Binding ApplyPresetCommand}" CommandParameter="RebuildableDev">
                 <Button.Style>
-                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                    <Style TargetType="Button" BasedOn="{StaticResource FilterChipBase}">
                         <Setter Property="Background" Value="{DynamicResource TileCacheFill}"/>
                         <Setter Property="Foreground" Value="{DynamicResource TileCacheText}"/>
                         <Setter Property="BorderBrush" Value="{DynamicResource TileCacheBorder}"/>
@@ -151,7 +184,7 @@
                             CommandParameter="{Binding Extension}"
                             ToolTip="Click to filter search by this file extension">
                         <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Style TargetType="Button" BasedOn="{StaticResource FilterChipBase}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsSelected}" Value="True">
                                         <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
