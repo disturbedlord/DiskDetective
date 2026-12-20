@@ -15,7 +15,24 @@ using DiskDetective.Core.Services;
 
 namespace DiskDetective.App.ViewModels;
 
-public sealed record ExtensionBarItem(string Extension, string Display, long Bytes, double Percent);
+public sealed partial class ExtensionBarItem : ObservableObject
+{
+    public string Extension { get; }
+    public string Display { get; }
+    public long Bytes { get; }
+    public double Percent { get; }
+
+    [ObservableProperty]
+    private bool _isSelected;
+
+    public ExtensionBarItem(string extension, string display, long bytes, double percent)
+    {
+        Extension = extension;
+        Display = display;
+        Bytes = bytes;
+        Percent = percent;
+    }
+}
 
 public sealed record SearchResultRow(
     EntryView Entry,
@@ -27,7 +44,7 @@ public sealed record SearchResultRow(
 
 public sealed partial class LargeFilesViewModel : ObservableObject
 {
-    private const int PageSize = 100;
+    private const int PageSize = 50;
 
     private readonly IDriveDiscoveryService _driveDiscovery;
     private readonly IStorageStatisticsService _stats;
@@ -74,10 +91,17 @@ public sealed partial class LargeFilesViewModel : ObservableObject
     private string _activePreset = "Largest100";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanPreviousPage))]
+    [NotifyPropertyChangedFor(nameof(CanNextPage))]
     private int _currentPage = 1;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanPreviousPage))]
+    [NotifyPropertyChangedFor(nameof(CanNextPage))]
     private int _totalPages = 1;
+
+    public bool CanPreviousPage => TotalPages > 1 && CurrentPage > 1;
+    public bool CanNextPage => TotalPages > 1 && CurrentPage < TotalPages;
 
     [ObservableProperty]
     private long _totalItems;
@@ -259,6 +283,18 @@ public sealed partial class LargeFilesViewModel : ObservableObject
         await LoadDataAsync();
     }
 
+    partial void OnExtensionFilterChanged(string value) => UpdateExtensionSelectionHighlights();
+
+    private void UpdateExtensionSelectionHighlights()
+    {
+        var active = ExtensionFilter?.Trim().TrimStart('.') ?? string.Empty;
+        foreach (var item in TopExtensions)
+        {
+            item.IsSelected = !string.IsNullOrWhiteSpace(active) &&
+                              string.Equals(item.Extension.TrimStart('.'), active, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
     [RelayCommand]
     private async Task FilterByExtensionAsync(string? extension)
     {
@@ -268,6 +304,7 @@ public sealed partial class LargeFilesViewModel : ObservableObject
         _modifiedAfterUtc = null;
         SelectedScope = "Files Only";
         ExtensionFilter = extension == "(none)" ? string.Empty : extension;
+        UpdateExtensionSelectionHighlights();
         CurrentPage = 1;
         await LoadDataAsync();
     }

@@ -711,15 +711,17 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
             var drive = SelectedDrive;
             var minBytes = SelectedLiveMinSize.Bytes;
             var needTable = IsLiveTableView;
+            var windowHours = Math.Clamp(_settingsService.Current.TrayGrowthWindowHours, 1, 168);
+            var windowSpan = TimeSpan.FromHours(windowHours);
 
             // Offload SQLite queries to thread pool because Microsoft.Data.Sqlite executes
             // *Async methods synchronously on the calling thread.
             var (timeline, rate, folders, exts, changes) = await Task.Run(async () =>
             {
-                var tl = await _monitoring.GetTimelineAsync(drive, TimeSpan.FromHours(24)).ConfigureAwait(false);
+                var tl = await _monitoring.GetTimelineAsync(drive, windowSpan).ConfigureAwait(false);
                 var rt = await _monitoring.GetGrowthRateAsync(drive).ConfigureAwait(false);
-                var fl = await _monitoring.GetTopGrowingFoldersAsync(drive, TimeSpan.FromHours(24), 15).ConfigureAwait(false);
-                var ex = await _monitoring.GetTopGrowingExtensionsAsync(drive, TimeSpan.FromHours(24), 12).ConfigureAwait(false);
+                var fl = await _monitoring.GetTopGrowingFoldersAsync(drive, windowSpan, 15).ConfigureAwait(false);
+                var ex = await _monitoring.GetTopGrowingExtensionsAsync(drive, windowSpan, 12).ConfigureAwait(false);
                 var ch = needTable
                     ? await _monitoring.GetRecentChangesAsync(drive, 100, minBytes).ConfigureAwait(false)
                     : Array.Empty<FileChangeRecord>();
@@ -749,7 +751,7 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
             GrowthLastHourText = rate.GrowthLastHourBytes.HasValue ? FormatSignedBytes(rate.GrowthLastHourBytes.Value) : "—";
             GrowthLast24HoursText = rate.GrowthLast24HoursBytes.HasValue ? FormatSignedBytes(rate.GrowthLast24HoursBytes.Value) : "—";
             LastSnapshotText = rate.LatestSnapshot is not null
-                ? $"Last snapshot: {rate.LatestSnapshot.Timestamp.ToLocalTime():HH:mm:ss} ({timeline.Count} in 24h)"
+                ? $"Last snapshot: {rate.LatestSnapshot.Timestamp.ToLocalTime():HH:mm:ss} ({timeline.Count} in {windowHours}h)"
                 : "No snapshots yet";
 
             TopGrowingFolders.Clear();
@@ -820,7 +822,7 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
     {
         try
         {
-            var items = await Task.Run(() => _monitoring.GetAlertsAsync(unacknowledgedOnly: false, limit: 100));
+            var items = await Task.Run(() => _monitoring.GetAlertsAsync(unacknowledgedOnly: true, limit: 100));
             Alerts.Clear();
             var unack = 0;
             foreach (var a in items)

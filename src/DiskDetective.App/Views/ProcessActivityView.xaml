@@ -6,7 +6,6 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
@@ -71,15 +70,8 @@
             </StackPanel>
         </Grid>
 
-        <!-- INFO BANNER -->
-        <Border Grid.Row="1" Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}"
-                BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,10">
-            <TextBlock Text="{Binding LimitationNote}" FontSize="11.5" Foreground="{DynamicResource TextSecondary}"
-                       TextWrapping="Wrap" VerticalAlignment="Center"/>
-        </Border>
-
         <!-- 4 KPI CARDS -->
-        <UniformGrid Grid.Row="2" Columns="4" Margin="0,0,-10,12">
+        <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,-10,12">
             <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0" Padding="14,10">
                 <StackPanel>
                     <TextBlock Text="TRACING ENGINE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
@@ -111,7 +103,7 @@
         </UniformGrid>
 
         <!-- TAB 1: LIVE ACTIVITY -->
-        <Grid Grid.Row="3" Visibility="{Binding IsLiveTab, Converter={StaticResource BoolToVis}}">
+        <Grid Grid.Row="2" Visibility="{Binding IsLiveTab, Converter={StaticResource BoolToVis}}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="12"/>
@@ -410,7 +402,7 @@
         </Grid>
 
         <!-- TAB 2: PERSISTED HISTORY -->
-        <Border Grid.Row="3" Style="{StaticResource CardBorder}" Padding="0"
+        <Border Grid.Row="2" Style="{StaticResource CardBorder}" Padding="0"
                 Visibility="{Binding IsHistoryTab, Converter={StaticResource BoolToVis}}">
             <DataGrid ItemsSource="{Binding History}" BorderThickness="0">
                 <DataGrid.Columns>

@@ -25,7 +25,7 @@ public sealed record AnalyzerEntryRow(
 
 public sealed partial class DiskAnalyzerViewModel : ObservableObject
 {
-    private const int PageSize = 200;
+    private const int PageSize = 50;
 
     private readonly IDriveDiscoveryService _driveDiscovery;
     private readonly IStorageStatisticsService _stats;
@@ -62,10 +62,17 @@ public sealed partial class DiskAnalyzerViewModel : ObservableObject
     private string _scanTimestampText = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanPreviousPage))]
+    [NotifyPropertyChangedFor(nameof(CanNextPage))]
     private int _currentPage = 1;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanPreviousPage))]
+    [NotifyPropertyChangedFor(nameof(CanNextPage))]
     private int _totalPages = 1;
+
+    public bool CanPreviousPage => TotalPages > 1 && CurrentPage > 1;
+    public bool CanNextPage => TotalPages > 1 && CurrentPage < TotalPages;
 
     [ObservableProperty]
     private long _totalItems;

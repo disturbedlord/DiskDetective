@@ -63,6 +63,12 @@ public sealed partial class ShellViewModel : ObservableObject
     [ObservableProperty]
     private bool _isMonitoringPaused;
 
+    [ObservableProperty]
+    private bool _isTabLoading;
+
+    [ObservableProperty]
+    private string _tabLoadingMessage = "Loading...";
+
     public ObservableCollection<NavItemViewModel> NavItems { get; } = new();
     public ObservableCollection<ToastItem> Toasts { get; }
 
@@ -169,28 +175,37 @@ public sealed partial class ShellViewModel : ObservableObject
             return;
         }
 
+        IsTabLoading = true;
+        TabLoadingMessage = $"Loading {item.Label}...";
         _navigation.NavigateTo(target);
 
         // Defer data loading to DispatcherPriority.Background so WPF paints the new section
         // immediately (< 16 ms) without blocking on SQLite or drive-discovery calls.
         // Pages that already have loaded data skip redundant full reloads on tab switch.
-        _dispatcher.PostBackground(() =>
+        _dispatcher.PostBackground(async () =>
         {
-            if (target is OverviewViewModel o && o.Drives.Count == 0) _ = o.LoadAsync();
-            else if (target is DiskAnalyzerViewModel a && !a.HasScannedDrive) _ = a.LoadDrivesAsync();
-            else if (target is TreemapViewModel t && !t.HasScannedDrive) _ = t.LoadDrivesAsync();
-            else if (target is ClassificationViewModel c && !c.HasScanData) _ = c.LoadDrivesAsync();
-            else if (target is GrowthMonitorViewModel g)
+            try
             {
-                if (!g.HasDrives) _ = g.LoadDrivesAsync();
-                else _ = g.RefreshActiveTabAsync();
+                if (target is OverviewViewModel o && o.Drives.Count == 0) await o.LoadAsync();
+                else if (target is DiskAnalyzerViewModel a && !a.HasScannedDrive) await a.LoadDrivesAsync();
+                else if (target is TreemapViewModel t && !t.HasScannedDrive) await t.LoadDrivesAsync();
+                else if (target is ClassificationViewModel c && !c.HasScanData) await c.LoadDrivesAsync();
+                else if (target is GrowthMonitorViewModel g)
+                {
+                    if (!g.HasDrives) await g.LoadDrivesAsync();
+                    else await g.RefreshActiveTabAsync();
+                }
+                else if (target is AlertsViewModel al) await al.LoadAsync();
+                else if (target is ProcessActivityViewModel p) await p.LoadAsync();
+                else if (target is ApplicationsViewModel ap && !ap.HasScanData) await ap.LoadDrivesAsync();
+                else if (target is LargeFilesViewModel l && !l.HasScannedDrive) await l.LoadDrivesAsync();
+                else if (target is ScanHistoryViewModel h && h.Sessions.Count == 0) await h.LoadSessionsAsync();
+                else if (target is SettingsViewModel s) s.Reload();
             }
-            else if (target is AlertsViewModel al) _ = al.LoadAsync();
-            else if (target is ProcessActivityViewModel p) _ = p.LoadAsync();
-            else if (target is ApplicationsViewModel ap && !ap.HasScanData) _ = ap.LoadDrivesAsync();
-            else if (target is LargeFilesViewModel l && !l.HasScannedDrive) _ = l.LoadDrivesAsync();
-            else if (target is ScanHistoryViewModel h && h.Sessions.Count == 0) _ = h.LoadSessionsAsync();
-            else if (target is SettingsViewModel s) s.Reload();
+            finally
+            {
+                IsTabLoading = false;
+            }
         });
     }
 

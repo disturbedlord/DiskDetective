@@ -1,10 +1,26 @@
 <UserControl x:Class="DiskDetective.App.Views.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="24,18,24,26" MaxWidth="1120" HorizontalAlignment="Stretch">
-            <TextBlock Text="Settings" Style="{StaticResource PageTitle}" Margin="0,0,0,4"/>
-            <TextBlock Text="Configure scanning behavior, storage footprint on disk, theme, and excluded folders." FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,16"/>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Pinned Header + Save Settings button -->
+        <Border Grid.Row="0" Padding="24,16,24,12" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="0,0,0,1" Background="{DynamicResource BgApp}">
+            <Grid MaxWidth="1120" HorizontalAlignment="Stretch">
+                <StackPanel>
+                    <TextBlock Text="Settings" Style="{StaticResource PageTitle}" Margin="0,0,0,2"/>
+                    <TextBlock Text="Configure scanning behavior, storage footprint on disk, theme, and excluded folders." FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+                </StackPanel>
+                <Button Content="Save Settings" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}"
+                        HorizontalAlignment="Right" VerticalAlignment="Center" Padding="20,8"/>
+            </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,16,24,26" MaxWidth="1120" HorizontalAlignment="Stretch">
 
             <!-- General & Theme -->
             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
@@ -13,7 +29,7 @@
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                         <TextBlock Text="Theme:" VerticalAlignment="Center" Margin="0,0,12,0"/>
                         <ComboBox Width="140" ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding SelectedTheme, Mode=TwoWay}" Margin="0,0,24,0"/>
-                        <TextBlock Text="Tray live growth window:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Text="Live growth window:" VerticalAlignment="Center" Margin="0,0,10,0"/>
                         <ComboBox Width="170" ItemsSource="{Binding TrayGrowthWindowOptions}" SelectedValuePath="Value"
                                   SelectedValue="{Binding SelectedTrayGrowthWindowHours, Mode=TwoWay}"/>
                     </StackPanel>
@@ -135,8 +151,7 @@
                     <TextBlock Text="{Binding LogFolderPath, StringFormat='Logs: {0}'}" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
                 </StackPanel>
             </Border>
-
-            <Button Content="Save Settings" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" HorizontalAlignment="Left" Padding="20,8"/>
-        </StackPanel>
-    </ScrollViewer>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
 </UserControl>
