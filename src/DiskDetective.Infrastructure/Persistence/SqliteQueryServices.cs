@@ -442,9 +442,9 @@ public sealed class SqliteStorageStatisticsService : IStorageStatisticsService
         if (!string.IsNullOrWhiteSpace(query.Extension))
         {
             var normExt = query.Extension.Trim().TrimStart('.').ToLowerInvariant();
-            if (normExt == "(none)")
+            if (normExt is "(none)" or "(no ext)" or "none")
             {
-                conditions.Add("(extension IS NULL OR extension = '')");
+                conditions.Add("(extension IS NULL OR extension = '' OR extension = '(none)')");
             }
             else
             {

@@ -748,9 +748,10 @@
                     </StackPanel>
 
                     <!-- Preview Items List -->
-                    <Border Grid.Row="2" Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="6" MinHeight="180" MaxHeight="310">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto">
-                            <ItemsControl ItemsSource="{Binding PreviewItems}">
+                    <Grid Grid.Row="2" MinHeight="180" MaxHeight="310">
+                        <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="6">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding PreviewItems}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="5" Padding="10,8" Margin="0,0,0,6">
@@ -775,9 +776,12 @@
                                         </Border>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
-                    </Border>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Border>
+                        <controls:LoadingOverlay IsLoading="{Binding IsPreviewLoading}"
+                                                 Message="Revalidating paths, live classification, and checking file locks..."/>
+                    </Grid>
 
                     <!-- Action Options & Explicit Review Confirmation -->
                     <StackPanel Grid.Row="3" Margin="0,12,0,12">
