@@ -738,7 +738,7 @@
                     <!-- Progress / Execution Banner -->
                     <StackPanel Grid.Row="1" Margin="0,0,0,10">
                         <ProgressBar IsIndeterminate="True" Height="4" Visibility="{Binding IsPreviewLoading, Converter={StaticResource BoolToVis}}"/>
-                        <ProgressBar IsIndeterminate="True" Height="4" Visibility="{Binding IsExecutingCleanup, Converter={StaticResource BoolToVis}}"/>
+                        <ProgressBar IsIndeterminate="True" Height="6" Visibility="{Binding IsExecutingCleanup, Converter={StaticResource BoolToVis}}"/>
                         <TextBlock Text="{Binding CleanupProgressText}" FontSize="12.5" Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,0"
                                    Visibility="{Binding IsExecutingCleanup, Converter={StaticResource BoolToVis}}"/>
                         <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="10,7" Margin="0,4,0,0"
@@ -781,6 +781,8 @@
                         </Border>
                         <controls:LoadingOverlay IsLoading="{Binding IsPreviewLoading}"
                                                  Message="Revalidating paths, live classification, and checking file locks..."/>
+                        <controls:LoadingOverlay IsLoading="{Binding IsExecutingCleanup}"
+                                                 Message="{Binding CleanupProgressText}"/>
                     </Grid>
 
                     <!-- Action Options & Explicit Review Confirmation -->

@@ -793,9 +793,14 @@ public sealed class SqliteDatabaseMaintenance : IDatabaseMaintenance
             conn.Open();
             using var cmd = conn.CreateCommand();
             cmd.CommandTimeout = 120;
+            // Temporarily switch from WAL to DELETE journal mode before VACUUM so SQLite
+            // flushes and removes -wal/-shm instead of duplicating the entire DB into -wal.
             cmd.CommandText = """
+                PRAGMA busy_timeout = 10000;
                 PRAGMA wal_checkpoint(TRUNCATE);
+                PRAGMA journal_mode = DELETE;
                 VACUUM;
+                PRAGMA journal_mode = WAL;
                 PRAGMA wal_checkpoint(TRUNCATE);
                 """;
             cmd.ExecuteNonQuery();
