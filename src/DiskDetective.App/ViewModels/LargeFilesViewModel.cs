@@ -150,7 +150,7 @@ public sealed partial class LargeFilesViewModel : ObservableObject
         _modifiedBeforeUtc = null;
         _modifiedAfterUtc = null;
         SelectedScope = "Files Only";
-        ExtensionFilter = extension == "(none)" ? string.Empty : extension;
+        ExtensionFilter = extension;
         MinSizeMb = 0;
         MaxSizeMbText = string.Empty;
         CurrentPage = 1;
@@ -303,7 +303,7 @@ public sealed partial class LargeFilesViewModel : ObservableObject
         _modifiedBeforeUtc = null;
         _modifiedAfterUtc = null;
         SelectedScope = "Files Only";
-        ExtensionFilter = extension == "(none)" ? string.Empty : extension;
+        ExtensionFilter = extension;
         UpdateExtensionSelectionHighlights();
         CurrentPage = 1;
         await LoadDataAsync();
