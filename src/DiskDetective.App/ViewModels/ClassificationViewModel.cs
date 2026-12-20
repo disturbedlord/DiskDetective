@@ -259,6 +259,7 @@ public sealed partial class ClassificationViewModel : ObservableObject
     private readonly IToastService _toasts;
     private readonly IDialogService _dialogs;
     private CancellationTokenSource? _loadCts;
+    private CancellationTokenSource? _cleanupCts;
 
     [ObservableProperty]
     private bool _isLoading;
@@ -687,6 +688,9 @@ public sealed partial class ClassificationViewModel : ObservableObject
     {
         if (IsExecutingCleanup)
         {
+            _cleanupCts?.Cancel();
+            CleanupProgressText = "Cancelling cleanup...";
+            PreviewSummaryText = "Cancelling cleanup...";
             return;
         }
 
@@ -719,6 +723,11 @@ public sealed partial class ClassificationViewModel : ObservableObject
         ExecutionBannerText = null;
         CleanupProgressPercent = 0;
         CleanupProgressText = "Starting cleanup...";
+        PreviewSummaryText = $"Cleaning 0 of {CurrentPreview.EligibleCount} (0%) · 0 B freed";
+
+        _cleanupCts?.Dispose();
+        _cleanupCts = new CancellationTokenSource();
+        var ct = _cleanupCts.Token;
 
         try
         {
@@ -726,26 +735,24 @@ public sealed partial class ClassificationViewModel : ObservableObject
             {
                 _dispatcher.Post(() =>
                 {
+                    var itemPct = p.TotalCount > 0 ? Math.Clamp((double)p.CompletedCount / p.TotalCount * 100.0, 0, 100) : 0;
+                    PreviewSummaryText = $"Cleaning {p.CompletedCount} of {p.TotalCount} ({itemPct:0}%) · {PathUtil.FormatBytes(p.BytesFreedSoFar)} freed";
+
                     if (p.TotalFiles > 0)
                     {
-                        var pct = Math.Clamp((double)p.FilesDeleted / p.TotalFiles * 100.0, 0, 100);
-                        CleanupProgressPercent = pct;
-                        var status = $"Cleaning {p.FilesDeleted:N0} of {p.TotalFiles:N0} ({pct:0}%) · {PathUtil.FormatBytes(p.BytesFreedSoFar)} freed";
-                        CleanupProgressText = status;
-                        PreviewSummaryText = status;
+                        var filePct = Math.Clamp((double)p.FilesDeleted / p.TotalFiles * 100.0, 0, 100);
+                        CleanupProgressPercent = filePct;
+                        CleanupProgressText = $"Deleted {p.FilesDeleted:N0} / {p.TotalFiles:N0} files ({filePct:0}%) · {PathUtil.FormatBytes(p.BytesFreedSoFar)} freed";
                     }
                     else
                     {
-                        var pct = p.TotalCount > 0 ? Math.Clamp((double)p.CompletedCount / p.TotalCount * 100.0, 0, 100) : 0;
-                        CleanupProgressPercent = pct;
-                        var status = $"Cleaning {p.CompletedCount} of {p.TotalCount} ({pct:0}%) · {PathUtil.FormatBytes(p.BytesFreedSoFar)} freed";
-                        CleanupProgressText = status;
-                        PreviewSummaryText = status;
+                        CleanupProgressPercent = itemPct;
+                        CleanupProgressText = PreviewSummaryText;
                     }
                 });
             });
 
-            var result = await Task.Run(() => _cleanupService.ExecuteAsync(CurrentPreview, action, ReviewItemsConfirmed, progress));
+            var result = await Task.Run(() => _cleanupService.ExecuteAsync(CurrentPreview, action, ReviewItemsConfirmed, progress, ct), ct);
 
             // Sync PreviewItems: remove every item that was successfully deleted so only failed/in-use items (if any) remain.
             var succeededPaths = new HashSet<string>(
@@ -780,6 +787,14 @@ public sealed partial class ClassificationViewModel : ObservableObject
             CurrentPreview = null; // Prevent accidental double-execution
             CleanupProgressText = string.Empty;
         }
+        catch (OperationCanceledException)
+        {
+            ExecutionBannerText = "Cleanup cancelled. Any items already deleted were recorded in Cleanup History.";
+            PreviewSummaryText = "Cleanup cancelled.";
+            _toasts.Show("Cleanup cancelled.", ToastLevel.Warning);
+            await RefreshItemsAsync();
+            await RefreshHistoryAsync();
+        }
         catch (Exception ex)
         {
             ExecutionBannerText = $"Cleanup error: {ex.Message}";
@@ -788,6 +803,8 @@ public sealed partial class ClassificationViewModel : ObservableObject
         finally
         {
             IsExecutingCleanup = false;
+            _cleanupCts?.Dispose();
+            _cleanupCts = null;
         }
     }
 
