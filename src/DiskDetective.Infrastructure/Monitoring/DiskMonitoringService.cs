@@ -445,21 +445,24 @@ public sealed class DiskMonitoringService : IDiskMonitoringService, IDisposable
         await using var conn = await _connectionFactory.OpenConnectionAsync(ct).ConfigureAwait(false);
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = """
+            WITH deleted_files AS (
+                SELECT full_path, MAX(id) AS max_del_id
+                FROM file_change_events
+                WHERE timestamp >= $since
+                  AND ($hasDrive = 0 OR drive_root = $drive)
+                  AND change_type = 2
+                GROUP BY full_path
+            )
             SELECT e.directory_path,
                    SUM(e.size_delta) AS net_bytes,
                    SUM(CASE WHEN e.size_delta > 0 THEN e.size_delta ELSE 0 END) AS gross_bytes,
                    COUNT(*) AS event_count,
                    MAX(e.timestamp) AS last_ts
             FROM file_change_events e
+            LEFT JOIN deleted_files d ON d.full_path = e.full_path
             WHERE e.timestamp >= $since
               AND ($hasDrive = 0 OR e.drive_root = $drive)
-              AND NOT EXISTS (
-                  SELECT 1 FROM file_change_events d
-                  WHERE d.full_path = e.full_path
-                    AND d.timestamp >= $since
-                    AND d.id >= e.id
-                    AND d.change_type = 2
-              )
+              AND (d.max_del_id IS NULL OR e.id > d.max_del_id)
             GROUP BY e.directory_path
             HAVING SUM(e.size_delta) > 0
             ORDER BY net_bytes DESC, event_count DESC

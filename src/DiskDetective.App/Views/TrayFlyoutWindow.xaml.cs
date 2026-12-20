@@ -76,14 +76,15 @@ public partial class TrayFlyoutWindow : Window
 
     public async Task ShowNearTrayAsync()
     {
-        await RefreshDataAsync();
-
         Opacity = 0;
         Show();
         UpdateLayout();
         PositionNearTray();
         Opacity = 1;
         Activate();
+
+        await RefreshDataAsync();
+        PositionNearTray();
         _liveTimer.Start();
     }
 
@@ -106,8 +107,25 @@ public partial class TrayFlyoutWindow : Window
         _isRefreshing = true;
         try
         {
-            var drives = await _driveDiscovery.GetDrivesAsync();
-            var readyDrives = drives.Where(d => d.IsReady).ToList();
+            var windowHours = Math.Clamp(_settingsService.Current.TrayGrowthWindowHours, 1, 168);
+
+            // Offload drive discovery + SQLite queries to thread pool so the flyout opens immediately.
+            var (readyDrives, rate, top) = await Task.Run(async () =>
+            {
+                var drives = await _driveDiscovery.GetDrivesAsync().ConfigureAwait(false);
+                var ready = drives.Where(d => d.IsReady).ToList();
+                var primaryDrive = ready.FirstOrDefault(d => d.RootPath.StartsWith("C", StringComparison.OrdinalIgnoreCase))
+                                   ?? ready.FirstOrDefault();
+                var growthRate = primaryDrive is not null
+                    ? await _monitoring.GetGrowthRateAsync(primaryDrive.RootPath).ConfigureAwait(false)
+                    : null;
+                var topFolders = (await _monitoring.GetTopGrowingFoldersAsync(null, TimeSpan.FromHours(windowHours), 15).ConfigureAwait(false))
+                    .Where(f => f.NetBytesAdded > 0 && System.IO.Directory.Exists(f.DirectoryPath))
+                    .Take(10)
+                    .ToList();
+                return (ready, growthRate, topFolders);
+            });
+
             var driveRows = new List<TrayDriveItem>(readyDrives.Count);
             var worstHealth = DriveHealth.Healthy;
 
@@ -143,23 +161,15 @@ public partial class TrayFlyoutWindow : Window
             };
             HealthDot.Fill = LookupBrush(worstBrushKey);
 
-            var primary = readyDrives.FirstOrDefault(d => d.RootPath.StartsWith("C", StringComparison.OrdinalIgnoreCase))
-                          ?? readyDrives.FirstOrDefault();
-            if (primary is not null)
+            if (rate is not null)
             {
-                var rate = await _monitoring.GetGrowthRateAsync(primary.RootPath);
                 HourlyRateText.Text = rate.GrowthLastHourBytes.HasValue
                     ? $"{(rate.GrowthLastHourBytes.Value >= 0 ? "+" : "")}{PathUtil.FormatBytes(rate.GrowthLastHourBytes.Value)}/hr"
                     : (_monitoring.Status.State == MonitoringState.Running ? "Live" : "Paused/Off");
             }
 
-            var windowHours = Math.Clamp(_settingsService.Current.TrayGrowthWindowHours, 1, 168);
             LiveGrowthHeaderText.Text = $"LIVE GROWTH ({windowHours}H)";
 
-            var top = (await _monitoring.GetTopGrowingFoldersAsync(null, TimeSpan.FromHours(windowHours), 15))
-                .Where(f => f.NetBytesAdded > 0 && System.IO.Directory.Exists(f.DirectoryPath))
-                .Take(10)
-                .ToList();
             _hasFolders = top.Count > 0;
 
             var listItems = top.Take(5).Select(f => new TrayFolderItem(
