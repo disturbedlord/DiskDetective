@@ -1,0 +1,51 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="BgApp" Color="#F5F1EA"/>
+    <SolidColorBrush x:Key="BgSidebar" Color="#F8F5EF"/>
+    <SolidColorBrush x:Key="BgCard" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="BgCardAlt" Color="#FBF9F5"/>
+    <SolidColorBrush x:Key="BgInput" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="BgHover" Color="#EFEAE1"/>
+    <SolidColorBrush x:Key="BgSelected" Color="#E6ECF7"/>
+    <SolidColorBrush x:Key="BorderBrushSubtle" Color="#E2DCD0"/>
+    <SolidColorBrush x:Key="TextPrimary" Color="#1F2328"/>
+    <SolidColorBrush x:Key="TextSecondary" Color="#5B6168"/>
+    <SolidColorBrush x:Key="TextMuted" Color="#8A8F96"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#0B3D91"/>
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#0A3278"/>
+    <SolidColorBrush x:Key="HealthGreen" Color="#15803D"/>
+    <SolidColorBrush x:Key="HealthAmber" Color="#B45309"/>
+    <SolidColorBrush x:Key="HealthRed" Color="#B91C1C"/>
+    <SolidColorBrush x:Key="DangerBg" Color="#FDE2E2"/>
+    <SolidColorBrush x:Key="DangerText" Color="#B91C1C"/>
+    <SolidColorBrush x:Key="BarTrack" Color="#EDE8DF"/>
+
+    <!-- Treemap category tiles -->
+    <SolidColorBrush x:Key="TileSystemFill" Color="#FDE2E2"/>
+    <SolidColorBrush x:Key="TileSystemBorder" Color="#F2A7A7"/>
+    <SolidColorBrush x:Key="TileSystemText" Color="#991B1B"/>
+    <SolidColorBrush x:Key="TileDevFill" Color="#FDF1C7"/>
+    <SolidColorBrush x:Key="TileDevBorder" Color="#E9C66A"/>
+    <SolidColorBrush x:Key="TileDevText" Color="#78350F"/>
+    <SolidColorBrush x:Key="TileCacheFill" Color="#DCFCE7"/>
+    <SolidColorBrush x:Key="TileCacheBorder" Color="#86EFAC"/>
+    <SolidColorBrush x:Key="TileCacheText" Color="#14532D"/>
+    <SolidColorBrush x:Key="TileUserFill" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="TileUserBorder" Color="#D9D3C7"/>
+    <SolidColorBrush x:Key="TileUserText" Color="#1F2328"/>
+    <SolidColorBrush x:Key="TileProgramFill" Color="#EEF2F8"/>
+    <SolidColorBrush x:Key="TileProgramBorder" Color="#C5CFDF"/>
+    <SolidColorBrush x:Key="TileProgramText" Color="#1E3A5F"/>
+    <SolidColorBrush x:Key="TileOtherFill" Color="#F3F1EC"/>
+    <SolidColorBrush x:Key="TileOtherBorder" Color="#D9D3C7"/>
+    <SolidColorBrush x:Key="TileOtherText" Color="#4B5563"/>
+    <SolidColorBrush x:Key="TileSelectedBorder" Color="#0B3D91"/>
+
+    <!-- Status badge pills -->
+    <SolidColorBrush x:Key="BadgeRedBg" Color="#FDE2E2"/>
+    <SolidColorBrush x:Key="BadgeRedText" Color="#B91C1C"/>
+    <SolidColorBrush x:Key="BadgeAmberBg" Color="#FDF1C7"/>
+    <SolidColorBrush x:Key="BadgeAmberText" Color="#92400E"/>
+    <SolidColorBrush x:Key="BadgeGreenBg" Color="#DCFCE7"/>
+    <SolidColorBrush x:Key="BadgeGreenText" Color="#15803D"/>
+</ResourceDictionary>

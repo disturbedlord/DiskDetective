@@ -1,0 +1,128 @@
+<UserControl x:Class="DiskDetective.App.Views.DiskAnalyzerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:DiskDetective.App.Controls">
+    <Grid Margin="20,16,20,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="Disk Analyzer" Style="{StaticResource PageTitle}"/>
+                <TextBlock Text="Browse scanned folders and large files with logical vs. allocated sizes." FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+            </StackPanel>
+            <Button Content="Open in Explorer" Command="{Binding OpenInExplorerCommand}" CommandParameter="{Binding SelectedRow}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+        </Grid>
+
+        <!-- Controls bar -->
+        <WrapPanel Grid.Row="1" Margin="0,0,0,8" VerticalAlignment="Center">
+            <ComboBox Width="110" Margin="0,0,8,4" ItemsSource="{Binding ScannedDrives}" SelectedItem="{Binding SelectedDrive, Mode=TwoWay}"/>
+            <ComboBox Width="140" Margin="0,0,8,4" ItemsSource="{Binding SortFields}" SelectedItem="{Binding SelectedSort, Mode=TwoWay}"/>
+            <Button Content="{Binding SortDirectionText}" Command="{Binding ToggleSortDirectionCommand}" MinWidth="64" Margin="0,0,8,4"/>
+            <ToggleButton Content="Re-downloadable &amp; Rebuildable Only"
+                          IsChecked="{Binding ShowRebuildableOnly, Mode=TwoWay}"
+                          Padding="12,5" Margin="0,0,8,4" Cursor="Hand"
+                          ToolTip="Show detected dev caches, node_modules, build outputs, temp folders, and Docker/WSL2 virtual disks across the scanned drive"/>
+            <Button Content="Refresh" Command="{Binding RefreshCommand}" Margin="0,0,10,4"
+                    ToolTip="Check disk for deleted items and refresh current folder"
+                    AutomationProperties.AutomationId="RefreshAnalyzerButton"/>
+            <TextBlock Text="{Binding ScanTimestampText}" FontFamily="{StaticResource MonoFont}" FontSize="11"
+                       Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="0,0,0,4"
+                       Visibility="{Binding ScanTimestampText, Converter={StaticResource NullToVis}}"/>
+        </WrapPanel>
+
+        <!-- Breadcrumb -->
+        <Border Grid.Row="2" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="8,4" Margin="0,0,0,8">
+            <ItemsControl x:Name="BreadcrumbControl" ItemsSource="{Binding Breadcrumbs}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="{Binding Name}" Style="{StaticResource LinkButton}"
+                                    Command="{Binding DataContext.NavigateBreadcrumbCommand, ElementName=BreadcrumbControl}"
+                                    CommandParameter="{Binding}"/>
+                            <TextBlock Text="›" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="2,0"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
+
+        <!-- Small omitted files note -->
+        <TextBlock Grid.Row="3" Text="{Binding SmallFilesSummary}" FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="2,0,0,6"
+                   Visibility="{Binding SmallFilesSummary, Converter={StaticResource NullToVis}}"/>
+
+        <!-- Empty state -->
+        <Border Grid.Row="4" Style="{StaticResource CardBorder}" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="32"
+                Visibility="{Binding HasScannedDrive, Converter={StaticResource InverseBoolToVis}}">
+            <TextBlock Text="No completed scans yet. Run a scan from the Overview page first." FontSize="13" Foreground="{DynamicResource TextSecondary}"/>
+        </Border>
+
+        <!-- Entries DataGrid -->
+        <DataGrid x:Name="AnalyzerGrid" Grid.Row="4" ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
+                  MouseDoubleClick="AnalyzerGrid_MouseDoubleClick"
+                  Visibility="{Binding HasScannedDrive, Converter={StaticResource BoolToVis}}">
+            <DataGrid.InputBindings>
+                <KeyBinding Key="Return" Command="{Binding OpenEntryCommand}" CommandParameter="{Binding SelectedRow}"/>
+            </DataGrid.InputBindings>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="" Binding="{Binding TypeGlyph}" SortMemberPath="Entry.IsDirectory" Width="34"/>
+                <DataGridTextColumn Header="NAME" Binding="{Binding Entry.Name}" SortMemberPath="Entry.Name" Width="Auto" MinWidth="240" MaxWidth="560"/>
+                <DataGridTextColumn Header="LOGICAL SIZE" Binding="{Binding Entry.LogicalSize, Converter={StaticResource BytesToHuman}}" SortMemberPath="Entry.LogicalSize" Width="105"/>
+                <DataGridTemplateColumn Header="ALLOCATED" Width="115" SortMemberPath="Entry.AllocatedSize">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding AllocatedDisplay}" ToolTip="{Binding AllocatedTooltip}" VerticalAlignment="Center"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="% OF USED" Width="130" SortMemberPath="DriveUsedPercent">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <ProgressBar Minimum="0" Maximum="100" Value="{Binding DriveUsedPercent, Mode=OneWay}" Width="68" Height="7" Margin="0,0,6,0"/>
+                                <TextBlock Text="{Binding DriveUsedPercent, StringFormat='{}{0:0.0}%'}" FontSize="11"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="FILES" Binding="{Binding Entry.FileCount, StringFormat=N0}" SortMemberPath="Entry.FileCount" Width="74"/>
+                <DataGridTextColumn Header="SUBFOLDERS" Binding="{Binding Entry.SubdirectoryCount, StringFormat=N0}" SortMemberPath="Entry.SubdirectoryCount" Width="86"/>
+                <DataGridTextColumn Header="MODIFIED" Binding="{Binding Entry.ModifiedUtc, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" SortMemberPath="Entry.ModifiedUtc" Width="125"/>
+                <DataGridTextColumn Header="NOTES / FLAGS" Binding="{Binding FlagsDisplay}" SortMemberPath="FlagsDisplay" Width="Auto" MinWidth="200" MaxWidth="480">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                            <Setter Property="ToolTip" Value="{Binding FlagsDisplay}"/>
+                            <Setter Property="VerticalAlignment" Value="Center"/>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <controls:LoadingOverlay Grid.Row="4"
+                                 IsLoading="{Binding IsLoading}"
+                                 Message="Loading folder contents..."/>
+
+        <!-- Paging -->
+        <Grid Grid.Row="5" Margin="0,10,0,0" Visibility="{Binding HasScannedDrive, Converter={StaticResource BoolToVis}}">
+            <TextBlock Text="{Binding PageText}" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Previous" Command="{Binding PreviousPageCommand}" Margin="0,0,8,0"/>
+                <Button Content="Next" Command="{Binding NextPageCommand}"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

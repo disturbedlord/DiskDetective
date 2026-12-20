@@ -1,0 +1,133 @@
+<UserControl x:Class="DiskDetective.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20,16,20,24" MaxWidth="780" HorizontalAlignment="Left">
+            <TextBlock Text="Settings" Style="{StaticResource PageTitle}" Margin="0,0,0,4"/>
+            <TextBlock Text="Configure scanning behavior, storage footprint on disk, theme, and excluded folders." FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,16"/>
+
+            <!-- General & Theme -->
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Appearance" Style="{StaticResource SectionTitle}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <TextBlock Text="Theme:" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <ComboBox Width="140" ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"/>
+                    </StackPanel>
+                    <CheckBox Content="Minimize to System Tray when closing window (keeps live monitoring active)"
+                              IsChecked="{Binding MinimizeToTray, Mode=TwoWay}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Scanner Settings -->
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Scanner &amp; Storage Budget" Style="{StaticResource SectionTitle}"/>
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="260"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Individual file index threshold (MB)" FontSize="12" FontWeight="SemiBold"/>
+                            <TextBlock Text="Files smaller than this are still counted in folder totals and extension stats. Set 0 to store every file (warning: large DB on C:)."
+                                       FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <TextBox Grid.Column="1" Width="120" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0"
+                                 Text="{Binding LargeFileThresholdMb, Mode=TwoWay}"/>
+                    </Grid>
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="260"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Scan parallelism" FontSize="12" FontWeight="SemiBold"/>
+                            <TextBlock Text="Auto uses 1 thread for HDDs and up to 4 for SSDs. Note: Using multiple threads on a spinning HDD causes read-head thrashing and hurts performance — keeping it at 1 (or Auto) is most efficient."
+                                       FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" Width="260" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0"
+                                  ItemsSource="{Binding ParallelismOptions}"
+                                  SelectedValuePath="Value"
+                                  SelectedValue="{Binding SelectedParallelism, Mode=TwoWay}"/>
+                    </Grid>
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="260"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Hard-link deduplication" FontSize="12" FontWeight="SemiBold"/>
+                            <TextBlock Text="WindowsDirectoryOnly avoids WinSxS inflation without slowing scans across the whole drive." FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" Width="220" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0"
+                                  ItemsSource="{Binding HardLinkModes}" SelectedItem="{Binding SelectedHardLinkMode, Mode=TwoWay}"/>
+                    </Grid>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="260"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Detailed scans kept per drive" FontSize="12" FontWeight="SemiBold"/>
+                            <TextBlock Text="Older scans keep summary rows forever, while their file entries are pruned automatically." FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <TextBox Grid.Column="1" Width="80" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0"
+                                 Text="{Binding DetailedScansToKeep, Mode=TwoWay}"/>
+                    </Grid>
+
+                    <CheckBox Content="Fast HDD mode (skip per-file compression/sparse queries on spinning HDDs to reduce disk seeks)"
+                              IsChecked="{Binding SkipCompressionQueriesOnHdd, Mode=TwoWay}"
+                              Margin="0,12,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Excluded folders -->
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                <StackPanel>
+                    <Grid Margin="0,0,0,10">
+                        <TextBlock Text="Excluded Folders" Style="{StaticResource SectionTitle}" Margin="0"/>
+                        <Button Content="Add Folder..." Command="{Binding AddExcludedFolderCommand}" HorizontalAlignment="Right"/>
+                    </Grid>
+                    <ListBox x:Name="ExcludedList" ItemsSource="{Binding ExcludedPaths}" MinHeight="90" MaxHeight="200"
+                             HorizontalContentAlignment="Stretch">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="4,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    <Button Grid.Column="1" Content="Remove" Padding="8,2" FontSize="11"
+                                            Command="{Binding DataContext.RemoveExcludedFolderCommand, ElementName=ExcludedList}"
+                                            CommandParameter="{Binding}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </Border>
+
+            <!-- Database & Logs -->
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="Database &amp; Diagnostics" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="{Binding DatabasePath, StringFormat='Database: {0}'}" FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,4"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
+                        <TextBlock Text="{Binding DatabaseSizeText, StringFormat='Current size: {0}'}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                        <Button Content="{Binding CompactButtonText}" IsEnabled="{Binding CanCompact}" Command="{Binding CompactDatabaseCommand}" Margin="0,0,8,0"/>
+                        <Button Content="Open Logs Folder" Command="{Binding OpenLogFolderCommand}"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding LogFolderPath, StringFormat='Logs: {0}'}" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                </StackPanel>
+            </Border>
+
+            <Button Content="Save Settings" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" HorizontalAlignment="Left" Padding="20,8"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

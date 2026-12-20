@@ -1,0 +1,173 @@
+<Window x:Class="DiskDetective.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Disk Detective — Native Windows Disk Space Analyzer"
+        Icon="Resources/DiskDetective.ico"
+        Height="800" Width="1280"
+        MinHeight="640" MinWidth="1020"
+        WindowStartupLocation="CenterScreen"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        Background="{DynamicResource BgApp}">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="222"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- SIDEBAR -->
+        <Border Grid.Column="0" Background="{DynamicResource BgSidebar}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="0,0,1,0">
+            <DockPanel LastChildFill="True">
+                <!-- Brand block -->
+                <StackPanel DockPanel.Dock="Top" Margin="18,20,18,18" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="34" Height="34" CornerRadius="8" Background="{DynamicResource AccentBrush}" Margin="0,0,11,0">
+                        <TextBlock Text="&#xEDA2;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="17"
+                                   Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Disk Detective" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
+                        <TextBlock Text="v1.0 · Local SQLite" FontFamily="{StaticResource MonoFont}" FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,1,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Real status footer -->
+                <Border DockPanel.Dock="Bottom" Margin="12,10,12,14" Padding="12,10" CornerRadius="7"
+                        Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1">
+                    <StackPanel>
+                        <Grid>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse Width="7" Height="7" Margin="0,0,6,0" VerticalAlignment="Center">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Fill" Value="{DynamicResource TextMuted}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsMonitoringActive}" Value="True">
+                                                    <Setter Property="Fill" Value="{DynamicResource HealthGreen}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsMonitoringPaused}" Value="True">
+                                                    <Setter Property="Fill" Value="{DynamicResource HealthAmber}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding HasActiveScans}" Value="True">
+                                                    <Setter Property="Fill" Value="{DynamicResource AccentBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                                <TextBlock Text="{Binding FooterTitle}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding PrivilegeLabel}" FontFamily="{StaticResource MonoFont}" FontSize="10"
+                                       Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        </Grid>
+                        <TextBlock Text="{Binding FooterSubtitle}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}"
+                                   TextWrapping="Wrap" Margin="0,5,0,0" LineHeight="14"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Nav items -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="NavList" ItemsSource="{Binding NavItems}" Margin="10,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Command="{Binding DataContext.NavigateCommand, ElementName=NavList}"
+                                        CommandParameter="{Binding}"
+                                        AutomationProperties.AutomationId="{Binding AutomationId}"
+                                        Margin="0,1.5" HorizontalContentAlignment="Stretch" Padding="11,9">
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="BorderThickness" Value="0"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                                            <Setter Property="Cursor" Value="Hand"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                                            <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgHover}"/>
+                                                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="Button">
+                                                                <Border Background="{DynamicResource AccentBrush}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                                                    <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                                                                </Border>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="24"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding Icon}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14"
+                                                   VerticalAlignment="Center" HorizontalAlignment="Left"
+                                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center"
+                                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- CONTENT + TOAST OVERLAY -->
+        <Grid Grid.Column="1" Background="{DynamicResource BgApp}">
+            <ContentControl Content="{Binding CurrentPage}"/>
+
+            <!-- Toast Notifications (Bottom-Right, Theme-Aware) -->
+            <ItemsControl ItemsSource="{Binding Toasts}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,20,18" IsHitTestVisible="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="{DynamicResource BgCard}"
+                                BorderBrush="{DynamicResource BorderBrushSubtle}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Margin="0,8,0,0"
+                                MaxWidth="400"
+                                SnapsToDevicePixels="True">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.18" Color="#000000"/>
+                            </Border.Effect>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="4"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Background="{Binding AccentBorder}" CornerRadius="8,0,0,8"/>
+                                <Border Grid.Column="1" Width="26" Height="26" CornerRadius="6" Background="{Binding BadgeBg}" Margin="10,9,10,9" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Icon}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12"
+                                               Foreground="{Binding BadgeFg}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Grid.Column="2" Text="{Binding Message}" FontSize="12" Foreground="{DynamicResource TextPrimary}"
+                                           TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,9,14,9"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Grid>
+    </Grid>
+</Window>

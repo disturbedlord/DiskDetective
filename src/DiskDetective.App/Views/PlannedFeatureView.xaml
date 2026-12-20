@@ -1,0 +1,17 @@
+<UserControl x:Class="DiskDetective.App.Views.PlannedFeatureView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="560" Margin="32">
+        <Border Style="{StaticResource CardBorder}" Padding="32">
+            <StackPanel HorizontalAlignment="Center">
+                <Border Background="{DynamicResource BgSelected}" CornerRadius="14" Padding="12,4" HorizontalAlignment="Center" Margin="0,0,0,14">
+                    <TextBlock Text="{Binding Phase, StringFormat='Planned for {0}'}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                </Border>
+                <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                <TextBlock Text="{Binding Description}" FontSize="13" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" TextAlignment="Center" LineHeight="20"/>
+                <TextBlock Text="No placeholder or simulated data is shown here. This module will be implemented in its scheduled phase."
+                           FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,18,0,0"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

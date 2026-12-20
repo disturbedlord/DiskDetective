@@ -1,0 +1,346 @@
+<UserControl x:Class="DiskDetective.App.Views.ApplicationsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:DiskDetective.App.Controls">
+    <Grid Margin="22,16,22,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- HEADER ROW -->
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Application Storage Inspector" Style="{StaticResource PageTitle}"/>
+                <TextBlock Text="{Binding StatusMessage}" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <ComboBox ItemsSource="{Binding Drives}" SelectedItem="{Binding SelectedDriveRoot}" Width="82" Height="32" Margin="0,0,8,0"/>
+                <Button Content="Refresh" Height="32" Padding="12,0" Margin="0,0,8,0"
+                        IsEnabled="{Binding HasScanData}"
+                        Command="{Binding RefreshCommand}"
+                        ToolTip="Check disk for deleted folders and refresh list"
+                        AutomationProperties.AutomationId="RefreshAppsButton"/>
+                <Button Content="Re-analyze" Style="{StaticResource PrimaryButton}" Height="32" Padding="14,0"
+                        IsEnabled="{Binding HasScanData}"
+                        Command="{Binding RefreshAnalysisCommand}"
+                        AutomationProperties.AutomationId="ReanalyzeAppsButton"/>
+            </StackPanel>
+        </Grid>
+
+        <ProgressBar Grid.Row="1" IsIndeterminate="True" Height="3" Margin="0,0,0,8"
+                     Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"/>
+
+        <!-- 4 KPI CARDS -->
+        <UniformGrid Grid.Row="2" Columns="4" Margin="0,0,-10,12">
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0" Padding="14,11">
+                <StackPanel>
+                    <TextBlock Text="TOTAL APP STORAGE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                    <TextBlock Text="{Binding TotalAppStorageText}" FontFamily="{StaticResource MonoFont}" FontSize="21" FontWeight="Bold" Margin="0,3,0,1"/>
+                    <TextBlock Text="Deduplicated across locations" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0" Padding="14,11" Cursor="Hand">
+                <Border.InputBindings>
+                    <MouseBinding MouseAction="LeftClick" Command="{Binding SetFilterCommand}" CommandParameter="DevEnvironments"/>
+                </Border.InputBindings>
+                <StackPanel>
+                    <TextBlock Text="DEV ENVIRONMENTS &amp; AI" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BadgeAmberText}"/>
+                    <TextBlock Text="{Binding DevToolsStorageText}" FontFamily="{StaticResource MonoFont}" FontSize="21" FontWeight="Bold" Margin="0,3,0,1"/>
+                    <TextBlock Text="Docker, WSL, Node, .NET, Android, VS, AI" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0" Padding="14,11" Cursor="Hand">
+                <Border.InputBindings>
+                    <MouseBinding MouseAction="LeftClick" Command="{Binding SetFilterCommand}" CommandParameter="VirtualDisks"/>
+                </Border.InputBindings>
+                <StackPanel>
+                    <TextBlock Text="VIRTUAL DISKS (VHDX)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                    <TextBlock Text="{Binding VirtualDisksStorageText}" FontFamily="{StaticResource MonoFont}" FontSize="21" FontWeight="Bold" Margin="0,3,0,1"/>
+                    <TextBlock Text="Compact only — never delete manually" FontSize="10.5" Foreground="{DynamicResource TextSecondary}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0" Padding="14,11">
+                <StackPanel>
+                    <TextBlock Text="DETECTED PROFILES" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BadgeGreenText}"/>
+                    <TextBlock Text="{Binding DetectedAppsCountText}" FontFamily="{StaticResource MonoFont}" FontSize="21" FontWeight="Bold" Margin="0,3,0,1"/>
+                    <TextBlock Text="Registry + common storage folders" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- FILTER CHIPS + SEARCH -->
+        <Grid Grid.Row="3" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="260"/>
+            </Grid.ColumnDefinitions>
+
+            <WrapPanel Grid.Column="0" VerticalAlignment="Center">
+                <Button Content="All" Padding="10,4" Margin="0,0,6,0" FontSize="11.5" Command="{Binding SetFilterCommand}" CommandParameter="All">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedFilter}" Value="All">
+                                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Button Content="Dev Environments" Padding="10,4" Margin="0,0,6,0" FontSize="11.5" Command="{Binding SetFilterCommand}" CommandParameter="DevEnvironments"
+                        AutomationProperties.AutomationId="DevEnvironmentsFilterButton">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedFilter}" Value="DevEnvironments">
+                                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Button Content="Installed Apps" Padding="10,4" Margin="0,0,6,0" FontSize="11.5" Command="{Binding SetFilterCommand}" CommandParameter="InstalledApps">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedFilter}" Value="InstalledApps">
+                                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Button Content="Browsers" Padding="10,4" Margin="0,0,6,0" FontSize="11.5" Command="{Binding SetFilterCommand}" CommandParameter="Browsers">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedFilter}" Value="Browsers">
+                                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Button Content="Virtual Disks" Padding="10,4" Margin="0,0,6,0" FontSize="11.5" Command="{Binding SetFilterCommand}" CommandParameter="VirtualDisks">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedFilter}" Value="VirtualDisks">
+                                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </WrapPanel>
+
+            <TextBox Grid.Column="1" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Height="30"
+                     controls:TextBoxHelper.Placeholder="Search application, publisher, or path..."
+                     ToolTip="Search application name, publisher, or path"/>
+        </Grid>
+
+        <!-- EMPTY STATE -->
+        <controls:LoadingOverlay Grid.Row="4"
+                                 IsLoading="{Binding IsLoading}"
+                                 Message="Inspecting application storage..."/>
+
+        <Border Grid.Row="4" Style="{StaticResource CardBorder}"
+                Visibility="{Binding HasScanData, Converter={StaticResource InverseBoolToVis}}">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock Text="No completed scan for this drive yet." FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                <TextBlock Text="Run a scan from Overview to inspect installed applications and dev environment storage." FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,6,0,0" HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+
+        <!-- MAIN SPLIT: DATAGRID + APPLICATION INSPECTOR -->
+        <Grid Grid.Row="4" Visibility="{Binding HasScanData, Converter={StaticResource BoolToVis}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="385"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource CardBorder}" Padding="0">
+                <DataGrid ItemsSource="{Binding Applications}"
+                          SelectedItem="{Binding SelectedApplication}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal"
+                          RowHeight="44"
+                          EnableRowVirtualization="True"
+                          VirtualizingPanel.IsVirtualizing="True"
+                          VirtualizingPanel.VirtualizationMode="Recycling"
+                          SelectionMode="Single"
+                          BorderThickness="0">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="Type" Width="76" SortMemberPath="KindLabel">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Background="{Binding BadgeBg}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding KindLabel}" FontSize="9.5" FontWeight="Bold" Foreground="{Binding BadgeFg}"/>
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn Header="Application" Width="Auto" MinWidth="260" MaxWidth="520" SortMemberPath="ApplicationName">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,3">
+                                        <TextBlock Text="{Binding ApplicationName}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding PublisherLine}" FontSize="10" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTextColumn Header="Allocated" Binding="{Binding TotalAllocatedText}" Width="92" SortMemberPath="Model.TotalAllocatedBytes">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
+                                    <Setter Property="FontWeight" Value="Bold"/>
+                                    <Setter Property="HorizontalAlignment" Value="Right"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Locations" Binding="{Binding LocationsCountText}" Width="86" SortMemberPath="Model.Locations.Count">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="FontSize" Value="11"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                                    <Setter Property="HorizontalAlignment" Value="Right"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Modified" Binding="{Binding LastModifiedText}" Width="94" SortMemberPath="Model.LastModifiedUtc">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
+                                    <Setter Property="FontSize" Value="10.5"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <!-- APPLICATION INSPECTOR -->
+            <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="16,14">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Visibility="{Binding SelectedApplication, Converter={StaticResource NullToVis}}">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <Border Background="{Binding SelectedApplication.BadgeBg}" CornerRadius="4" Padding="8,3">
+                                <TextBlock Text="{Binding SelectedApplication.KindLabel}" FontSize="10" FontWeight="Bold" Foreground="{Binding SelectedApplication.BadgeFg}"/>
+                            </Border>
+                        </StackPanel>
+
+                        <TextBlock Text="{Binding SelectedApplication.ApplicationName}" FontSize="16" FontWeight="Bold" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding SelectedApplication.PublisherLine}" FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,10"/>
+
+                        <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,12">
+                            <UniformGrid Columns="2">
+                                <StackPanel Margin="0,0,0,4">
+                                    <TextBlock Text="ALLOCATED" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                                    <TextBlock Text="{Binding SelectedApplication.TotalAllocatedText}" FontFamily="{StaticResource MonoFont}" FontSize="13" FontWeight="Bold"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,0,0,4">
+                                    <TextBlock Text="LOGICAL" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                                    <TextBlock Text="{Binding SelectedApplication.TotalLogicalText}" FontFamily="{StaticResource MonoFont}" FontSize="13" FontWeight="Bold"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="FILES" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                                    <TextBlock Text="{Binding SelectedApplication.TotalFileCountText}" FontFamily="{StaticResource MonoFont}" FontSize="12"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="LAST MODIFIED" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                                    <TextBlock Text="{Binding SelectedApplication.LastModifiedText}" FontFamily="{StaticResource MonoFont}" FontSize="11"/>
+                                </StackPanel>
+                            </UniformGrid>
+                        </Border>
+
+                        <!-- Virtual Disk Compaction Guidance Callout -->
+                        <Border Background="{DynamicResource BadgeAmberBg}" BorderBrush="{DynamicResource TileDevBorder}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,12"
+                                Visibility="{Binding SelectedApplication.HasVirtualDisk, Converter={StaticResource BoolToVis}}">
+                            <StackPanel>
+                                <TextBlock Text="VIRTUAL DISK · COMPACT ONLY" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BadgeAmberText}"/>
+                                <TextBlock Text="{Binding SelectedApplication.VirtualDiskGuidance}" FontSize="11" Foreground="{DynamicResource BadgeAmberText}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="Cleanup possibility" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                        <TextBlock Text="{Binding SelectedApplication.CleanupPossibility}" FontSize="12" FontWeight="SemiBold" Margin="0,2,0,10" TextWrapping="Wrap"/>
+
+                        <TextBlock Text="Recommended cleanup method" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                        <TextBlock Text="{Binding SelectedApplication.RecommendedCleanupMethod}" FontSize="11.5" Margin="0,2,0,10" TextWrapping="Wrap"/>
+
+                        <StackPanel Visibility="{Binding SelectedApplication.HasSuggestedCommand, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12">
+                            <TextBlock Text="Suggested command" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="5" Padding="8,6">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding SelectedApplication.SuggestedCommand}" FontFamily="{StaticResource MonoFont}" FontSize="10.5" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" Content="Copy" Style="{StaticResource LinkButton}" FontSize="10.5" Margin="6,0,0,0"
+                                            Command="{Binding CopyCommandCommand}" CommandParameter="{Binding SelectedApplication.SuggestedCommand}"/>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+
+                        <TextBlock Text="Associated storage locations" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,6"/>
+                        <ItemsControl x:Name="LocationsList" ItemsSource="{Binding SelectedApplication.Locations}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="5" Padding="9,7" Margin="0,0,0,6">
+                                        <StackPanel>
+                                            <Grid>
+                                                <TextBlock Text="{Binding Role}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" Margin="0,0,60,0"/>
+                                                <TextBlock Text="{Binding AllocatedText}" FontFamily="{StaticResource MonoFont}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right"/>
+                                            </Grid>
+                                            <TextBlock Text="{Binding FullPath}" FontFamily="{StaticResource MonoFont}" FontSize="9.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,4"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button Content="Inspect" Style="{StaticResource LinkButton}" FontSize="10.5" Padding="0,0,10,0"
+                                                        IsEnabled="{Binding CanInspect}"
+                                                        Command="{Binding DataContext.InspectLocationCommand, ElementName=LocationsList}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Content="Explorer" Style="{StaticResource LinkButton}" FontSize="10.5" Padding="0"
+                                                        Command="{Binding DataContext.OpenInExplorerCommand, ElementName=LocationsList}"
+                                                        CommandParameter="{Binding FullPath}"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,15 @@
+<UserControl x:Class="DiskDetective.App.Controls.GrowthTimelineChart"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             MinHeight="130">
+    <Grid>
+        <Canvas x:Name="ChartCanvas" ClipToBounds="True" SizeChanged="ChartCanvas_SizeChanged"/>
+        <TextBlock x:Name="EmptyText"
+                   Text="Start monitoring or click 'Snapshot Now' to plot storage usage over time."
+                   FontSize="12"
+                   Foreground="{DynamicResource TextMuted}"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   Visibility="Collapsed"/>
+    </Grid>
+</UserControl>

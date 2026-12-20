@@ -1,0 +1,55 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{3C1B1874-BCCB-4D2A-954D-980D3D85100D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DiskDetective.Core", "src\DiskDetective.Core\DiskDetective.Core.csproj", "{CBE4CAC0-6B93-4CD7-B55C-A3C090E9973B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DiskDetective.Scanner", "src\DiskDetective.Scanner\DiskDetective.Scanner.csproj", "{A86B97FB-488B-4C99-9AB3-293064DF317A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DiskDetective.Infrastructure", "src\DiskDetective.Infrastructure\DiskDetective.Infrastructure.csproj", "{4FCF26ED-793C-43DC-B203-D2E4D19A21C8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DiskDetective.App", "src\DiskDetective.App\DiskDetective.App.csproj", "{E2CFD560-5A08-467E-A707-DDDB235C657B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DiskDetective.Tests", "src\DiskDetective.Tests\DiskDetective.Tests.csproj", "{FB6D443B-2355-437D-B186-81A8800AC8C9}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{CBE4CAC0-6B93-4CD7-B55C-A3C090E9973B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CBE4CAC0-6B93-4CD7-B55C-A3C090E9973B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CBE4CAC0-6B93-4CD7-B55C-A3C090E9973B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CBE4CAC0-6B93-4CD7-B55C-A3C090E9973B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A86B97FB-488B-4C99-9AB3-293064DF317A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A86B97FB-488B-4C99-9AB3-293064DF317A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A86B97FB-488B-4C99-9AB3-293064DF317A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A86B97FB-488B-4C99-9AB3-293064DF317A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4FCF26ED-793C-43DC-B203-D2E4D19A21C8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4FCF26ED-793C-43DC-B203-D2E4D19A21C8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4FCF26ED-793C-43DC-B203-D2E4D19A21C8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4FCF26ED-793C-43DC-B203-D2E4D19A21C8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E2CFD560-5A08-467E-A707-DDDB235C657B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E2CFD560-5A08-467E-A707-DDDB235C657B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E2CFD560-5A08-467E-A707-DDDB235C657B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E2CFD560-5A08-467E-A707-DDDB235C657B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FB6D443B-2355-437D-B186-81A8800AC8C9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FB6D443B-2355-437D-B186-81A8800AC8C9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FB6D443B-2355-437D-B186-81A8800AC8C9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FB6D443B-2355-437D-B186-81A8800AC8C9}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{CBE4CAC0-6B93-4CD7-B55C-A3C090E9973B} = {3C1B1874-BCCB-4D2A-954D-980D3D85100D}
+		{A86B97FB-488B-4C99-9AB3-293064DF317A} = {3C1B1874-BCCB-4D2A-954D-980D3D85100D}
+		{4FCF26ED-793C-43DC-B203-D2E4D19A21C8} = {3C1B1874-BCCB-4D2A-954D-980D3D85100D}
+		{E2CFD560-5A08-467E-A707-DDDB235C657B} = {3C1B1874-BCCB-4D2A-954D-980D3D85100D}
+		{FB6D443B-2355-437D-B186-81A8800AC8C9} = {3C1B1874-BCCB-4D2A-954D-980D3D85100D}
+	EndGlobalSection
+EndGlobal

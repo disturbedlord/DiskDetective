@@ -1,0 +1,25 @@
+# .NET / Visual Studio / WPF
+bin/
+obj/
+out/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+*.log
+*.db
+*.db-wal
+*.db-shm
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+publish/
+artifacts/
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store

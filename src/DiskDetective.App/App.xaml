@@ -1,0 +1,56 @@
+<Application x:Class="DiskDetective.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:DiskDetective.App.ViewModels"
+             xmlns:views="clr-namespace:DiskDetective.App.Views"
+             xmlns:conv="clr-namespace:DiskDetective.App.Converters">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Colors.Light.xaml"/>
+                <ResourceDictionary Source="Themes/Controls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+            <conv:InverseBoolToVisibilityConverter x:Key="InverseBoolToVis"/>
+            <conv:NullToVisibilityConverter x:Key="NullToVis"/>
+            <conv:BytesToHumanConverter x:Key="BytesToHuman"/>
+            <conv:HealthToBrushConverter x:Key="HealthToBrush"/>
+            <conv:RelativeTimeConverter x:Key="RelativeTime"/>
+
+            <DataTemplate DataType="{x:Type vm:OverviewViewModel}">
+                <views:OverviewView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:DiskAnalyzerViewModel}">
+                <views:DiskAnalyzerView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:TreemapViewModel}">
+                <views:TreemapView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ClassificationViewModel}">
+                <views:ClassificationView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:GrowthMonitorViewModel}">
+                <views:GrowthMonitorView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ProcessActivityViewModel}">
+                <views:ProcessActivityView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ApplicationsViewModel}">
+                <views:ApplicationsView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:LargeFilesViewModel}">
+                <views:LargeFilesView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ScanHistoryViewModel}">
+                <views:ScanHistoryView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+                <views:SettingsView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:PlannedFeatureViewModel}">
+                <views:PlannedFeatureView/>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
