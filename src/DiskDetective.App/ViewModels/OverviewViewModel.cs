@@ -285,6 +285,7 @@ public sealed partial class OverviewViewModel : ObservableObject
     private readonly Dictionary<long, string> _scanRootById = new();
     private List<TreemapGroupModel> _allStorageGroups = new();
     private List<TreemapGroupModel> _devOnlyGroups = new();
+    private readonly Stack<(string Title, List<OverviewTreemapTileModel> Models, TreemapGroupModel Group)> _otherZoomStack = new();
     private List<OverviewTreemapTileModel> _zoomedOtherModels = new();
     private TreemapGroupModel? _zoomedOtherGroup;
     private IReadOnlyList<RebuildableArtifactMatch> _cachedArtifacts = [];
@@ -878,6 +879,11 @@ public sealed partial class OverviewViewModel : ObservableObject
             return;
         }
 
+        if (IsZoomedIntoOther && _zoomedOtherGroup is not null && _zoomedOtherModels.Count > 0)
+        {
+            _otherZoomStack.Push((OtherZoomBreadcrumbTitle, _zoomedOtherModels, _zoomedOtherGroup));
+        }
+
         _zoomedOtherModels = rolledUp.OrderByDescending(x => x.AllocatedBytes).ToList();
         var totalBytes = _zoomedOtherModels.Sum(x => x.AllocatedBytes);
 
@@ -901,7 +907,7 @@ public sealed partial class OverviewViewModel : ObservableObject
                     target.Category,
                     ArtifactOrigin.None,
                     "OTHER",
-                    $"Switch to Table or click again to inspect all {remaining.Count} smaller items.",
+                    $"Double-click to drill deeper into all {remaining.Count} smaller items, or switch to Table view.",
                     string.Empty,
                     false,
                     null,
@@ -917,7 +923,8 @@ public sealed partial class OverviewViewModel : ObservableObject
             target.Category,
             shownTiles);
 
-        OtherZoomBreadcrumbTitle = $"{target.Name} · {_zoomedOtherModels.Count:N0} items · {PathUtil.FormatBytes(totalBytes)}";
+        var depthPrefix = _otherZoomStack.Count > 0 ? $"Level {_otherZoomStack.Count + 1} · " : string.Empty;
+        OtherZoomBreadcrumbTitle = $"{depthPrefix}{target.Name} · {_zoomedOtherModels.Count:N0} items · {PathUtil.FormatBytes(totalBytes)}";
         OtherSearchText = string.Empty;
         IsOtherTreemapView = true;
         IsOtherTableView = false;
@@ -929,6 +936,18 @@ public sealed partial class OverviewViewModel : ObservableObject
     [RelayCommand]
     private void ExitOtherZoom()
     {
+        if (_otherZoomStack.Count > 0)
+        {
+            var (prevTitle, prevModels, prevGroup) = _otherZoomStack.Pop();
+            OtherZoomBreadcrumbTitle = prevTitle;
+            _zoomedOtherModels = prevModels;
+            _zoomedOtherGroup = prevGroup;
+            OtherSearchText = string.Empty;
+            RefreshZoomedOtherRows();
+            RebuildTreemapLayout();
+            return;
+        }
+
         ClearOtherZoomState();
         RebuildTreemapLayout();
     }
@@ -973,6 +992,7 @@ public sealed partial class OverviewViewModel : ObservableObject
 
     private void ClearOtherZoomState()
     {
+        _otherZoomStack.Clear();
         _zoomedOtherModels = new();
         _zoomedOtherGroup = null;
         ZoomedOtherRows.Clear();

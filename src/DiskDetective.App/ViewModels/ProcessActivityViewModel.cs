@@ -158,6 +158,7 @@ public sealed partial class ProcessActivityViewModel : ObservableObject
     public bool ShowProcessTreemapCanvas => !IsZoomedIntoOther || IsOtherTreemapView;
     public bool ShowProcessOtherTable => IsZoomedIntoOther && IsOtherTableView;
 
+    private readonly System.Collections.Generic.Stack<(string Title, System.Collections.Generic.List<ProcessActivityRowViewModel> Processes)> _otherZoomStack = new();
     private System.Collections.Generic.List<ProcessActivityRowViewModel> _zoomedOtherProcesses = new();
     private double _treemapWidth = 900;
     private double _treemapHeight = 320;
@@ -249,9 +250,15 @@ public sealed partial class ProcessActivityViewModel : ObservableObject
             return;
         }
 
+        if (IsZoomedIntoOther && _zoomedOtherProcesses.Count > 0)
+        {
+            _otherZoomStack.Push((OtherZoomBreadcrumbTitle, _zoomedOtherProcesses));
+        }
+
         _zoomedOtherProcesses = rolledUp.OrderByDescending(p => p.BytesWritten).ToList();
         var total = _zoomedOtherProcesses.Sum(p => p.BytesWritten);
-        OtherZoomBreadcrumbTitle = $"Other processes · {_zoomedOtherProcesses.Count:N0} processes · {PathUtil.FormatBytes(total)}";
+        var depthPrefix = _otherZoomStack.Count > 0 ? $"Level {_otherZoomStack.Count + 1} · " : string.Empty;
+        OtherZoomBreadcrumbTitle = $"{depthPrefix}Other processes · {_zoomedOtherProcesses.Count:N0} processes · {PathUtil.FormatBytes(total)}";
         IsOtherTreemapView = true;
         IsOtherTableView = false;
         IsZoomedIntoOther = true;
@@ -268,6 +275,22 @@ public sealed partial class ProcessActivityViewModel : ObservableObject
     [RelayCommand]
     private void ExitOtherZoom()
     {
+        if (_otherZoomStack.Count > 0)
+        {
+            var (prevTitle, prevProcs) = _otherZoomStack.Pop();
+            OtherZoomBreadcrumbTitle = prevTitle;
+            _zoomedOtherProcesses = prevProcs;
+            ZoomedOtherProcesses.Clear();
+            foreach (var p in _zoomedOtherProcesses)
+            {
+                ZoomedOtherProcesses.Add(p);
+            }
+
+            RebuildProcessTreemap();
+            return;
+        }
+
+        _otherZoomStack.Clear();
         _zoomedOtherProcesses = new();
         ZoomedOtherProcesses.Clear();
         OtherZoomBreadcrumbTitle = string.Empty;

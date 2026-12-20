@@ -41,6 +41,7 @@ public sealed partial class TreemapViewModel : ObservableObject
     private ScanSessionInfo? _currentScan;
     private long _currentParentEntryId;
     private List<TreemapRawTile> _cachedTiles = new();
+    private readonly Stack<(string Title, List<OverviewTreemapTileModel> Models)> _otherZoomStack = new();
     private List<OverviewTreemapTileModel> _zoomedOtherModels = new();
     private CancellationTokenSource? _driveCts;
     private double _canvasWidth = 760;
@@ -375,9 +376,15 @@ public sealed partial class TreemapViewModel : ObservableObject
             return;
         }
 
+        if (IsZoomedIntoOther && _zoomedOtherModels.Count > 0)
+        {
+            _otherZoomStack.Push((OtherZoomBreadcrumbTitle, _zoomedOtherModels));
+        }
+
         _zoomedOtherModels = rolledUp.OrderByDescending(x => x.AllocatedBytes).ToList();
         var totalBytes = _zoomedOtherModels.Sum(x => x.AllocatedBytes);
-        OtherZoomBreadcrumbTitle = $"{target.Name} · {_zoomedOtherModels.Count:N0} items · {PathUtil.FormatBytes(totalBytes)}";
+        var depthPrefix = _otherZoomStack.Count > 0 ? $"Level {_otherZoomStack.Count + 1} · " : string.Empty;
+        OtherZoomBreadcrumbTitle = $"{depthPrefix}{target.Name} · {_zoomedOtherModels.Count:N0} items · {PathUtil.FormatBytes(totalBytes)}";
         OtherSearchText = string.Empty;
         IsOtherTreemapView = true;
         IsOtherTableView = false;
@@ -389,6 +396,17 @@ public sealed partial class TreemapViewModel : ObservableObject
     [RelayCommand]
     private void ExitOtherZoom()
     {
+        if (_otherZoomStack.Count > 0)
+        {
+            var (prevTitle, prevModels) = _otherZoomStack.Pop();
+            OtherZoomBreadcrumbTitle = prevTitle;
+            _zoomedOtherModels = prevModels;
+            OtherSearchText = string.Empty;
+            RefreshZoomedOtherRows();
+            RebuildLayout();
+            return;
+        }
+
         ClearOtherZoomState();
         RebuildLayout();
     }
@@ -429,6 +447,7 @@ public sealed partial class TreemapViewModel : ObservableObject
 
     private void ClearOtherZoomState()
     {
+        _otherZoomStack.Clear();
         _zoomedOtherModels = new();
         ZoomedOtherRows.Clear();
         OtherSearchText = string.Empty;
@@ -651,15 +670,38 @@ public sealed partial class TreemapViewModel : ObservableObject
                 artifact?.DaysSinceModified));
         }
 
+        var rolledUpTail = items.Skip(40)
+            .Select(e =>
+            {
+                var cat = e.IsDirectory
+                    ? _resolver.ResolveDirectory(e.FullPath, e.Name, StorageCategory.Other, isRootLevel: dir.ParentEntryId is null)
+                    : _resolver.ResolveFile(_resolver.ResolveDirectory(dir.FullPath, dir.Name, StorageCategory.Other), e.Extension ?? PathUtil.GetExtension(e.Name));
+                var artifact = RebuildableArtifactDetector.Evaluate(e);
+                return new OverviewTreemapTileModel(
+                    e.Name, e.FullPath, e.EntryId, e.ParentEntryId, e.IsDirectory,
+                    e.LogicalSize, e.AllocatedSize, e.FileCount, cat,
+                    artifact?.Origin ?? ArtifactOrigin.None,
+                    artifact?.BadgeLabel ?? string.Empty,
+                    artifact?.RegenerationHint ?? string.Empty,
+                    artifact?.SuggestedCommand ?? string.Empty,
+                    artifact?.IsStaleBuild ?? false,
+                    artifact?.DaysSinceModified);
+            })
+            .ToList();
+
         if (extNorm is null && !catFilter.HasValue && dir.AllocatedSize > shownSum)
         {
             var rem = dir.AllocatedSize - shownSum;
             if (tiles.Count == 0 || rem >= dir.AllocatedSize * 0.005)
             {
+                var remLabel = rolledUpTail.Count > 0 ? $"Other ({rolledUpTail.Count} smaller items)" : "Other smaller items";
                 tiles.Add(new TreemapRawTile(
-                    "Other smaller items", dir.FullPath, 0, dir.EntryId, IsDirectory: false,
-                    rem, rem, 0, null, StorageCategory.Other, ArtifactOrigin.None,
-                    string.Empty, string.Empty, string.Empty, false, null));
+                    remLabel, dir.FullPath, 0, dir.EntryId, IsDirectory: false,
+                    rem, rem, rolledUpTail.Sum(r => r.FileCount), null, StorageCategory.Other, ArtifactOrigin.None,
+                    rolledUpTail.Count > 0 ? "OTHER" : string.Empty,
+                    rolledUpTail.Count > 0 ? $"Double-click to zoom into all {rolledUpTail.Count} smaller items." : string.Empty,
+                    string.Empty, false, null,
+                    rolledUpTail.Count > 0 ? rolledUpTail : null));
             }
         }
 
@@ -673,11 +715,13 @@ public sealed partial class TreemapViewModel : ObservableObject
         Breadcrumbs.Clear();
         OnPropertyChanged(nameof(CanGoUp));
 
-        var exts = await _stats.GetExtensionUsageAsync(scan.Id, 30);
+        var allExts = (await _stats.GetExtensionUsageAsync(scan.Id, 200))
+            .Where(e => e.AllocatedBytes > 0)
+            .ToList();
         var tiles = new List<TreemapRawTile>();
         long shownSum = 0;
 
-        foreach (var ext in exts.Where(e => e.AllocatedBytes > 0))
+        foreach (var ext in allExts.Take(30))
         {
             shownSum += ext.AllocatedBytes;
             var label = ext.Extension == "(none)" ? "(no ext)" : "." + ext.Extension;
@@ -688,13 +732,29 @@ public sealed partial class TreemapViewModel : ObservableObject
                 cat, origin, $"{ext.FileCount:N0} files", $"Double-click to search all *{label} files.", string.Empty, false, null));
         }
 
+        var rolledUpExts = allExts.Skip(30)
+            .Select(ext =>
+            {
+                var label = ext.Extension == "(none)" ? "(no ext)" : "." + ext.Extension;
+                var (cat, origin) = ClassifyExtensionColor(ext.Extension);
+                return new OverviewTreemapTileModel(
+                    ext.Extension, $"{scan.RootPath} (*{label})", 0, null, IsDirectory: false,
+                    ext.LogicalBytes, ext.AllocatedBytes, ext.FileCount, cat, origin,
+                    $"{ext.FileCount:N0} files", $"Double-click to search all *{label} files.", string.Empty, false, null);
+            })
+            .ToList();
+
         var rem = scan.TotalAllocatedBytes - shownSum;
         if (rem > 0)
         {
+            var remLabel = rolledUpExts.Count > 0 ? $"Other extensions ({rolledUpExts.Count})" : "other extensions";
             tiles.Add(new TreemapRawTile(
-                "other extensions", scan.RootPath, 0, null, IsDirectory: false,
-                rem, rem, 0, null, StorageCategory.Other, ArtifactOrigin.None,
-                string.Empty, string.Empty, string.Empty, false, null));
+                remLabel, scan.RootPath, 0, null, IsDirectory: false,
+                rem, rem, rolledUpExts.Sum(r => r.FileCount), null, StorageCategory.Other, ArtifactOrigin.None,
+                rolledUpExts.Count > 0 ? "OTHER" : string.Empty,
+                rolledUpExts.Count > 0 ? $"Double-click to zoom into all {rolledUpExts.Count} remaining file extensions." : string.Empty,
+                string.Empty, false, null,
+                rolledUpExts.Count > 0 ? rolledUpExts : null));
         }
 
         _cachedTiles = tiles;
