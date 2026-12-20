@@ -58,8 +58,6 @@
                                 </Ellipse>
                                 <TextBlock Text="{Binding FooterTitle}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
                             </StackPanel>
-                            <TextBlock Text="{Binding PrivilegeLabel}" FontFamily="{StaticResource MonoFont}" FontSize="11.5"
-                                       Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
                         <TextBlock Text="{Binding FooterSubtitle}" FontSize="12" Foreground="{DynamicResource TextSecondary}"
                                    TextWrapping="Wrap" Margin="0,5,0,0" LineHeight="14"/>

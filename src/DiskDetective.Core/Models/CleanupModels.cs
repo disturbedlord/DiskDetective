@@ -9,7 +9,8 @@ public sealed record CleanupRequestItem(
     string Name,
     bool IsDirectory,
     long ExpectedBytes,
-    DeletabilityCategory CachedClassification);
+    DeletabilityCategory CachedClassification,
+    long FileCount = 1);
 
 public sealed record CleanupPreviewItem(
     CleanupRequestItem Request,
@@ -34,7 +35,9 @@ public sealed record CleanupProgress(
     int CompletedCount,
     int TotalCount,
     string CurrentPath,
-    long BytesFreedSoFar);
+    long BytesFreedSoFar,
+    long FilesDeleted = 0,
+    long TotalFiles = 0);
 
 public sealed record CleanupItemOutcome(
     string FullPath,

@@ -726,9 +726,18 @@ public sealed partial class ClassificationViewModel : ObservableObject
             {
                 _dispatcher.Post(() =>
                 {
-                    var pct = p.TotalCount > 0 ? Math.Clamp((double)p.CompletedCount / p.TotalCount * 100.0, 0, 100) : 0;
-                    CleanupProgressPercent = pct;
-                    CleanupProgressText = $"Cleaning {p.CompletedCount} of {p.TotalCount} ({pct:0}%) · {PathUtil.FormatBytes(p.BytesFreedSoFar)} freed";
+                    if (p.TotalFiles > 0)
+                    {
+                        var pct = Math.Clamp((double)p.FilesDeleted / p.TotalFiles * 100.0, 0, 100);
+                        CleanupProgressPercent = pct;
+                        CleanupProgressText = $"Deleted {p.FilesDeleted:N0} / {p.TotalFiles:N0} files ({pct:0}%) · {PathUtil.FormatBytes(p.BytesFreedSoFar)} freed";
+                    }
+                    else
+                    {
+                        var pct = p.TotalCount > 0 ? Math.Clamp((double)p.CompletedCount / p.TotalCount * 100.0, 0, 100) : 0;
+                        CleanupProgressPercent = pct;
+                        CleanupProgressText = $"Cleaning {p.CompletedCount} of {p.TotalCount} ({pct:0}%) · {PathUtil.FormatBytes(p.BytesFreedSoFar)} freed";
+                    }
                 });
             });
 

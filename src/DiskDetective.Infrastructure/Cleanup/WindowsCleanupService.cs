@@ -101,6 +101,24 @@ public sealed class WindowsCleanupService : ICleanupService
         long totalFreed = 0;
         var completed = 0;
 
+        var totalFiles = eligibleTargets.Sum(t => Math.Max(1L, t.Request.FileCount));
+        long filesDeleted = 0;
+        long runningFreed = 0;
+        long lastReportMs = 0;
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+
+        void ReportLiveFile(string filePath, long fileBytes)
+        {
+            var deleted = Interlocked.Increment(ref filesDeleted);
+            var freed = Interlocked.Add(ref runningFreed, fileBytes);
+            var nowMs = sw.ElapsedMilliseconds;
+            if (deleted % 25 == 0 || nowMs - Interlocked.Read(ref lastReportMs) >= 120)
+            {
+                Interlocked.Exchange(ref lastReportMs, nowMs);
+                progress?.Report(new CleanupProgress(completed, eligibleTargets.Count, filePath, freed, deleted, Math.Max(totalFiles, deleted)));
+            }
+        }
+
         foreach (var previewItem in eligibleTargets)
         {
             ct.ThrowIfCancellationRequested();
@@ -127,8 +145,13 @@ public sealed class WindowsCleanupService : ICleanupService
             }
             else
             {
-                progress?.Report(new CleanupProgress(completed, eligibleTargets.Count, req.FullPath, totalFreed));
-                outcome = await Task.Run(() => DeleteItemSafely(req, live, action, executedAt), ct).ConfigureAwait(false);
+                progress?.Report(new CleanupProgress(completed, eligibleTargets.Count, req.FullPath, totalFreed, filesDeleted, Math.Max(totalFiles, filesDeleted)));
+                outcome = await Task.Run(() => DeleteItemSafely(req, live, action, executedAt, ReportLiveFile), ct).ConfigureAwait(false);
+                if (action == CleanupAction.RecycleBin && outcome.Status == CleanupItemStatus.Succeeded)
+                {
+                    Interlocked.Add(ref filesDeleted, Math.Max(1L, req.FileCount));
+                    Interlocked.Add(ref runningFreed, outcome.FreedBytes);
+                }
             }
 
             if (outcome.Status == CleanupItemStatus.Succeeded)
@@ -147,7 +170,7 @@ public sealed class WindowsCleanupService : ICleanupService
             await RecordHistoryAsync(batchId, req.ScanSessionId, outcome, ct).ConfigureAwait(false);
             outcomes.Add(outcome);
             completed++;
-            progress?.Report(new CleanupProgress(completed, eligibleTargets.Count, req.FullPath, totalFreed));
+            progress?.Report(new CleanupProgress(completed, eligibleTargets.Count, req.FullPath, totalFreed, filesDeleted, Math.Max(totalFiles, filesDeleted)));
         }
 
         var succeeded = outcomes.Count(o => o.Status == CleanupItemStatus.Succeeded);
@@ -403,7 +426,8 @@ public sealed class WindowsCleanupService : ICleanupService
         CleanupRequestItem req,
         CleanupPreviewItem live,
         CleanupAction action,
-        DateTime executedAt)
+        DateTime executedAt,
+        Action<string, long>? onFileDeleted = null)
     {
         var path = PathUtil.Normalize(req.FullPath);
         try
@@ -431,11 +455,15 @@ public sealed class WindowsCleanupService : ICleanupService
             {
                 if (live.Request.IsDirectory || Directory.Exists(path))
                 {
-                    DeleteDirectoryWithoutFollowingReparsePoints(path);
+                    DeleteDirectoryWithoutFollowingReparsePoints(path, onFileDeleted);
                 }
                 else
                 {
-                    File.Delete(NativeMethods.ToExtendedPath(path));
+                    var extFile = NativeMethods.ToExtendedPath(path);
+                    long len = 0;
+                    try { len = new FileInfo(extFile).Length; } catch { }
+                    File.Delete(extFile);
+                    onFileDeleted?.Invoke(path, len);
                 }
 
                 if (File.Exists(path) || Directory.Exists(path))
@@ -468,7 +496,7 @@ public sealed class WindowsCleanupService : ICleanupService
         }
     }
 
-    private static void DeleteDirectoryWithoutFollowingReparsePoints(string dirPath)
+    private static void DeleteDirectoryWithoutFollowingReparsePoints(string dirPath, Action<string, long>? onFileDeleted = null)
     {
         var extPath = NativeMethods.ToExtendedPath(dirPath);
         var attrs = File.GetAttributes(extPath);
@@ -480,6 +508,8 @@ public sealed class WindowsCleanupService : ICleanupService
 
         foreach (var file in Directory.EnumerateFiles(extPath))
         {
+            long len = 0;
+            try { len = new FileInfo(file).Length; } catch { }
             var fAttrs = File.GetAttributes(file);
             if ((fAttrs & FileAttributes.ReadOnly) != 0)
             {
@@ -487,6 +517,7 @@ public sealed class WindowsCleanupService : ICleanupService
             }
 
             File.Delete(file);
+            onFileDeleted?.Invoke(file, len);
         }
 
         foreach (var subDir in Directory.EnumerateDirectories(extPath))
@@ -498,7 +529,7 @@ public sealed class WindowsCleanupService : ICleanupService
                 throw new IOException($"Stopped at nested reparse point '{subDir}' to prevent deleting external targets.");
             }
 
-            DeleteDirectoryWithoutFollowingReparsePoints(subDir);
+            DeleteDirectoryWithoutFollowingReparsePoints(subDir, onFileDeleted);
         }
 
         Directory.Delete(extPath, recursive: false);
