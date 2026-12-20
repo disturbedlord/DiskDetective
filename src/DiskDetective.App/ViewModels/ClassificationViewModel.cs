@@ -647,7 +647,7 @@ public sealed partial class ClassificationViewModel : ObservableObject
         CleanupProgressText = string.Empty;
         PreviewItems.Clear();
         CurrentPreview = null;
-        PreviewSummaryText = "Revalidating paths, live classification, and file locks...";
+        PreviewSummaryText = string.Empty;
 
         try
         {
