@@ -437,6 +437,11 @@ public sealed partial class ProcessActivityViewModel : ObservableObject
 
     private void RebuildProcessTreemap()
     {
+        var prevPid = SelectedTreemapTile?.ProcessRow?.ProcessId ?? SelectedProcess?.ProcessId;
+        var prevTargetPath = SelectedTreemapTile?.TargetPath;
+        var prevName = SelectedTreemapTile?.Name;
+        var prevWasRolledUp = SelectedTreemapTile is not null && SelectedTreemapTile.ProcessRow is null;
+
         TreemapItems.Clear();
         SelectedTreemapTile = null;
         if (Processes.Count == 0 || _treemapWidth < 80 || _treemapHeight < 80)
@@ -603,10 +608,30 @@ public sealed partial class ProcessActivityViewModel : ObservableObject
             }
         }
 
-        var firstTile = TreemapItems.FirstOrDefault(t => t.IsTile);
-        if (firstTile is not null)
+        ProcessTreemapItemViewModel? restored = null;
+        if (prevWasRolledUp)
         {
-            SelectTreemapTile(firstTile);
+            restored = TreemapItems.FirstOrDefault(t =>
+                t.IsTile && t.ProcessRow is null &&
+                string.Equals(t.Name, prevName, StringComparison.OrdinalIgnoreCase));
+        }
+        else if (prevPid.HasValue)
+        {
+            if (!string.IsNullOrWhiteSpace(prevTargetPath))
+            {
+                restored = TreemapItems.FirstOrDefault(t =>
+                    t.IsTile && t.ProcessRow?.ProcessId == prevPid.Value &&
+                    string.Equals(t.TargetPath, prevTargetPath, StringComparison.OrdinalIgnoreCase));
+            }
+
+            restored ??= TreemapItems.FirstOrDefault(t =>
+                t.IsTile && t.ProcessRow?.ProcessId == prevPid.Value);
+        }
+
+        var targetTile = restored ?? TreemapItems.FirstOrDefault(t => t.IsTile);
+        if (targetTile is not null)
+        {
+            SelectTreemapTile(targetTile);
         }
     }
 

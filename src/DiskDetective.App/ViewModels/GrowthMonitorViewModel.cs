@@ -1032,6 +1032,8 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
 
     private void RebuildLiveGrowthTreemap()
     {
+        var prevDirPath = SelectedLiveTreemapTile?.DirectoryPath;
+
         LiveGrowthTreemapItems.Clear();
         SelectedLiveTreemapTile = null;
         if (TopGrowingFolders.Count == 0 || _liveTreemapWidth < 80 || _liveTreemapHeight < 60)
@@ -1067,7 +1069,11 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
 
         if (LiveGrowthTreemapItems.Count > 0)
         {
-            SelectLiveTreemapTile(LiveGrowthTreemapItems[0]);
+            var restored = !string.IsNullOrWhiteSpace(prevDirPath)
+                ? LiveGrowthTreemapItems.FirstOrDefault(t =>
+                    string.Equals(t.DirectoryPath, prevDirPath, StringComparison.OrdinalIgnoreCase))
+                : null;
+            SelectLiveTreemapTile(restored ?? LiveGrowthTreemapItems[0]);
         }
     }
 
