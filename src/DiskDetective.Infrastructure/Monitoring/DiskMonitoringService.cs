@@ -441,58 +441,96 @@ public sealed class DiskMonitoringService : IDiskMonitoringService, IDisposable
         var hasDrive = !string.IsNullOrWhiteSpace(driveRoot);
         var normalizedDrive = hasDrive ? PathUtil.GetDriveRoot(driveRoot!) : string.Empty;
 
-        var list = new List<FolderGrowthStat>();
+        var byDir = new Dictionary<string, (long Net, long Gross, int Events, DateTimeOffset LastTs)>(StringComparer.OrdinalIgnoreCase);
         await using var conn = await _connectionFactory.OpenConnectionAsync(ct).ConfigureAwait(false);
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = """
-            WITH deleted_files AS (
-                SELECT full_path, MAX(id) AS max_del_id
-                FROM file_change_events
-                WHERE timestamp >= $since
-                  AND ($hasDrive = 0 OR drive_root = $drive)
-                  AND change_type = 2
-                GROUP BY full_path
-            )
             SELECT e.directory_path,
+                   e.full_path,
                    SUM(e.size_delta) AS net_bytes,
                    SUM(CASE WHEN e.size_delta > 0 THEN e.size_delta ELSE 0 END) AS gross_bytes,
                    COUNT(*) AS event_count,
                    MAX(e.timestamp) AS last_ts
             FROM file_change_events e
-            LEFT JOIN deleted_files d ON d.full_path = e.full_path
             WHERE e.timestamp >= $since
               AND ($hasDrive = 0 OR e.drive_root = $drive)
-              AND (d.max_del_id IS NULL OR e.id > d.max_del_id)
-            GROUP BY e.directory_path
+            GROUP BY e.directory_path, e.full_path
             HAVING SUM(e.size_delta) > 0
-            ORDER BY net_bytes DESC, event_count DESC
-            LIMIT $limit;
+            ORDER BY net_bytes DESC
+            LIMIT 500;
             """;
         cmd.Parameters.AddWithValue("$since", since);
         cmd.Parameters.AddWithValue("$hasDrive", hasDrive ? 1 : 0);
         cmd.Parameters.AddWithValue("$drive", normalizedDrive);
-        cmd.Parameters.AddWithValue("$limit", Math.Clamp(limit, 1, 200));
 
         await using var reader = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false);
         while (await reader.ReadAsync(ct).ConfigureAwait(false))
         {
             var dirPath = reader.GetString(0);
-            var name = Path.GetFileName(dirPath.TrimEnd('\\'));
-            if (string.IsNullOrWhiteSpace(name))
+            var fullPath = reader.GetString(1);
+            var netBytes = reader.GetInt64(2);
+            var grossBytes = reader.GetInt64(3);
+            var eventCount = reader.GetInt32(4);
+            var lastTs = DateTimeOffset.Parse(reader.GetString(5), CultureInfo.InvariantCulture);
+
+            // Reconcile against live disk state: drop deleted/temp-renamed files and cap
+            // each file's reported growth at its actual current size on disk.
+            long effectiveNet;
+            try
             {
-                name = dirPath;
+                var fi = new FileInfo(fullPath);
+                if (!fi.Exists)
+                {
+                    continue;
+                }
+
+                effectiveNet = Math.Min(netBytes, fi.Length);
+                if (effectiveNet <= 0)
+                {
+                    continue;
+                }
+            }
+            catch
+            {
+                continue;
             }
 
-            list.Add(new FolderGrowthStat(
-                dirPath,
-                name,
-                reader.GetInt64(1),
-                reader.GetInt64(2),
-                reader.GetInt32(3),
-                DateTimeOffset.Parse(reader.GetString(4), CultureInfo.InvariantCulture)));
+            if (byDir.TryGetValue(dirPath, out var acc))
+            {
+                byDir[dirPath] = (
+                    acc.Net + effectiveNet,
+                    acc.Gross + grossBytes,
+                    acc.Events + eventCount,
+                    lastTs > acc.LastTs ? lastTs : acc.LastTs);
+            }
+            else
+            {
+                byDir[dirPath] = (effectiveNet, grossBytes, eventCount, lastTs);
+            }
         }
 
-        return list;
+        return byDir
+            .OrderByDescending(kvp => kvp.Value.Net)
+            .ThenByDescending(kvp => kvp.Value.Events)
+            .Take(Math.Clamp(limit, 1, 200))
+            .Select(kvp =>
+            {
+                var dirPath = kvp.Key;
+                var name = Path.GetFileName(dirPath.TrimEnd('\\'));
+                if (string.IsNullOrWhiteSpace(name))
+                {
+                    name = dirPath;
+                }
+
+                return new FolderGrowthStat(
+                    dirPath,
+                    name,
+                    kvp.Value.Net,
+                    kvp.Value.Gross,
+                    kvp.Value.Events,
+                    kvp.Value.LastTs);
+            })
+            .ToList();
     }
 
     public async Task<IReadOnlyList<ExtensionGrowthStat>> GetTopGrowingExtensionsAsync(
@@ -695,9 +733,11 @@ public sealed class DiskMonitoringService : IDiskMonitoringService, IDisposable
 
     private void EnqueueRename(string oldFullPath, string newFullPath)
     {
-        if (!string.IsNullOrWhiteSpace(oldFullPath) && _knownFileSizes.TryRemove(oldFullPath, out var oldSize))
+        // Cancel out bytes under the old temp/source filename (e.g. .crdownload)
+        // and attribute the file's current size to its new filename.
+        if (!string.IsNullOrWhiteSpace(oldFullPath))
         {
-            TrackFileSize(newFullPath, oldSize);
+            EnqueueChange(oldFullPath, DiskChangeType.Deleted);
         }
 
         EnqueueChange(newFullPath, DiskChangeType.Renamed);
