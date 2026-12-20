@@ -731,7 +731,7 @@
 
                     <!-- Modal Header -->
                     <StackPanel Grid.Row="0" Margin="0,0,0,10">
-                        <TextBlock Text="Preview &amp; Confirm Cleanup" FontFamily="Georgia" FontSize="20" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding PreviewModalTitle}" FontFamily="Georgia" FontSize="20" FontWeight="Bold"/>
                         <TextBlock Text="{Binding PreviewSummaryText}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,0"/>
                     </StackPanel>
 

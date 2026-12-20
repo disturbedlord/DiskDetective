@@ -386,6 +386,8 @@ public sealed partial class ClassificationViewModel : ObservableObject
     [ObservableProperty]
     private double _cleanupProgressPercent;
 
+    public string PreviewModalTitle => IsExecutingCleanup ? "Cleaning Up Selected Items..." : "Preview & Confirm Cleanup";
+
     [ObservableProperty]
     private string? _executionBannerText;
 
@@ -396,7 +398,11 @@ public sealed partial class ClassificationViewModel : ObservableObject
         (!CurrentPreview.HasReviewItems || ReviewItemsConfirmed);
 
     partial void OnIsPreviewLoadingChanged(bool value) => OnPropertyChanged(nameof(CanConfirmCleanup));
-    partial void OnIsExecutingCleanupChanged(bool value) => OnPropertyChanged(nameof(CanConfirmCleanup));
+    partial void OnIsExecutingCleanupChanged(bool value)
+    {
+        OnPropertyChanged(nameof(CanConfirmCleanup));
+        OnPropertyChanged(nameof(PreviewModalTitle));
+    }
     partial void OnCurrentPreviewChanged(CleanupPreview? value)
     {
         PreviewHasReviewItems = value?.HasReviewItems == true;
@@ -722,8 +728,7 @@ public sealed partial class ClassificationViewModel : ObservableObject
         IsExecutingCleanup = true;
         ExecutionBannerText = null;
         CleanupProgressPercent = 0;
-        CleanupProgressText = "Starting cleanup...";
-        PreviewSummaryText = $"Cleaning 0 of {CurrentPreview.EligibleCount} (0%) · 0 B freed";
+        CleanupProgressText = $"Cleaning 0 of {CurrentPreview.EligibleCount} (0%) · 0 B freed";
 
         _cleanupCts?.Dispose();
         _cleanupCts = new CancellationTokenSource();
@@ -736,19 +741,8 @@ public sealed partial class ClassificationViewModel : ObservableObject
                 _dispatcher.Post(() =>
                 {
                     var itemPct = p.TotalCount > 0 ? Math.Clamp((double)p.CompletedCount / p.TotalCount * 100.0, 0, 100) : 0;
-                    PreviewSummaryText = $"Cleaning {p.CompletedCount} of {p.TotalCount} ({itemPct:0}%) · {PathUtil.FormatBytes(p.BytesFreedSoFar)} freed";
-
-                    if (p.TotalFiles > 0)
-                    {
-                        var filePct = Math.Clamp((double)p.FilesDeleted / p.TotalFiles * 100.0, 0, 100);
-                        CleanupProgressPercent = filePct;
-                        CleanupProgressText = $"Deleted {p.FilesDeleted:N0} / {p.TotalFiles:N0} files ({filePct:0}%) · {PathUtil.FormatBytes(p.BytesFreedSoFar)} freed";
-                    }
-                    else
-                    {
-                        CleanupProgressPercent = itemPct;
-                        CleanupProgressText = PreviewSummaryText;
-                    }
+                    CleanupProgressPercent = itemPct;
+                    CleanupProgressText = $"Cleaning {p.CompletedCount} of {p.TotalCount} ({itemPct:0}%) · {PathUtil.FormatBytes(p.BytesFreedSoFar)} freed";
                 });
             });
 
