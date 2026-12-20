@@ -156,7 +156,10 @@ public partial class TrayFlyoutWindow : Window
             var windowHours = Math.Clamp(_settingsService.Current.TrayGrowthWindowHours, 1, 168);
             LiveGrowthHeaderText.Text = $"LIVE GROWTH ({windowHours}H)";
 
-            var top = await _monitoring.GetTopGrowingFoldersAsync(null, TimeSpan.FromHours(windowHours), 10);
+            var top = (await _monitoring.GetTopGrowingFoldersAsync(null, TimeSpan.FromHours(windowHours), 15))
+                .Where(f => f.NetBytesAdded > 0 && System.IO.Directory.Exists(f.DirectoryPath))
+                .Take(10)
+                .ToList();
             _hasFolders = top.Count > 0;
 
             var listItems = top.Take(5).Select(f => new TrayFolderItem(

@@ -445,16 +445,23 @@ public sealed class DiskMonitoringService : IDiskMonitoringService, IDisposable
         await using var conn = await _connectionFactory.OpenConnectionAsync(ct).ConfigureAwait(false);
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = """
-            SELECT directory_path,
-                   SUM(size_delta) AS net_bytes,
-                   SUM(CASE WHEN size_delta > 0 THEN size_delta ELSE 0 END) AS gross_bytes,
+            SELECT e.directory_path,
+                   SUM(e.size_delta) AS net_bytes,
+                   SUM(CASE WHEN e.size_delta > 0 THEN e.size_delta ELSE 0 END) AS gross_bytes,
                    COUNT(*) AS event_count,
-                   MAX(timestamp) AS last_ts
-            FROM file_change_events
-            WHERE timestamp >= $since
-              AND ($hasDrive = 0 OR drive_root = $drive)
-            GROUP BY directory_path
-            HAVING SUM(size_delta) > 0 OR COUNT(*) > 0
+                   MAX(e.timestamp) AS last_ts
+            FROM file_change_events e
+            WHERE e.timestamp >= $since
+              AND ($hasDrive = 0 OR e.drive_root = $drive)
+              AND NOT EXISTS (
+                  SELECT 1 FROM file_change_events d
+                  WHERE d.full_path = e.full_path
+                    AND d.timestamp >= $since
+                    AND d.id >= e.id
+                    AND d.change_type = 2
+              )
+            GROUP BY e.directory_path
+            HAVING SUM(e.size_delta) > 0
             ORDER BY net_bytes DESC, event_count DESC
             LIMIT $limit;
             """;
