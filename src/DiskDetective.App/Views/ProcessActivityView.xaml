@@ -71,20 +71,11 @@
             </StackPanel>
         </Grid>
 
-        <!-- HONEST LIMITATION / ELEVATION BANNER -->
+        <!-- INFO BANNER -->
         <Border Grid.Row="1" Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}"
                 BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,10">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{Binding LimitationNote}" FontSize="11.5" Foreground="{DynamicResource TextSecondary}"
-                           TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                <Button Grid.Column="1" Content="Restart as Administrator (Enable ETW)" Padding="10,4" FontSize="11"
-                        Visibility="{Binding ShowElevateButton, Converter={StaticResource BoolToVis}}"
-                        Command="{Binding RestartAsAdminCommand}"/>
-            </Grid>
+            <TextBlock Text="{Binding LimitationNote}" FontSize="11.5" Foreground="{DynamicResource TextSecondary}"
+                       TextWrapping="Wrap" VerticalAlignment="Center"/>
         </Border>
 
         <!-- 4 KPI CARDS -->

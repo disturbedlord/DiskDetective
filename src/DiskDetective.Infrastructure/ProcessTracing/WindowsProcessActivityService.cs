@@ -7,15 +7,12 @@ using DiskDetective.Core.Models;
 using DiskDetective.Infrastructure.Persistence;
 using DiskDetective.Infrastructure.Windows;
 using Microsoft.Data.Sqlite;
-using Microsoft.Diagnostics.Tracing.Parsers;
-using Microsoft.Diagnostics.Tracing.Session;
 using Microsoft.Extensions.Logging;
 
 namespace DiskDetective.Infrastructure.ProcessTracing;
 
 public sealed class WindowsProcessActivityService : IProcessActivityService, IDisposable
 {
-    private const string EtwSessionName = "DiskDetective-FileIO-Session";
     private const int IoSampleIntervalMs = 2_000;
     private const int PersistIntervalMs = 30_000;
 
@@ -35,8 +32,6 @@ public sealed class WindowsProcessActivityService : IProcessActivityService, IDi
     private string _limitationNote;
     private DateTimeOffset? _startedAt;
 
-    private TraceEventSession? _etwSession;
-    private Thread? _etwThread;
     private Timer? _ioSampleTimer;
     private Timer? _persistTimer;
     private int _isSampling;
@@ -66,9 +61,7 @@ public sealed class WindowsProcessActivityService : IProcessActivityService, IDi
         _settingsService = settingsService;
         _logger = logger;
         _isElevated = DetectIsElevated();
-        _limitationNote = _isElevated
-            ? "Elevated mode: ready to start ETW Kernel FileIO tracing for exact per-file process attribution."
-            : "Standard user mode: measures live per-process write bytes via Windows Process I/O Counters (GetProcessIoCounters). Exact per-file path attribution requires Administrator (ETW Kernel FileIO).";
+        _limitationNote = "Measuring live per-process write bytes via Windows Process I/O Counters (GetProcessIoCounters) in standard user mode — no administrator privileges required.";
     }
 
     public Task StartAsync(CancellationToken ct = default)
@@ -82,37 +75,23 @@ public sealed class WindowsProcessActivityService : IProcessActivityService, IDi
 
             _startedAt = DateTimeOffset.UtcNow;
             _state = ProcessTracingState.Running;
+            _mode = ProcessTracingMode.ProcessIoCounters;
+            _etwActive = false;
+            _limitationNote = "Measuring live per-process write bytes via Windows Process I/O Counters (GetProcessIoCounters) in standard user mode. Note: bytes written (I/O) are distinct from net disk space growth.";
 
-            if (_isElevated && TryStartEtwSessionUnsafe())
-            {
-                _mode = ProcessTracingMode.EtwKernelFileIo;
-                _etwActive = true;
-                _limitationNote = "ETW Kernel FileIO active (Elevated). Capturing per-process write bytes and exact file paths. Note: bytes written != net disk growth.";
-            }
-            else
-            {
-                _mode = ProcessTracingMode.ProcessIoCounters;
-                _etwActive = false;
-                _limitationNote = _isElevated
-                    ? "ETW session unavailable; using Windows Process I/O Counters (process-level bytes only, no per-file paths)."
-                    : "Standard user mode: measuring live per-process write bytes via Windows Process I/O Counters (GetProcessIoCounters). Exact per-file path attribution requires Administrator (ETW Kernel FileIO).";
-
-                _lastIoCounters.Clear();
-                SampleProcessIoCounters(isBaseline: true);
-                _ioSampleTimer = new Timer(_ => SampleProcessIoCounters(isBaseline: false), null, IoSampleIntervalMs, IoSampleIntervalMs);
-            }
-
+            _lastIoCounters.Clear();
+            SampleProcessIoCounters(isBaseline: true);
+            _ioSampleTimer = new Timer(_ => SampleProcessIoCounters(isBaseline: false), null, IoSampleIntervalMs, IoSampleIntervalMs);
             _persistTimer = new Timer(_ => _ = PersistPendingDeltasAsync(), null, PersistIntervalMs, PersistIntervalMs);
         }
 
         RaiseStatusChanged();
-        _logger.LogInformation("Process activity tracing started (Mode={Mode}, Elevated={Elevated}).", _mode, _isElevated);
+        _logger.LogInformation("Process activity tracing started (Mode={Mode}).", _mode);
         return Task.CompletedTask;
     }
 
     public async Task StopAsync(CancellationToken ct = default)
     {
-        TraceEventSession? etwSession;
         Timer? ioTimer;
         Timer? persistTimer;
 
@@ -126,9 +105,6 @@ public sealed class WindowsProcessActivityService : IProcessActivityService, IDi
             _state = ProcessTracingState.Stopped;
             _etwActive = false;
             _startedAt = null;
-            etwSession = _etwSession;
-            _etwSession = null;
-            _etwThread = null;
             ioTimer = _ioSampleTimer;
             _ioSampleTimer = null;
             persistTimer = _persistTimer;
@@ -143,18 +119,6 @@ public sealed class WindowsProcessActivityService : IProcessActivityService, IDi
         if (persistTimer is not null)
         {
             await persistTimer.DisposeAsync().ConfigureAwait(false);
-        }
-
-        if (etwSession is not null)
-        {
-            try
-            {
-                etwSession.Stop(noThrow: true);
-                etwSession.Dispose();
-            }
-            catch
-            {
-            }
         }
 
         await PersistPendingDeltasAsync(ct).ConfigureAwait(false);
@@ -230,63 +194,6 @@ public sealed class WindowsProcessActivityService : IProcessActivityService, IDi
         }
         catch
         {
-        }
-    }
-
-    private bool TryStartEtwSessionUnsafe()
-    {
-        try
-        {
-            var session = new TraceEventSession(EtwSessionName);
-            session.EnableKernelProvider(
-                KernelTraceEventParser.Keywords.FileIOInit |
-                KernelTraceEventParser.Keywords.DiskFileIO);
-
-            var kernel = session.Source.Kernel;
-            kernel.FileIOWrite += data =>
-            {
-                if (_settingsService.Current.HideSelfFromMonitoring && data.ProcessID == _currentPid) return;
-                var (name, exe) = ResolveProcessInfo(data.ProcessID, data.ProcessName);
-                _aggregator.RecordEtwWrite(data.ProcessID, name, exe, data.FileName, Math.Max(0, data.IoSize), DateTimeOffset.UtcNow);
-            };
-            kernel.FileIOCreate += data =>
-            {
-                if (_settingsService.Current.HideSelfFromMonitoring && data.ProcessID == _currentPid) return;
-                var (name, exe) = ResolveProcessInfo(data.ProcessID, data.ProcessName);
-                _aggregator.RecordEtwWrite(data.ProcessID, name, exe, data.FileName, 0, DateTimeOffset.UtcNow);
-            };
-
-            _etwSession = session;
-            _etwThread = new Thread(() =>
-            {
-                try
-                {
-                    session.Source.Process();
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "ETW kernel session processing ended.");
-                }
-            })
-            {
-                IsBackground = true,
-                Name = "DiskDetective-ETW"
-            };
-            _etwThread.Start();
-
-            // Periodic UI refresh timer while ETW is running
-            _ioSampleTimer = new Timer(_ =>
-            {
-                RaiseStatusChanged();
-                ActivityUpdated?.Invoke(this, EventArgs.Empty);
-            }, null, IoSampleIntervalMs, IoSampleIntervalMs);
-
-            return true;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Failed to start ETW Kernel FileIO session; falling back to Process I/O Counters.");
-            return false;
         }
     }
 

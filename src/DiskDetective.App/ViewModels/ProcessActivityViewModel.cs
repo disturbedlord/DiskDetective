@@ -27,7 +27,7 @@ public sealed class ProcessActivityRowViewModel
     public string WriteOperationsText => Model.WriteOperations.ToString("N0");
     public int FilesWrittenCount => Model.FilesWrittenCount;
     public string PrimaryLocation => string.IsNullOrWhiteSpace(Model.PrimaryLocation)
-        ? (Model.Confidence == AttributionConfidence.High ? "—" : "Requires Admin (ETW)")
+        ? "—"
         : Model.PrimaryLocation;
     public string WindowText => Model.MonitoringWindow.TotalSeconds < 60
         ? $"{Math.Max(1, (int)Model.MonitoringWindow.TotalSeconds)}s"
@@ -406,11 +406,7 @@ public sealed partial class ProcessActivityViewModel : ObservableObject
         try
         {
             await _service.StartAsync();
-            _toasts.Show(
-                _service.Status.EtwActive
-                    ? "ETW Kernel FileIO process tracing started."
-                    : "Process I/O counter tracing started (standard user mode).",
-                ToastLevel.Success);
+            _toasts.Show("Process I/O counter tracing started.", ToastLevel.Success);
             RefreshLiveList();
         }
         catch (Exception ex)
