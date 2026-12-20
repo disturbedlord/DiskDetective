@@ -121,58 +121,155 @@
 
             <!-- Treemap Card -->
             <Border Grid.Column="0" Style="{StaticResource CardBorder}" Padding="8">
-                <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="4" Padding="4"
-                        SizeChanged="TreemapCanvasHost_SizeChanged">
-                    <ItemsControl x:Name="FullTreemapControl" ItemsSource="{Binding TreemapItems}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <Canvas ClipToBounds="True" SnapsToDevicePixels="True"/>
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemContainerStyle>
-                            <Style TargetType="ContentPresenter">
-                                <Setter Property="Canvas.Left" Value="{Binding X}"/>
-                                <Setter Property="Canvas.Top" Value="{Binding Y}"/>
-                            </Style>
-                        </ItemsControl.ItemContainerStyle>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Width="{Binding Width}" Height="{Binding Height}"
-                                        Background="{Binding FillBrush}"
-                                        BorderBrush="{Binding BorderBrush}"
-                                        BorderThickness="{Binding BorderThickness}"
-                                        CornerRadius="3" Padding="{Binding TilePadding}"
-                                        ClipToBounds="True" SnapsToDevicePixels="True"
-                                        Cursor="Hand"
-                                        ToolTip="{Binding TooltipText}">
-                                    <Border.InputBindings>
-                                        <MouseBinding MouseAction="LeftClick"
-                                                      Command="{Binding DataContext.SelectTileCommand, ElementName=FullTreemapControl}"
-                                                      CommandParameter="{Binding}"/>
-                                        <MouseBinding MouseAction="LeftDoubleClick"
-                                                      Command="{Binding DataContext.DrillIntoCommand, ElementName=FullTreemapControl}"
-                                                      CommandParameter="{Binding}"/>
-                                    </Border.InputBindings>
-                                    <Grid Visibility="{Binding ShowLabels, Converter={StaticResource BoolToVis}}">
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="*"/>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                        </Grid.RowDefinitions>
-                                        <TextBlock Grid.Row="0" Text="{Binding Name}" FontSize="{Binding NameFontSize}" FontWeight="SemiBold"
-                                                   Foreground="{Binding TextBrush}" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Grid.Row="2" Text="{Binding SizeText}" FontFamily="{StaticResource MonoFont}"
-                                                   FontSize="{Binding SizeFontSize}" FontWeight="Bold" Foreground="{Binding TextBrush}"/>
-                                        <TextBlock Grid.Row="3" Text="{Binding CaptionText}" FontSize="9" FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"
-                                                   Visibility="{Binding ShowCaption, Converter={StaticResource BoolToVis}}" Margin="0,1,0,0"/>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </Border>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Zoomed "Other" Breadcrumb + Treemap/Table Toggle -->
+                    <Border Grid.Row="0" Margin="0,0,0,8" Padding="8,6" CornerRadius="6"
+                            Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"
+                            Visibility="{Binding IsZoomedIntoOther, Converter={StaticResource BoolToVis}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Button Grid.Column="0" Content="← Back" Padding="10,4" FontSize="11" FontWeight="SemiBold"
+                                    Command="{Binding ExitOtherZoomCommand}" Margin="0,0,10,0"/>
+
+                            <TextBlock Grid.Column="1" Text="{Binding OtherZoomBreadcrumbTitle}" FontSize="11.5" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
+
+                            <TextBox Grid.Column="2" Width="180" Height="28" Margin="0,0,8,0"
+                                     Text="{Binding OtherSearchText, UpdateSourceTrigger=PropertyChanged}"
+                                     controls:TextBoxHelper.Placeholder="Filter items inside Other..."
+                                     Visibility="{Binding IsOtherTableView, Converter={StaticResource BoolToVis}}"/>
+
+                            <Border Grid.Column="3" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="2" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Treemap" Padding="9,3" FontSize="11" BorderThickness="0" Command="{Binding ShowOtherTreemapViewCommand}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                <Setter Property="Background" Value="Transparent"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsOtherTreemapView}" Value="True">
+                                                        <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                                        <Setter Property="Foreground" Value="#FFFFFF"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                    <Button Content="Table" Padding="9,3" FontSize="11" BorderThickness="0" Command="{Binding ShowOtherTableViewCommand}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                <Setter Property="Background" Value="Transparent"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsOtherTableView}" Value="True">
+                                                        <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                                        <Setter Property="Foreground" Value="#FFFFFF"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="1" Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="4" Padding="4"
+                            Visibility="{Binding ShowTreemapCanvas, Converter={StaticResource BoolToVis}}"
+                            SizeChanged="TreemapCanvasHost_SizeChanged">
+                        <ItemsControl x:Name="FullTreemapControl" ItemsSource="{Binding TreemapItems}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <Canvas ClipToBounds="True" SnapsToDevicePixels="True"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter">
+                                    <Setter Property="Canvas.Left" Value="{Binding X}"/>
+                                    <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Width="{Binding Width}" Height="{Binding Height}"
+                                            Background="{Binding FillBrush}"
+                                            BorderBrush="{Binding BorderBrush}"
+                                            BorderThickness="{Binding BorderThickness}"
+                                            CornerRadius="3" Padding="{Binding TilePadding}"
+                                            ClipToBounds="True" SnapsToDevicePixels="True"
+                                            Cursor="Hand"
+                                            ToolTip="{Binding TooltipText}">
+                                        <Border.InputBindings>
+                                            <MouseBinding MouseAction="LeftClick"
+                                                          Command="{Binding DataContext.SelectTileCommand, ElementName=FullTreemapControl}"
+                                                          CommandParameter="{Binding}"/>
+                                            <MouseBinding MouseAction="LeftDoubleClick"
+                                                          Command="{Binding DataContext.DrillIntoCommand, ElementName=FullTreemapControl}"
+                                                          CommandParameter="{Binding}"/>
+                                        </Border.InputBindings>
+                                        <Grid Visibility="{Binding ShowLabels, Converter={StaticResource BoolToVis}}">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="*"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <TextBlock Grid.Row="0" Text="{Binding Name}" FontSize="{Binding NameFontSize}" FontWeight="SemiBold"
+                                                       Foreground="{Binding TextBrush}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Grid.Row="2" Text="{Binding SizeText}" FontFamily="{StaticResource MonoFont}"
+                                                       FontSize="{Binding SizeFontSize}" FontWeight="Bold" Foreground="{Binding TextBrush}"/>
+                                            <TextBlock Grid.Row="3" Text="{Binding CaptionText}" FontSize="9" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"
+                                                       Visibility="{Binding ShowCaption, Converter={StaticResource BoolToVis}}" Margin="0,1,0,0"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+
+                    <!-- Zoomed "Other" Table View -->
+                    <Border Grid.Row="1" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="4" Padding="0"
+                            Visibility="{Binding ShowOtherTable, Converter={StaticResource BoolToVis}}">
+                        <DataGrid ItemsSource="{Binding ZoomedOtherRows}" BorderThickness="0"
+                                  MouseDoubleClick="OtherItemsGrid_MouseDoubleClick">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="NAME" Binding="{Binding Name}" SortMemberPath="Name" Width="Auto" MinWidth="150" MaxWidth="240"/>
+                                <DataGridTextColumn Header="TYPE" Binding="{Binding TypeLabel}" SortMemberPath="TypeLabel" Width="64"/>
+                                <DataGridTextColumn Header="SIZE" Binding="{Binding SizeText}" SortMemberPath="AllocatedBytes" Width="92"/>
+                                <DataGridTextColumn Header="% OF OTHER" Binding="{Binding ShareText}" SortMemberPath="AllocatedBytes" Width="88"/>
+                                <DataGridTextColumn Header="FILES" Binding="{Binding FileCount, StringFormat=N0}" SortMemberPath="FileCount" Width="74"/>
+                                <DataGridTextColumn Header="PATH" Binding="{Binding FullPath}" SortMemberPath="FullPath" Width="Auto" MinWidth="240"/>
+                                <DataGridTemplateColumn Header="ACTIONS" Width="144" CanUserSort="False">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Content="Inspect" Style="{StaticResource LinkButton}" FontSize="11" Margin="0,0,10,0"
+                                                        IsEnabled="{Binding CanInspect}"
+                                                        Command="{Binding DataContext.InspectOtherRowCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Content="Explorer" Style="{StaticResource LinkButton}" FontSize="11"
+                                                        Command="{Binding DataContext.OpenOtherRowInExplorerCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                        CommandParameter="{Binding}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </Grid>
             </Border>
 
             <!-- Donut Chart & Ranked Legend -->

@@ -85,6 +85,10 @@ public sealed partial class ProcessTreemapItemViewModel : ObservableObject
     public string ShareText { get; init; } = string.Empty;
     public string TooltipText { get; init; } = string.Empty;
     public ProcessActivityRowViewModel? ProcessRow { get; init; }
+    public System.Collections.Generic.IReadOnlyList<ProcessActivityRowViewModel>? RolledUpProcesses { get; init; }
+    public bool IsOtherRollup => RolledUpProcesses is { Count: > 0 };
+    public int RolledUpCount => RolledUpProcesses?.Count ?? 0;
+    public string ZoomButtonText => $"Zoom into Other ({RolledUpCount})";
     public string? TargetPath { get; init; }
     public string WriteRateText { get; init; } = string.Empty;
     public string MetricSummaryText { get; init; } = string.Empty;
@@ -139,6 +143,22 @@ public sealed partial class ProcessActivityViewModel : ObservableObject
     [ObservableProperty]
     private ProcessTreemapItemViewModel? _selectedTreemapTile;
 
+    [ObservableProperty]
+    private bool _isZoomedIntoOther;
+
+    [ObservableProperty]
+    private string _otherZoomBreadcrumbTitle = string.Empty;
+
+    [ObservableProperty]
+    private bool _isOtherTreemapView = true;
+
+    [ObservableProperty]
+    private bool _isOtherTableView;
+
+    public bool ShowProcessTreemapCanvas => !IsZoomedIntoOther || IsOtherTreemapView;
+    public bool ShowProcessOtherTable => IsZoomedIntoOther && IsOtherTableView;
+
+    private System.Collections.Generic.List<ProcessActivityRowViewModel> _zoomedOtherProcesses = new();
     private double _treemapWidth = 900;
     private double _treemapHeight = 320;
 
@@ -178,6 +198,7 @@ public sealed partial class ProcessActivityViewModel : ObservableObject
     public ObservableCollection<ProcessActivityRowViewModel> Processes { get; } = new();
     public ObservableCollection<ProcessHistoryRowViewModel> History { get; } = new();
     public ObservableCollection<ProcessTreemapItemViewModel> TreemapItems { get; } = new();
+    public ObservableCollection<ProcessActivityRowViewModel> ZoomedOtherProcesses { get; } = new();
     public string[] WindowOptions { get; } = ["15 min", "1 hr", "24 hr"];
     public string[] MetricOptions { get; } = ["Bytes Written", "Net Disk Growth"];
 
@@ -200,6 +221,76 @@ public sealed partial class ProcessActivityViewModel : ObservableObject
     partial void OnSearchTextChanged(string value) => RefreshLiveList();
     partial void OnSelectedWindowChanged(string value) => RefreshLiveList();
     partial void OnSelectedMetricChanged(string value) => RebuildProcessTreemap();
+
+    partial void OnIsZoomedIntoOtherChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ShowProcessTreemapCanvas));
+        OnPropertyChanged(nameof(ShowProcessOtherTable));
+    }
+
+    partial void OnIsOtherTreemapViewChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ShowProcessTreemapCanvas));
+        OnPropertyChanged(nameof(ShowProcessOtherTable));
+    }
+
+    partial void OnIsOtherTableViewChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ShowProcessTreemapCanvas));
+        OnPropertyChanged(nameof(ShowProcessOtherTable));
+    }
+
+    [RelayCommand]
+    private void ZoomIntoOther(ProcessTreemapItemViewModel? tile)
+    {
+        var target = tile ?? SelectedTreemapTile;
+        if (target?.RolledUpProcesses is not { Count: > 0 } rolledUp)
+        {
+            return;
+        }
+
+        _zoomedOtherProcesses = rolledUp.OrderByDescending(p => p.BytesWritten).ToList();
+        var total = _zoomedOtherProcesses.Sum(p => p.BytesWritten);
+        OtherZoomBreadcrumbTitle = $"Other processes · {_zoomedOtherProcesses.Count:N0} processes · {PathUtil.FormatBytes(total)}";
+        IsOtherTreemapView = true;
+        IsOtherTableView = false;
+        IsZoomedIntoOther = true;
+
+        ZoomedOtherProcesses.Clear();
+        foreach (var p in _zoomedOtherProcesses)
+        {
+            ZoomedOtherProcesses.Add(p);
+        }
+
+        RebuildProcessTreemap();
+    }
+
+    [RelayCommand]
+    private void ExitOtherZoom()
+    {
+        _zoomedOtherProcesses = new();
+        ZoomedOtherProcesses.Clear();
+        OtherZoomBreadcrumbTitle = string.Empty;
+        IsOtherTreemapView = true;
+        IsOtherTableView = false;
+        IsZoomedIntoOther = false;
+        RebuildProcessTreemap();
+    }
+
+    [RelayCommand]
+    private void ShowOtherTreemapView()
+    {
+        IsOtherTreemapView = true;
+        IsOtherTableView = false;
+        RebuildProcessTreemap();
+    }
+
+    [RelayCommand]
+    private void ShowOtherTableView()
+    {
+        IsOtherTreemapView = false;
+        IsOtherTableView = true;
+    }
 
     [RelayCommand]
     private void ShowTableView()
@@ -449,38 +540,66 @@ public sealed partial class ProcessActivityViewModel : ObservableObject
             return;
         }
 
+        var sourceProcesses = IsZoomedIntoOther && _zoomedOtherProcesses.Count > 0
+            ? _zoomedOtherProcesses
+            : Processes.ToList();
+
         const long rollupThreshold = 1024L * 1024L; // 1 MiB
-        var allSum = Processes.Sum(p => Math.Max(0L, p.BytesWritten));
+        var allSum = sourceProcesses.Sum(p => Math.Max(0L, p.BytesWritten));
         var minPctBytes = (long)(allSum * 0.02); // Roll up tiny writers (< 2% of window) beyond top entries
-        var hasLarge = Processes.Any(p => p.BytesWritten >= rollupThreshold);
+        var hasLarge = sourceProcesses.Any(p => p.BytesWritten >= rollupThreshold);
 
         var major = new System.Collections.Generic.List<ProcessActivityRowViewModel>();
+        var rolledUpRows = new System.Collections.Generic.List<ProcessActivityRowViewModel>();
         long otherBytes = 0;
-        foreach (var p in Processes)
+        if (IsZoomedIntoOther)
         {
-            var isTiny = (hasLarge && p.BytesWritten < rollupThreshold) ||
-                         (major.Count >= 10) ||
-                         (major.Count >= 6 && p.BytesWritten < minPctBytes);
-            if (isTiny)
+            major.AddRange(sourceProcesses.Take(18));
+            foreach (var extra in sourceProcesses.Skip(18))
             {
-                otherBytes += Math.Max(0L, p.BytesWritten);
+                rolledUpRows.Add(extra);
+                otherBytes += Math.Max(0L, extra.BytesWritten);
             }
-            else
+        }
+        else
+        {
+            foreach (var p in sourceProcesses)
             {
-                major.Add(p);
+                var isTiny = (hasLarge && p.BytesWritten < rollupThreshold) ||
+                             (major.Count >= 10) ||
+                             (major.Count >= 6 && p.BytesWritten < minPctBytes);
+                if (isTiny)
+                {
+                    rolledUpRows.Add(p);
+                    otherBytes += Math.Max(0L, p.BytesWritten);
+                }
+                else
+                {
+                    major.Add(p);
+                }
+            }
+
+            if (major.Count == 0 && sourceProcesses.Count > 0)
+            {
+                major.AddRange(sourceProcesses.Take(8));
+                rolledUpRows.Clear();
+                otherBytes = 0;
+                foreach (var extra in sourceProcesses.Skip(8))
+                {
+                    rolledUpRows.Add(extra);
+                    otherBytes += Math.Max(0L, extra.BytesWritten);
+                }
             }
         }
 
-        if (major.Count == 0 && Processes.Count > 0)
+        var groupEntries = major.Select(p => (
+            Label: $"{p.ProcessName} (PID {p.ProcessId})",
+            Bytes: Math.Max(1L, p.BytesWritten),
+            Row: (ProcessActivityRowViewModel?)p,
+            RolledUp: (System.Collections.Generic.IReadOnlyList<ProcessActivityRowViewModel>?)null)).ToList();
+        if (otherBytes > 0 && rolledUpRows.Count > 0)
         {
-            major.AddRange(Processes.Take(8));
-            otherBytes = Processes.Skip(8).Sum(p => Math.Max(0L, p.BytesWritten));
-        }
-
-        var groupEntries = major.Select(p => (Label: $"{p.ProcessName} (PID {p.ProcessId})", Bytes: Math.Max(1L, p.BytesWritten), Row: (ProcessActivityRowViewModel?)p)).ToList();
-        if (otherBytes > 0)
-        {
-            groupEntries.Add(("Other processes", otherBytes, null));
+            groupEntries.Add(($"Other processes ({rolledUpRows.Count})", otherBytes, null, rolledUpRows));
         }
 
         var groupWeights = groupEntries.Select(g => (double)g.Bytes).ToList();
@@ -596,8 +715,11 @@ public sealed partial class ProcessActivityViewModel : ObservableObject
                     Name = g.Row?.ProcessName ?? g.Label,
                     SizeText = PathUtil.FormatBytes(g.Bytes),
                     ShareText = $"{Math.Round(pct):0}% of window · {g.Row?.ConfidenceLabel ?? "ROLLED UP"}",
-                    TooltipText = $"{g.Label}\n{PathUtil.FormatBytes(g.Bytes)} ({rateText})",
+                    TooltipText = g.RolledUp is { Count: > 0 }
+                        ? $"{g.Label}\n{PathUtil.FormatBytes(g.Bytes)} ({rateText})\nDouble-click to zoom into all {g.RolledUp.Count} processes."
+                        : $"{g.Label}\n{PathUtil.FormatBytes(g.Bytes)} ({rateText})",
                     ProcessRow = g.Row,
+                    RolledUpProcesses = g.RolledUp,
                     TargetPath = g.Row?.Model.ExecutablePath,
                     WriteRateText = rateText,
                     MetricSummaryText = metricText,

@@ -41,6 +41,7 @@ public sealed partial class TreemapViewModel : ObservableObject
     private ScanSessionInfo? _currentScan;
     private long _currentParentEntryId;
     private List<TreemapRawTile> _cachedTiles = new();
+    private List<OverviewTreemapTileModel> _zoomedOtherModels = new();
     private CancellationTokenSource? _driveCts;
     private double _canvasWidth = 760;
     private double _canvasHeight = 460;
@@ -84,9 +85,28 @@ public sealed partial class TreemapViewModel : ObservableObject
     [ObservableProperty]
     private string _distributionHeading = "Category Distribution";
 
+    [ObservableProperty]
+    private bool _isZoomedIntoOther;
+
+    [ObservableProperty]
+    private string _otherZoomBreadcrumbTitle = string.Empty;
+
+    [ObservableProperty]
+    private bool _isOtherTreemapView = true;
+
+    [ObservableProperty]
+    private bool _isOtherTableView;
+
+    [ObservableProperty]
+    private string _otherSearchText = string.Empty;
+
+    public bool ShowTreemapCanvas => !IsZoomedIntoOther || IsOtherTreemapView;
+    public bool ShowOtherTable => IsZoomedIntoOther && IsOtherTableView;
+
     public ObservableCollection<string> ScannedDrives { get; } = new();
     public ObservableCollection<BreadcrumbItem> Breadcrumbs { get; } = new();
     public ObservableCollection<TreemapItemViewModel> TreemapItems { get; } = new();
+    public ObservableCollection<OverviewOtherRowViewModel> ZoomedOtherRows { get; } = new();
     public ObservableCollection<DistributionLegendItem> LegendItems { get; } = new();
 
     public IReadOnlyList<string> CategoryFilterOptions { get; } =
@@ -287,11 +307,43 @@ public sealed partial class TreemapViewModel : ObservableObject
         OnPropertyChanged(nameof(CanDrillSelected));
     }
 
+    partial void OnIsZoomedIntoOtherChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ShowTreemapCanvas));
+        OnPropertyChanged(nameof(ShowOtherTable));
+    }
+
+    partial void OnIsOtherTreemapViewChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ShowTreemapCanvas));
+        OnPropertyChanged(nameof(ShowOtherTable));
+    }
+
+    partial void OnIsOtherTableViewChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ShowTreemapCanvas));
+        OnPropertyChanged(nameof(ShowOtherTable));
+    }
+
+    partial void OnOtherSearchTextChanged(string value)
+    {
+        if (IsZoomedIntoOther)
+        {
+            RefreshZoomedOtherRows();
+        }
+    }
+
     [RelayCommand]
     private async Task DrillIntoAsync(TreemapItemViewModel? tile)
     {
         var target = tile ?? SelectedTile;
         if (target is null) return;
+
+        if (target.IsOtherRollup)
+        {
+            ZoomIntoOther(target);
+            return;
+        }
 
         if (IsFileTypesMode && !string.IsNullOrWhiteSpace(target.Name) && SelectedDrive is not null)
         {
@@ -302,6 +354,7 @@ public sealed partial class TreemapViewModel : ObservableObject
 
         if (target.IsDirectory && target.EntryId > 0 && target.EntryId != _currentParentEntryId)
         {
+            ClearOtherZoomState();
             _currentParentEntryId = target.EntryId;
             if (!IsFolderMode)
             {
@@ -314,10 +367,124 @@ public sealed partial class TreemapViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void ZoomIntoOther(TreemapItemViewModel? tile)
+    {
+        var target = tile ?? SelectedTile;
+        if (target?.RolledUpItems is not { Count: > 0 } rolledUp)
+        {
+            return;
+        }
+
+        _zoomedOtherModels = rolledUp.OrderByDescending(x => x.AllocatedBytes).ToList();
+        var totalBytes = _zoomedOtherModels.Sum(x => x.AllocatedBytes);
+        OtherZoomBreadcrumbTitle = $"{target.Name} · {_zoomedOtherModels.Count:N0} items · {PathUtil.FormatBytes(totalBytes)}";
+        OtherSearchText = string.Empty;
+        IsOtherTreemapView = true;
+        IsOtherTableView = false;
+        IsZoomedIntoOther = true;
+        RefreshZoomedOtherRows();
+        RebuildLayout();
+    }
+
+    [RelayCommand]
+    private void ExitOtherZoom()
+    {
+        ClearOtherZoomState();
+        RebuildLayout();
+    }
+
+    [RelayCommand]
+    private void ShowOtherTreemapView()
+    {
+        IsOtherTreemapView = true;
+        IsOtherTableView = false;
+        RebuildLayout();
+    }
+
+    [RelayCommand]
+    private void ShowOtherTableView()
+    {
+        IsOtherTreemapView = false;
+        IsOtherTableView = true;
+        RefreshZoomedOtherRows();
+    }
+
+    [RelayCommand]
+    private async Task InspectOtherRowAsync(OverviewOtherRowViewModel? row)
+    {
+        if (row is null || SelectedDrive is null || !row.CanInspect) return;
+        var id = row.IsDirectory ? row.EntryId : (row.ParentEntryId ?? row.EntryId);
+        await _analyzerVm.OpenAtEntryAsync(SelectedDrive, id);
+        _navigation.NavigateTo(_analyzerVm);
+    }
+
+    [RelayCommand]
+    private void OpenOtherRowInExplorer(OverviewOtherRowViewModel? row)
+    {
+        if (row is not null && !string.IsNullOrWhiteSpace(row.FullPath))
+        {
+            ExplorerLauncher.RevealInExplorer(row.FullPath);
+        }
+    }
+
+    private void ClearOtherZoomState()
+    {
+        _zoomedOtherModels = new();
+        ZoomedOtherRows.Clear();
+        OtherSearchText = string.Empty;
+        OtherZoomBreadcrumbTitle = string.Empty;
+        IsOtherTreemapView = true;
+        IsOtherTableView = false;
+        IsZoomedIntoOther = false;
+    }
+
+    private void RefreshZoomedOtherRows()
+    {
+        ZoomedOtherRows.Clear();
+        if (_zoomedOtherModels.Count == 0) return;
+
+        var total = Math.Max(1L, _zoomedOtherModels.Sum(x => x.AllocatedBytes));
+        var term = OtherSearchText?.Trim();
+        IEnumerable<OverviewTreemapTileModel> source = _zoomedOtherModels;
+        if (!string.IsNullOrWhiteSpace(term))
+        {
+            source = source.Where(x =>
+                x.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                x.FullPath.Contains(term, StringComparison.OrdinalIgnoreCase));
+        }
+
+        foreach (var m in source)
+        {
+            var pct = (double)m.AllocatedBytes / total * 100.0;
+            ZoomedOtherRows.Add(new OverviewOtherRowViewModel
+            {
+                Name = m.Name,
+                FullPath = m.FullPath,
+                EntryId = m.EntryId,
+                ParentEntryId = m.ParentEntryId,
+                IsDirectory = m.IsDirectory,
+                AllocatedBytes = m.AllocatedBytes,
+                LogicalBytes = m.LogicalBytes,
+                FileCount = m.FileCount,
+                ShareText = $"{pct:0.0}%",
+                CategoryLabel = !string.IsNullOrWhiteSpace(m.BadgeLabel) ? m.BadgeLabel : m.Category.ToString()
+            });
+        }
+    }
+
+    [RelayCommand]
     private async Task InspectInAnalyzerAsync(TreemapItemViewModel? tile)
     {
         var target = tile ?? SelectedTile;
-        if (target is null || SelectedDrive is null || target.EntryId <= 0) return;
+        if (target is null || SelectedDrive is null) return;
+
+        if (target.IsOtherRollup)
+        {
+            ZoomIntoOther(target);
+            return;
+        }
+
+        if (target.EntryId <= 0) return;
 
         var id = target.IsDirectory ? target.EntryId : (target.ParentEntryId ?? target.EntryId);
         await _analyzerVm.OpenAtEntryAsync(SelectedDrive, id);
@@ -614,31 +781,42 @@ public sealed partial class TreemapViewModel : ObservableObject
         var prevId = SelectedTile?.EntryId;
 
         TreemapItems.Clear();
-        if (_cachedTiles.Count == 0 || _currentScan is null || _canvasWidth < 80 || _canvasHeight < 80)
+        var sourceTiles = IsZoomedIntoOther && _zoomedOtherModels.Count > 0
+            ? _zoomedOtherModels.Select(m => new TreemapRawTile(
+                m.Name, m.FullPath, m.EntryId, m.ParentEntryId, m.IsDirectory,
+                m.LogicalBytes, m.AllocatedBytes, m.FileCount, null,
+                m.Category, m.ArtifactOrigin, m.BadgeLabel, m.RegenerationHint,
+                m.SuggestedCommand, m.IsStaleBuild, m.DaysSinceModified, m.RolledUpItems)).ToList()
+            : _cachedTiles;
+
+        if (sourceTiles.Count == 0 || _currentScan is null || _canvasWidth < 80 || _canvasHeight < 80)
         {
             SelectedTile = null;
             return;
         }
 
         const double gap = 3.0;
-        var totalShown = Math.Max(1L, _cachedTiles.Sum(t => t.AllocatedBytes));
+        var totalShown = Math.Max(1L, sourceTiles.Sum(t => t.AllocatedBytes));
         var usedAtScan = Math.Max(1L, (_currentScan.DriveTotalBytes ?? 0) - (_currentScan.DriveFreeBytes ?? 0));
 
         // Roll up tiny tail items (< 0.5% of view beyond top 18) so small slivers never pile up or overlap.
-        var displayTiles = new List<TreemapRawTile>(_cachedTiles.Count);
+        var displayTiles = new List<TreemapRawTile>(sourceTiles.Count);
+        var rolledUpModels = new List<OverviewTreemapTileModel>();
         long otherAlloc = 0;
         long otherLogical = 0;
         long otherFiles = 0;
-        var otherCount = 0;
-        for (var i = 0; i < _cachedTiles.Count; i++)
+        for (var i = 0; i < sourceTiles.Count; i++)
         {
-            var t = _cachedTiles[i];
+            var t = sourceTiles[i];
             if (i >= 18 && (double)t.AllocatedBytes / totalShown < 0.005)
             {
                 otherAlloc += t.AllocatedBytes;
                 otherLogical += t.LogicalBytes;
                 otherFiles += t.FileCount;
-                otherCount++;
+                rolledUpModels.Add(new OverviewTreemapTileModel(
+                    t.Name, t.FullPath, t.EntryId, t.ParentEntryId, t.IsDirectory,
+                    t.LogicalBytes, t.AllocatedBytes, t.FileCount, t.Category, t.Origin,
+                    t.BadgeLabel, t.RegenerationHint, t.SuggestedCommand, t.IsStaleBuild, t.DaysSinceModified));
             }
             else
             {
@@ -646,7 +824,7 @@ public sealed partial class TreemapViewModel : ObservableObject
             }
         }
 
-        if (otherCount > 0 && otherAlloc > 0)
+        if (rolledUpModels.Count > 0 && otherAlloc > 0)
         {
             var currentFolderPath = Breadcrumbs.Count > 0
                 ? (SelectedDrive?.TrimEnd('\\') + "\\" + string.Join("\\", Breadcrumbs.Skip(1).Select(b => b.Name))).TrimEnd('\\')
@@ -657,7 +835,7 @@ public sealed partial class TreemapViewModel : ObservableObject
             }
 
             displayTiles.Add(new TreemapRawTile(
-                $"Other ({otherCount} small items)",
+                $"Other ({rolledUpModels.Count} small items)",
                 currentFolderPath,
                 _currentParentEntryId,
                 null,
@@ -668,11 +846,12 @@ public sealed partial class TreemapViewModel : ObservableObject
                 null,
                 StorageCategory.Other,
                 ArtifactOrigin.None,
-                "OPEN IN ANALYZER",
-                "Click Analyzer or Explorer to inspect all smaller items in this folder.",
+                "OTHER",
+                $"Double-click to zoom into all {rolledUpModels.Count} smaller items or switch to Table view.",
                 string.Empty,
                 false,
-                null));
+                null,
+                rolledUpModels));
         }
 
         var rects = SquarifiedTreemap.Layout(displayTiles.Select(t => (double)t.AllocatedBytes).ToList(),
@@ -716,6 +895,7 @@ public sealed partial class TreemapViewModel : ObservableObject
                 EntryId = t.EntryId,
                 ParentEntryId = t.ParentEntryId,
                 IsDirectory = t.IsDirectory,
+                RolledUpItems = t.RolledUpItems,
                 Category = t.Category,
                 ArtifactOrigin = t.Origin,
                 FillKey = fillKey,
@@ -807,5 +987,6 @@ public sealed partial class TreemapViewModel : ObservableObject
         string RegenerationHint,
         string SuggestedCommand,
         bool IsStaleBuild,
-        int? DaysSinceModified);
+        int? DaysSinceModified,
+        IReadOnlyList<OverviewTreemapTileModel>? RolledUpItems = null);
 }
