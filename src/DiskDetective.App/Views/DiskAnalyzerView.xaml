@@ -45,7 +45,13 @@
                                             BorderThickness="{TemplateBinding BorderThickness}"
                                             CornerRadius="6" Padding="{TemplateBinding Padding}">
                                         <ContentPresenter x:Name="Cp" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                          TextElement.Foreground="{TemplateBinding Foreground}"/>
+                                                          TextElement.Foreground="{TemplateBinding Foreground}">
+                                            <ContentPresenter.Resources>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"/>
+                                                </Style>
+                                            </ContentPresenter.Resources>
+                                        </ContentPresenter>
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
@@ -54,7 +60,7 @@
                                         <Trigger Property="IsChecked" Value="True">
                                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBrush}"/>
                                             <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                                            <Setter TargetName="Cp" Property="TextElement.Foreground" Value="#FFFFFF"/>
+                                            <Setter Property="Foreground" Value="#FFFFFF"/>
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>

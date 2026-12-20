@@ -784,7 +784,7 @@
                         <controls:LoadingOverlay IsLoading="{Binding IsPreviewLoading}"
                                                  Message="Revalidating paths, live classification, and checking file locks..."/>
                         <controls:LoadingOverlay IsLoading="{Binding IsExecutingCleanup}"
-                                                 Message="{Binding CleanupProgressText}"/>
+                                                 Message="Deleting..."/>
                     </Grid>
 
                     <!-- Action Options & Explicit Review Confirmation -->

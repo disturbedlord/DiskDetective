@@ -127,6 +127,7 @@ public sealed class WindowsCleanupService : ICleanupService
             }
             else
             {
+                progress?.Report(new CleanupProgress(completed, eligibleTargets.Count, req.FullPath, totalFreed));
                 outcome = await Task.Run(() => DeleteItemSafely(req, live, action, executedAt), ct).ConfigureAwait(false);
             }
 
