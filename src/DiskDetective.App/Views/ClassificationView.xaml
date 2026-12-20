@@ -463,7 +463,16 @@
                         <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                             <Button Content="Select All Safe" Padding="10,5" FontSize="11.5" Margin="0,0,6,0"
                                     Command="{Binding SelectAllSafeCommand}"
+                                    ToolTip="Select all eligible Safe to Delete items in the current view"
                                     AutomationProperties.AutomationId="SelectAllSafeButton"/>
+                            <Button Content="Select All Stale" Padding="10,5" FontSize="11.5" Margin="0,0,6,0"
+                                    Command="{Binding SelectAllStaleCommand}"
+                                    ToolTip="Select all eligible stale build folders (> 3 months unused) in the current view"
+                                    AutomationProperties.AutomationId="SelectAllStaleButton"/>
+                            <Button Content="Select All" Padding="10,5" FontSize="11.5" Margin="0,0,6,0"
+                                    Command="{Binding SelectAllEligibleCommand}"
+                                    ToolTip="Select all eligible cleanup candidates in the current view (Protected &amp; Unknown items are never selected)"
+                                    AutomationProperties.AutomationId="SelectAllEligibleButton"/>
                             <Button Content="Clear" Style="{StaticResource LinkButton}" FontSize="11.5"
                                     Command="{Binding ClearCleanupSelectionCommand}"/>
                         </StackPanel>

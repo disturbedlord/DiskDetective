@@ -586,6 +586,34 @@ public sealed partial class ClassificationViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void SelectAllStale()
+    {
+        foreach (var item in Items)
+        {
+            if (item.CanSelectForCleanup && item.IsStaleBuild)
+            {
+                item.IsSelectedForCleanup = true;
+            }
+        }
+
+        UpdateCleanupSelectionSummary();
+    }
+
+    [RelayCommand]
+    private void SelectAllEligible()
+    {
+        foreach (var item in Items)
+        {
+            if (item.CanSelectForCleanup)
+            {
+                item.IsSelectedForCleanup = true;
+            }
+        }
+
+        UpdateCleanupSelectionSummary();
+    }
+
+    [RelayCommand]
     private void ClearCleanupSelection()
     {
         foreach (var item in Items)
