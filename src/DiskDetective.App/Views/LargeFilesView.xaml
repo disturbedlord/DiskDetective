@@ -21,16 +21,92 @@
 
         <!-- ONE-CLICK PRESETS -->
         <WrapPanel Grid.Row="1" Margin="0,0,0,8">
-            <Button Content="Largest 100" Padding="10,4" FontSize="11" Margin="0,0,6,4" Command="{Binding ApplyPresetCommand}" CommandParameter="Largest100"/>
-            <Button Content="Files &gt; 1 GB" Padding="10,4" FontSize="11" Margin="0,0,6,4" Command="{Binding ApplyPresetCommand}" CommandParameter="Over1GB"/>
-            <Button Content="Not Modified 6 mo" Padding="10,4" FontSize="11" Margin="0,0,6,4" Command="{Binding ApplyPresetCommand}" CommandParameter="Old6Months"/>
-            <Button Content="Last 7 Days" Padding="10,4" FontSize="11" Margin="0,0,6,4" Command="{Binding ApplyPresetCommand}" CommandParameter="Recent7Days"/>
+            <Button Content="Largest 100" Padding="10,4" FontSize="11" Margin="0,0,6,4" Command="{Binding ApplyPresetCommand}" CommandParameter="Largest100">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ActivePreset}" Value="Largest100">
+                                <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+            <Button Content="Files &gt; 1 GB" Padding="10,4" FontSize="11" Margin="0,0,6,4" Command="{Binding ApplyPresetCommand}" CommandParameter="Over1GB">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ActivePreset}" Value="Over1GB">
+                                <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+            <Button Content="Not Modified 6 mo" Padding="10,4" FontSize="11" Margin="0,0,6,4" Command="{Binding ApplyPresetCommand}" CommandParameter="Old6Months">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ActivePreset}" Value="Old6Months">
+                                <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+            <Button Content="Last 7 Days" Padding="10,4" FontSize="11" Margin="0,0,6,4" Command="{Binding ApplyPresetCommand}" CommandParameter="Recent7Days">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ActivePreset}" Value="Recent7Days">
+                                <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
             <Button Content="Stale Builds (&gt; 3 mo)" Padding="10,4" FontSize="11" Margin="0,0,6,4"
-                    Background="{DynamicResource BadgeAmberBg}" Foreground="{DynamicResource BadgeAmberText}" BorderBrush="{DynamicResource TileDevBorder}"
-                    Command="{Binding ApplyPresetCommand}" CommandParameter="StaleBuilds"/>
+                    Command="{Binding ApplyPresetCommand}" CommandParameter="StaleBuilds">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                        <Setter Property="Background" Value="{DynamicResource BadgeAmberBg}"/>
+                        <Setter Property="Foreground" Value="{DynamicResource BadgeAmberText}"/>
+                        <Setter Property="BorderBrush" Value="{DynamicResource TileDevBorder}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ActivePreset}" Value="StaleBuilds">
+                                <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
             <Button Content="Re-downloadable &amp; Dev" Padding="10,4" FontSize="11" Margin="0,0,6,4"
-                    Background="{DynamicResource TileCacheFill}" Foreground="{DynamicResource TileCacheText}" BorderBrush="{DynamicResource TileCacheBorder}"
-                    Command="{Binding ApplyPresetCommand}" CommandParameter="RebuildableDev"/>
+                    Command="{Binding ApplyPresetCommand}" CommandParameter="RebuildableDev">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                        <Setter Property="Background" Value="{DynamicResource TileCacheFill}"/>
+                        <Setter Property="Foreground" Value="{DynamicResource TileCacheText}"/>
+                        <Setter Property="BorderBrush" Value="{DynamicResource TileCacheBorder}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ActivePreset}" Value="RebuildableDev">
+                                <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
         </WrapPanel>
 
         <!-- FILTER BAR -->

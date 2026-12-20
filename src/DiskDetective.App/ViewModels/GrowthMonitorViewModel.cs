@@ -279,6 +279,18 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
     private string _lastSnapshotText = "No snapshots yet";
 
     [ObservableProperty]
+    private string _timelineHeadingText = "Storage Growth Timeline (24h)";
+
+    [ObservableProperty]
+    private string _topFoldersHeadingText = "Top Growing Folders (24h)";
+
+    [ObservableProperty]
+    private string _topTypesHeadingText = "Top Growing Types (24h)";
+
+    [ObservableProperty]
+    private string _liveGrowthSectionHeadingText = "Recent File Changes & Live Growth (24h)";
+
+    [ObservableProperty]
     private int _unacknowledgedAlertsCount;
 
     [ObservableProperty]
@@ -713,6 +725,10 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
             var needTable = IsLiveTableView;
             var windowHours = Math.Clamp(_settingsService.Current.TrayGrowthWindowHours, 1, 168);
             var windowSpan = TimeSpan.FromHours(windowHours);
+            TimelineHeadingText = $"Storage Growth Timeline ({windowHours}h)";
+            TopFoldersHeadingText = $"Top Growing Folders ({windowHours}h)";
+            TopTypesHeadingText = $"Top Growing Types ({windowHours}h)";
+            LiveGrowthSectionHeadingText = $"Recent File Changes & Live Growth ({windowHours}h)";
 
             // Offload SQLite queries to thread pool because Microsoft.Data.Sqlite executes
             // *Async methods synchronously on the calling thread.

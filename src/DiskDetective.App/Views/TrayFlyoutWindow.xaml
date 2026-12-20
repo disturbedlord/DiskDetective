@@ -30,7 +30,8 @@
                     <TextBlock Text="Disk Detective" FontFamily="Georgia" FontSize="15" FontWeight="Bold"/>
                 </StackPanel>
                 <TextBlock x:Name="HourlyRateText" Text="—" FontSize="11" FontWeight="SemiBold"
-                           Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                           Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                           ToolTip="Net change in used space on your primary drive over the last hour (based on periodic storage snapshots)."/>
             </Grid>
 
             <!-- ALL DRIVES SUMMARY + SLIM CAPACITY BARS -->

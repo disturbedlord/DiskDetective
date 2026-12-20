@@ -174,7 +174,7 @@
                             <RowDefinition Height="138"/>
                         </Grid.RowDefinitions>
                         <StackPanel Grid.Row="0" Margin="0,0,0,6">
-                            <TextBlock Text="Storage Growth Timeline (24h)" FontSize="12.5" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding TimelineHeadingText}" FontSize="12.5" FontWeight="SemiBold"/>
                             <TextBlock Text="Hourly drive used-space snapshots (auto-captured every 15m or ≥ 10 MB change)" FontSize="10" Foreground="{DynamicResource TextMuted}"/>
                         </StackPanel>
                         <controls:GrowthTimelineChart Grid.Row="1" Points="{Binding TimelinePoints}"/>
@@ -188,7 +188,7 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="138"/>
                         </Grid.RowDefinitions>
-                        <TextBlock Grid.Row="0" Text="Top Growing Folders (24h)" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <TextBlock Grid.Row="0" Text="{Binding TopFoldersHeadingText}" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,6"/>
                         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding TopGrowingFolders}">
                                 <ItemsControl.ItemTemplate>
@@ -218,7 +218,7 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="138"/>
                         </Grid.RowDefinitions>
-                        <TextBlock Grid.Row="0" Text="Top Growing Types (24h)" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <TextBlock Grid.Row="0" Text="{Binding TopTypesHeadingText}" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,6"/>
                         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding TopGrowingExtensions}">
                                 <ItemsControl.ItemTemplate>
@@ -247,7 +247,7 @@
                 </Grid.RowDefinitions>
 
                 <Grid Grid.Row="0" Margin="0,0,0,6">
-                    <TextBlock Text="Recent File Changes &amp; Live Growth" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding LiveGrowthSectionHeadingText}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                         <TextBlock Text="Min size:" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0"
                                    Visibility="{Binding IsLiveTableView, Converter={StaticResource BoolToVis}}"/>

@@ -1562,24 +1562,24 @@ public sealed partial class OverviewViewModel : ObservableObject
     private void BuildAlerts(IReadOnlyList<DriveSnapshot> drives, Dictionary<string, ScanSessionInfo?> latestScans)
     {
         Alerts.Clear();
+        var settings = _settingsService.Current;
+        var lowSpaceBytes = (long)(Math.Max(0, settings.LowSpaceThresholdGb) * 1024 * 1024 * 1024);
+        var highUsagePct = settings.HighUsageThresholdPercent;
+
         foreach (var d in drives.Where(x => x.IsReady))
         {
             var letter = d.RootPath.Length > 0 ? d.RootPath[..1] : "?";
             var nowText = DateTime.Now.ToString("HH:mm");
 
-            if (d.Health == DriveHealth.Critical)
+            if (lowSpaceBytes > 0 && d.FreeBytes < lowSpaceBytes)
             {
-                var msg = d.FreeBytes < DriveHealthPolicy.CriticalFreeBytes
-                    ? $"{letter}: less than 10 GB free ({PathUtil.FormatBytes(d.FreeBytes)} left)"
-                    : $"{letter}: drive usage exceeds 90% ({PathUtil.FormatBytes(d.FreeBytes)} left)";
-                AddAlertIfNotDismissed(new AlertItemViewModel($"drive:{d.RootPath}:critical", "\uEA39", "HealthRed", msg, nowText, ActionLabel: "Alerts", ActionTarget: "GrowthAlerts", DriveRoot: d.RootPath));
+                var msg = $"{letter}: less than {settings.LowSpaceThresholdGb:0.#} GB free ({PathUtil.FormatBytes(d.FreeBytes)} left)";
+                AddAlertIfNotDismissed(new AlertItemViewModel($"drive:{d.RootPath}:lowspace", "\uEA39", "HealthRed", msg, nowText, ActionLabel: "Alerts", ActionTarget: "GrowthAlerts", DriveRoot: d.RootPath));
             }
-            else if (d.Health == DriveHealth.Low)
+            else if (highUsagePct > 0 && d.UsedPercent >= highUsagePct)
             {
-                var msg = d.FreeBytes < DriveHealthPolicy.LowFreeBytes
-                    ? $"{letter}: getting low ({PathUtil.FormatBytes(d.FreeBytes)} free)"
-                    : $"{letter}: drive usage exceeds 80% ({PathUtil.FormatBytes(d.FreeBytes)} free)";
-                AddAlertIfNotDismissed(new AlertItemViewModel($"drive:{d.RootPath}:low", "\uE7BA", "HealthAmber", msg, nowText, ActionLabel: "Alerts", ActionTarget: "GrowthAlerts", DriveRoot: d.RootPath));
+                var msg = $"{letter}: drive usage exceeds {highUsagePct:0.#}% ({PathUtil.FormatBytes(d.FreeBytes)} left)";
+                AddAlertIfNotDismissed(new AlertItemViewModel($"drive:{d.RootPath}:highusage", "\uEA39", "HealthRed", msg, nowText, ActionLabel: "Alerts", ActionTarget: "GrowthAlerts", DriveRoot: d.RootPath));
             }
 
             if (latestScans.TryGetValue(d.RootPath, out var scan) && scan is not null)

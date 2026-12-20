@@ -542,5 +542,7 @@ public sealed partial class LargeFilesViewModel : ObservableObject
             var label = e.Extension == "(none)" ? "(none)" : "." + e.Extension;
             TopExtensions.Add(new ExtensionBarItem(e.Extension, $"{label} · {PathUtil.FormatBytes(e.AllocatedBytes)}", e.AllocatedBytes, (double)e.AllocatedBytes / max * 100.0));
         }
+
+        UpdateExtensionSelectionHighlights();
     }
 }
