@@ -258,9 +258,13 @@ public static class ApplicationStorageAnalyzer
         if (entry.IsDirectory &&
             (EndsWithPath(path, @"\.ollama\models") ||
              EndsWithPath(path, @"\AppData\Local\Programs\Ollama") ||
-             EndsWithPath(path, @"\.cache\huggingface")))
+             EndsWithPath(path, @"\.cache\huggingface") ||
+             EndsWithPath(path, @"\.cache\torch") ||
+             EndsWithPath(path, @"\.cache\whisper")))
         {
             var role = path.Contains("huggingface", StringComparison.OrdinalIgnoreCase) ? "Hugging Face Model Cache"
+                : path.Contains("torch", StringComparison.OrdinalIgnoreCase) ? "PyTorch Model Cache"
+                : path.Contains("whisper", StringComparison.OrdinalIgnoreCase) ? "Whisper Model Cache"
                 : path.Contains("models", StringComparison.OrdinalIgnoreCase) ? "Downloaded LLM Models"
                 : "Ollama Runtime";
             var b = getOrCreate(
@@ -290,6 +294,10 @@ public static class ApplicationStorageAnalyzer
              EndsWithPath(path, @"\Yarn\Cache") ||
              EndsWithPath(path, @"\.yarn\cache") ||
              EndsWithPath(path, @"\.bun\install\cache") ||
+             EndsWithPath(path, @"\AppData\Local\ms-playwright") ||
+             EndsWithPath(path, @"\AppData\Local\Cypress\Cache") ||
+             EndsWithPath(path, @"\AppData\Local\electron\Cache") ||
+             EndsWithPath(path, @"\AppData\Local\electron-builder\Cache") ||
              WebBuildDirNames.Contains(name)))
         {
             var role = name.Equals("node_modules", StringComparison.OrdinalIgnoreCase) ? "Project Dependencies"
@@ -334,6 +342,7 @@ public static class ApplicationStorageAnalyzer
             (EndsWithPath(path, @"\pip\cache") ||
              EndsWithPath(path, @"\uv\cache") ||
              EndsWithPath(path, @"\conda\pkgs") ||
+             EndsWithPath(path, @"\.conda\pkgs") ||
              ((name.Equals(".venv", StringComparison.OrdinalIgnoreCase) || name.Equals("venv", StringComparison.OrdinalIgnoreCase)) && !path.Contains(@"\AppData\", StringComparison.OrdinalIgnoreCase))))
         {
             var role = name.Equals(".venv", StringComparison.OrdinalIgnoreCase) || name.Equals("venv", StringComparison.OrdinalIgnoreCase)
@@ -349,6 +358,133 @@ public static class ApplicationStorageAnalyzer
                 "pip cache purge",
                 null);
             b.AddLocation(entry, role, false);
+            return true;
+        }
+
+        // 8b. Rust & Cargo
+        if (entry.IsDirectory &&
+            (EndsWithPath(path, @"\.cargo\registry\cache") ||
+             EndsWithPath(path, @"\.cargo\registry\src") ||
+             EndsWithPath(path, @"\.cargo\git\checkouts") ||
+             EndsWithPath(path, @"\.cargo\git\db") ||
+             EndsWithPath(path, @"\.rustup\toolchains") ||
+             (name.Equals("target", StringComparison.OrdinalIgnoreCase) && !path.Contains(@"\Windows\", StringComparison.OrdinalIgnoreCase) && !path.Contains(@"\Program Files", StringComparison.OrdinalIgnoreCase))))
+        {
+            var role = name.Equals("target", StringComparison.OrdinalIgnoreCase) ? "Build Output (target)"
+                : path.Contains(".rustup", StringComparison.OrdinalIgnoreCase) ? "Rust Toolchains"
+                : "Cargo Registry / Git Cache";
+            var b = getOrCreate(
+                "Rust & Cargo",
+                ApplicationKind.DevEnvironment,
+                "Rust Foundation",
+                null,
+                "Clear Cargo caches or run `cargo clean` on stale targets",
+                "Cargo registry/git caches re-download automatically on `cargo build`. Stale project `target` folders can be cleaned with `cargo clean`.",
+                "cargo clean",
+                null);
+            b.AddLocation(entry, role, false);
+            return true;
+        }
+
+        // 8c. Go (Golang)
+        if (entry.IsDirectory &&
+            (EndsWithPath(path, @"\AppData\Local\go-build") ||
+             EndsWithPath(path, @"\go\pkg\mod\cache") ||
+             EndsWithPath(path, @"\go\pkg\mod")))
+        {
+            var role = path.Contains("go-build", StringComparison.OrdinalIgnoreCase) ? "Go Build Cache" : "Go Module Cache";
+            var b = getOrCreate(
+                "Go (Golang)",
+                ApplicationKind.DevEnvironment,
+                "Google / Go Team",
+                null,
+                "Clear Go build & module caches",
+                "Use `go clean -cache` and `go clean -modcache` to safely remove cached build artifacts and downloaded Go modules.",
+                "go clean -cache -modcache",
+                null);
+            b.AddLocation(entry, role, false);
+            return true;
+        }
+
+        // 8d. Java / JVM (Maven, Ivy, SBT)
+        if (entry.IsDirectory &&
+            (EndsWithPath(path, @"\.m2\repository") ||
+             EndsWithPath(path, @"\.ivy2\cache") ||
+             EndsWithPath(path, @"\.sbt")))
+        {
+            var role = path.Contains(".m2", StringComparison.OrdinalIgnoreCase) ? "Maven Local Repository"
+                : path.Contains(".ivy2", StringComparison.OrdinalIgnoreCase) ? "Ivy Cache"
+                : "SBT Cache";
+            var b = getOrCreate(
+                "Java / JVM (Maven & SBT)",
+                ApplicationKind.DevEnvironment,
+                "Apache / Lightbend",
+                null,
+                "Safe to clear dependency caches",
+                "Local Maven/Ivy/SBT dependency caches are automatically re-downloaded on the next build.",
+                "mvn dependency:purge-local-repository",
+                null);
+            b.AddLocation(entry, role, false);
+            return true;
+        }
+
+        // 8e. Flutter & Dart
+        if (entry.IsDirectory &&
+            (EndsWithPath(path, @"\AppData\Local\Pub\Cache") ||
+             EndsWithPath(path, @"\.pub-cache") ||
+             name.Equals(".dart_tool", StringComparison.OrdinalIgnoreCase)))
+        {
+            var role = name.Equals(".dart_tool", StringComparison.OrdinalIgnoreCase) ? "Project Tool Cache" : "Pub Package Cache";
+            var b = getOrCreate(
+                "Flutter & Dart",
+                ApplicationKind.DevEnvironment,
+                "Google",
+                null,
+                "Clear Pub cache or run `flutter clean`",
+                "Pub package caches and `.dart_tool` folders regenerate automatically via `flutter pub get`.",
+                "flutter clean && flutter pub get",
+                null);
+            b.AddLocation(entry, role, false);
+            return true;
+        }
+
+        // 8f. C / C++ (vcpkg, Conan, CMake)
+        if (entry.IsDirectory &&
+            (EndsWithPath(path, @"\AppData\Local\vcpkg\archives") ||
+             EndsWithPath(path, @"\.conan2\p") ||
+             EndsWithPath(path, @"\.conan\data") ||
+             name.Equals("cmake-build-debug", StringComparison.OrdinalIgnoreCase) ||
+             name.Equals("cmake-build-release", StringComparison.OrdinalIgnoreCase)))
+        {
+            var role = path.Contains("vcpkg", StringComparison.OrdinalIgnoreCase) ? "vcpkg Binary Archives"
+                : path.Contains("conan", StringComparison.OrdinalIgnoreCase) ? "Conan Package Cache"
+                : "CMake Build Output";
+            var b = getOrCreate(
+                "C / C++ (vcpkg, Conan & CMake)",
+                ApplicationKind.DevEnvironment,
+                "C++ Ecosystem",
+                null,
+                "Clean vcpkg/Conan caches and stale CMake builds",
+                "vcpkg binary archives, Conan caches, and CMake build folders are rebuildable from source.",
+                "conan remove \"*\" -c",
+                null);
+            b.AddLocation(entry, role, false);
+            return true;
+        }
+
+        // 8g. PHP & Composer
+        if (entry.IsDirectory && EndsWithPath(path, @"\AppData\Local\Composer"))
+        {
+            var b = getOrCreate(
+                "PHP & Composer",
+                ApplicationKind.DevEnvironment,
+                "Composer",
+                null,
+                "Clear Composer package cache",
+                "Run `composer clear-cache` to remove downloaded PHP package archives.",
+                "composer clear-cache",
+                null);
+            b.AddLocation(entry, "Composer Download Cache", false);
             return true;
         }
 
