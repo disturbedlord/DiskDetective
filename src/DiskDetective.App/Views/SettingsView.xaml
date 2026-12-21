@@ -37,11 +37,11 @@
                         <ComboBox Width="170" ItemsSource="{Binding TrayGrowthWindowOptions}" SelectedValuePath="Value"
                                   SelectedValue="{Binding SelectedTrayGrowthWindowHours, Mode=TwoWay}"/>
                     </StackPanel>
-                    <CheckBox Content="Launch Disk Detective automatically on Windows startup (starts minimized in System Tray)"
+                    <CheckBox Content="Launch PruneBox automatically on Windows startup (starts minimized in System Tray)"
                               IsChecked="{Binding LaunchOnWindowsStartup, Mode=TwoWay}" Margin="0,0,0,6"/>
                     <CheckBox Content="Minimize to System Tray when closing window (keeps live monitoring active)"
                               IsChecked="{Binding MinimizeToTray, Mode=TwoWay}" Margin="0,0,0,6"/>
-                    <CheckBox Content="Hide Disk Detective itself from Process Activity and live monitoring"
+                    <CheckBox Content="Hide PruneBox itself from Process Activity and live monitoring"
                               IsChecked="{Binding HideSelfFromMonitoring, Mode=TwoWay}"/>
                 </StackPanel>
             </Border>
@@ -145,7 +145,7 @@
                 <StackPanel>
                     <TextBlock Text="Database &amp; Diagnostics" Style="{StaticResource SectionTitle}"/>
                     <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
-                        <TextBlock Text="Why Disk Detective uses a local SQLite database: Storing your scanned directory tree, file classifications, cleanup history, and 24-hour growth snapshots locally lets Overview, Treemap, Disk Analyzer, Cleanup, and Search load instantly without re-scanning your drives. All data stays 100% offline on your PC."
+                        <TextBlock Text="Why PruneBox uses a local SQLite database: Storing your scanned directory tree, file classifications, cleanup history, and 24-hour growth snapshots locally lets Overview, Treemap, Disk Analyzer, Cleanup, and Search load instantly without re-scanning your drives. All data stays 100% offline on your PC."
                                    FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" LineHeight="17"/>
                     </Border>
                     <TextBlock Text="{Binding DatabasePath, StringFormat='Database: {0}'}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,4"/>

@@ -634,7 +634,7 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <DataGridTemplateColumn Header="Rule &amp; Scope" Width="Auto" MinWidth="320" MaxWidth="720" SortMemberPath="Name">
+                            <DataGridTemplateColumn Header="Rule &amp; Scope" Width="*" MinWidth="240" SortMemberPath="Name">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel Margin="0,3">
@@ -648,10 +648,11 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <DataGridTemplateColumn Header="" Width="64" CanUserSort="False">
+                            <DataGridTemplateColumn Header="" Width="72" CanUserSort="False">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Button Content="Delete" Style="{StaticResource LinkButton}" Foreground="{DynamicResource DangerText}"
+                                                HorizontalAlignment="Right" Margin="0,0,6,0"
                                                 Visibility="{Binding CanDelete, Converter={StaticResource BoolToVis}}"
                                                 Command="{Binding DataContext.DeleteCustomRuleCommand, ElementName=RulesGrid}"
                                                 CommandParameter="{Binding}"/>
@@ -702,7 +703,15 @@
                             <TextBlock Text="{Binding RuleFormError}" Foreground="{DynamicResource DangerText}" FontSize="12.5" TextWrapping="Wrap" Margin="0,0,0,8"
                                        Visibility="{Binding RuleFormError, Converter={StaticResource NullToVis}}"/>
 
-                            <Button Content="Save Custom Rule" Style="{StaticResource PrimaryButton}" Command="{Binding AddCustomRuleCommand}" HorizontalAlignment="Stretch"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0" Content="Clear Rule" Padding="12,6" Command="{Binding ClearCustomRuleFormCommand}"/>
+                                <Button Grid.Column="2" Content="Save Custom Rule" Style="{StaticResource PrimaryButton}" Command="{Binding AddCustomRuleCommand}" HorizontalAlignment="Stretch"/>
+                            </Grid>
                         </StackPanel>
                     </ScrollViewer>
                 </Border>

@@ -7,7 +7,8 @@ namespace DiskDetective.App.Services;
 public static class WindowsStartupManager
 {
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string ValueName = "DiskDetective";
+    private const string ValueName = "PruneBox";
+    private const string LegacyValueName = "DiskDetective";
     public const string MinimizedArg = "--minimized";
 
     public static bool IsEnabled()
@@ -38,13 +39,15 @@ public static class WindowsStartupManager
             var exePath = Environment.ProcessPath;
             if (string.IsNullOrWhiteSpace(exePath) || !File.Exists(exePath))
             {
-                throw new InvalidOperationException("Could not determine the Disk Detective executable path.");
+                throw new InvalidOperationException("Could not determine the PruneBox executable path.");
             }
 
+            key.DeleteValue(LegacyValueName, throwOnMissingValue: false);
             key.SetValue(ValueName, $"\"{exePath}\" {MinimizedArg}", RegistryValueKind.String);
         }
         else
         {
+            key.DeleteValue(LegacyValueName, throwOnMissingValue: false);
             key.DeleteValue(ValueName, throwOnMissingValue: false);
         }
     }

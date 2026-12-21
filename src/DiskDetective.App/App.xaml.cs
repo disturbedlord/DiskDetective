@@ -37,15 +37,37 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        _dataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DiskDetective");
+        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        _dataDir = Path.Combine(localAppData, "PruneBox");
         _logDir = Path.Combine(_dataDir, "logs");
         Directory.CreateDirectory(_logDir);
+
+        // Seamless one-time migration from legacy DiskDetective data folder if present.
+        var legacyDir = Path.Combine(localAppData, "DiskDetective");
+        var dbPath = Path.Combine(_dataDir, "prunebox.db");
+        var legacyDb = Path.Combine(legacyDir, "diskdetective.db");
+        if (!File.Exists(dbPath) && File.Exists(legacyDb))
+        {
+            try
+            {
+                File.Copy(legacyDb, dbPath, overwrite: false);
+                var legacySettings = Path.Combine(legacyDir, "settings.json");
+                var newSettings = Path.Combine(_dataDir, "settings.json");
+                if (!File.Exists(newSettings) && File.Exists(legacySettings))
+                {
+                    File.Copy(legacySettings, newSettings, overwrite: false);
+                }
+            }
+            catch
+            {
+            }
+        }
 
         Log.Logger = new LoggerConfiguration()
             .MinimumLevel.Information()
             .WriteTo.File(
                 new CompactJsonFormatter(),
-                Path.Combine(_logDir, "diskdetective-.log"),
+                Path.Combine(_logDir, "prunebox-.log"),
                 rollingInterval: RollingInterval.Day,
                 retainedFileCountLimit: 7,
                 fileSizeLimitBytes: 10L * 1024 * 1024,
@@ -67,7 +89,6 @@ public partial class App : Application
             var builder = Host.CreateApplicationBuilder(e.Args);
             builder.Services.AddSerilog(Log.Logger, dispose: false);
 
-            var dbPath = Path.Combine(_dataDir, "diskdetective.db");
             var userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
             var usersRoot = string.IsNullOrWhiteSpace(userProfile) ? null : Path.GetDirectoryName(userProfile);
 
@@ -169,12 +190,12 @@ public partial class App : Application
                 _ = monitoring.StartAsync();
             }
 
-            Log.Information("Disk Detective started successfully. DataDir={DataDir}", _dataDir);
+            Log.Information("PruneBox started successfully. DataDir={DataDir}", _dataDir);
         }
         catch (Exception ex)
         {
-            Log.Fatal(ex, "Disk Detective failed to start.");
-            MessageBox.Show($"Disk Detective failed to start:\n\n{ex.Message}", "Disk Detective Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            Log.Fatal(ex, "PruneBox failed to start.");
+            MessageBox.Show($"PruneBox failed to start:\n\n{ex.Message}", "PruneBox Error", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(-1);
         }
     }

@@ -52,13 +52,13 @@ public sealed class TrayIconService : IDisposable
         menu.Items.Add("Open Dashboard", null, (_, _) => _dispatcher.Post(_openDashboard));
         menu.Items.Add("Pause / Resume Monitoring", null, (_, _) => ToggleMonitoring());
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Exit Disk Detective", null, (_, _) => _dispatcher.Post(_exitApp));
+        menu.Items.Add("Exit PruneBox", null, (_, _) => _dispatcher.Post(_exitApp));
 
         _currentIcon = CreateHealthIcon(DriveHealth.Healthy);
         _notifyIcon = new NotifyIcon
         {
             Icon = _currentIcon,
-            Text = "Disk Detective — Native Disk Space Analyzer",
+            Text = "PruneBox — Native Disk Space Analyzer",
             Visible = true,
             ContextMenuStrip = menu
         };
@@ -172,13 +172,13 @@ public sealed class TrayIconService : IDisposable
                 g.FillPath(bg, path);
             }
 
-            // Crisp white drive platter + detective lens
-            using (var pen = new Pen(Color.White, 2.8f))
+            // Same PruneBox hard-drive glyph (\uEDA2) as the app icon & sidebar
+            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+            using (var font = new Font("Segoe MDL2 Assets", 15f, FontStyle.Regular, GraphicsUnit.Pixel))
+            using (var whiteBrush = new SolidBrush(Color.White))
+            using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
             {
-                pen.StartCap = System.Drawing.Drawing2D.LineCap.Round;
-                pen.EndCap = System.Drawing.Drawing2D.LineCap.Round;
-                g.DrawEllipse(pen, 7.5f, 7.5f, 13.5f, 13.5f);
-                g.DrawLine(pen, 19.2f, 19.2f, 24.5f, 24.5f);
+                g.DrawString("\uEDA2", font, whiteBrush, new RectangleF(2, 3, 28, 28), sf);
             }
 
             // Bottom-right drive health status indicator dot with white ring
