@@ -52,13 +52,13 @@ public sealed class TrayIconService : IDisposable
         menu.Items.Add("Open Dashboard", null, (_, _) => _dispatcher.Post(_openDashboard));
         menu.Items.Add("Pause / Resume Monitoring", null, (_, _) => ToggleMonitoring());
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Exit Disk Detective", null, (_, _) => _dispatcher.Post(_exitApp));
+        menu.Items.Add("Exit PruneBox", null, (_, _) => _dispatcher.Post(_exitApp));
 
         _currentIcon = CreateHealthIcon(DriveHealth.Healthy);
         _notifyIcon = new NotifyIcon
         {
             Icon = _currentIcon,
-            Text = "Disk Detective — Native Disk Space Analyzer",
+            Text = "PruneBox — Native Disk Space Analyzer",
             Visible = true,
             ContextMenuStrip = menu
         };

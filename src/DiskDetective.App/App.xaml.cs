@@ -169,12 +169,12 @@ public partial class App : Application
                 _ = monitoring.StartAsync();
             }
 
-            Log.Information("Disk Detective started successfully. DataDir={DataDir}", _dataDir);
+            Log.Information("PruneBox started successfully. DataDir={DataDir}", _dataDir);
         }
         catch (Exception ex)
         {
-            Log.Fatal(ex, "Disk Detective failed to start.");
-            MessageBox.Show($"Disk Detective failed to start:\n\n{ex.Message}", "Disk Detective Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            Log.Fatal(ex, "PruneBox failed to start.");
+            MessageBox.Show($"PruneBox failed to start:\n\n{ex.Message}", "PruneBox Error", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(-1);
         }
     }

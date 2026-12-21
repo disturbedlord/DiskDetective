@@ -1,4 +1,4 @@
-# Disk Detective
+# PruneBox
 
 ### Your development environment shouldn't eat your disk.
 
@@ -11,11 +11,11 @@ A developer-focused, native Windows storage analyzer that identifies where your 
 ![Stack](https://img.shields.io/badge/.NET%208-WPF%20%7C%20SQLite-512bd4)
 ![Offline](https://img.shields.io/badge/100%25%20offline-no%20admin%20required-16a34a)
 
-![Disk Detective Overview](docs/screenshots/overview.png)
+![PruneBox Overview](docs/screenshots/overview.png)
 
 ---
 
-## Why Disk Detective?
+## Why PruneBox?
 
 Traditional disk analyzers answer:
 - *Which folder is the biggest?*
@@ -30,7 +30,7 @@ But developers need answers to different questions:
 - *Can I recover 20 GB right now without breaking my development environment?*
 - *Why is my drive filling up again?*
 
-> **A disk analyzer shows you where your storage went. Disk Detective helps you understand what that storage is for and what you can safely do about it.**
+> **A disk analyzer shows you where your storage went. PruneBox helps you understand what that storage is for and what you can safely do about it.**
 
 ---
 
@@ -80,8 +80,8 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full architecture, Wind
 ## Download & Run
 
 1. Go to the [**Latest Release**](https://github.com/disturbedlord/DiskDetective/releases/latest) page.
-2. Download `DiskDetective-v1.1.3-win-x64.zip` (self-contained Windows x64 — no separate .NET installation required).
-3. Extract the zip and run `DiskDetective.exe`.
+2. Download the latest release zip (self-contained Windows x64 — no separate .NET installation required).
+3. Extract the zip and run `PruneBox.exe`.
 
 ---
 
@@ -97,7 +97,7 @@ dotnet build DiskDetective.sln -c Release
 dotnet test DiskDetective.sln -c Release
 
 # Launch
-Start-Process ".\src\DiskDetective.App\bin\Release\net8.0-windows\DiskDetective.exe"
+Start-Process ".\src\DiskDetective.App\bin\Release\net8.0-windows\PruneBox.exe"
 ```
 
 ### Local Data & Logs
