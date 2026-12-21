@@ -61,6 +61,8 @@ But developers need answers to different questions:
 - **Process Activity Monitor:** Standard-user per-process disk I/O tracking (`GetProcessIoCounters`) with interactive treemap and table views.
 - **System Tray Flyout:** Drive-health status badge, all-drives capacity bars, live **Top 5** growing folders (`Treemap | List`), independent `1h / 12h / 24h` time-range selector, and optional **Launch on Windows startup (minimized in System Tray)**.
 
+![System Tray Live Growth Flyout](docs/screenshots/tray-flyout.png)
+
 ---
 
 ## Built Native. Built Private.
