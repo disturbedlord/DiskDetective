@@ -137,7 +137,7 @@ public partial class TrayFlyoutWindow : Window
                     : null;
                 var topFolders = (await _monitoring.GetTopGrowingFoldersAsync(null, TimeSpan.FromHours(windowHours), 15).ConfigureAwait(false))
                     .Where(f => f.NetBytesAdded > 0 && System.IO.Directory.Exists(f.DirectoryPath))
-                    .Take(10)
+                    .Take(5)
                     .ToList();
                 return (ready, growthRate, topFolders);
             });
@@ -228,18 +228,10 @@ public partial class TrayFlyoutWindow : Window
         }
 
         var useBytes = folders.Any(f => f.NetBytesAdded > 0);
-        var entries = folders.Take(6).ToList();
-        var otherBytes = folders.Skip(6).Sum(f => Math.Max(0, f.NetBytesAdded));
-        var otherEvents = folders.Skip(6).Sum(f => f.EventCount);
+        var entries = folders.Take(5).ToList();
 
         var weights = entries.Select(f => (double)Math.Max(1L, useBytes ? Math.Max(0, f.NetBytesAdded) : f.EventCount)).ToList();
         var displayList = entries.Select(f => (f.Name, f.DirectoryPath, Bytes: f.NetBytesAdded, Events: f.EventCount)).ToList();
-
-        if (folders.Count > 6 && ((useBytes && otherBytes > 0) || (!useBytes && otherEvents > 0)))
-        {
-            weights.Add(useBytes ? otherBytes : otherEvents);
-            displayList.Add(($"Other ({folders.Count - 6})", folders[6].DirectoryPath, otherBytes, otherEvents));
-        }
 
         var totalWeight = weights.Sum();
         var rects = SquarifiedTreemap.Layout(weights, new TreemapRect(0, 0, CanvasW, CanvasH));
@@ -327,13 +319,13 @@ public partial class TrayFlyoutWindow : Window
         {
             EmptyStateBorder.Visibility = Visibility.Visible;
             TreemapBorder.Visibility = Visibility.Collapsed;
-            TopFoldersList.Visibility = Visibility.Collapsed;
+            TopFoldersBorder.Visibility = Visibility.Collapsed;
             return;
         }
 
         EmptyStateBorder.Visibility = Visibility.Collapsed;
         TreemapBorder.Visibility = _isTreemapMode ? Visibility.Visible : Visibility.Collapsed;
-        TopFoldersList.Visibility = !_isTreemapMode ? Visibility.Visible : Visibility.Collapsed;
+        TopFoldersBorder.Visibility = !_isTreemapMode ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private static Brush LookupBrush(string key) =>

@@ -177,28 +177,50 @@
                     </Border>
 
                     <!-- TOP 5 LIST -->
-                    <ItemsControl x:Name="TopFoldersList" Visibility="Collapsed">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Button Style="{StaticResource LinkButton}" HorizontalContentAlignment="Stretch" Padding="4,4" Margin="0,1"
-                                        Click="FolderItem_Click" Tag="{Binding DirectoryPath}" ToolTip="{Binding DirectoryPath}">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
-                                        <TextBlock Grid.Column="1" Text="{Binding NetAddedText}" FontFamily="{StaticResource MonoFont}"
-                                                   FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
-                                    </Grid>
-                                </Button>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <Border x:Name="TopFoldersBorder" Background="{DynamicResource BgCardAlt}"
+                            BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"
+                            CornerRadius="6" Padding="6,4" Visibility="Collapsed">
+                        <ItemsControl x:Name="TopFoldersList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button HorizontalContentAlignment="Stretch" Height="28" Padding="8,0" Margin="0,1"
+                                            Background="Transparent" BorderThickness="0" Cursor="Hand"
+                                            Click="FolderItem_Click" Tag="{Binding DirectoryPath}" ToolTip="{Binding DirectoryPath}">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="RowBd" Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                                                    <ContentPresenter VerticalAlignment="Center"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="RowBd" Property="Background" Value="{DynamicResource BgHover}"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"
+                                                       VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding NetAddedText}" FontFamily="{StaticResource MonoFont}"
+                                                       FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"
+                                                       VerticalAlignment="Center" TextAlignment="Right" MinWidth="74"/>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
 
                     <controls:LoadingOverlay x:Name="RangeLoadingOverlay" Message="Loading..."/>
                 </Grid>
+
+                <TextBlock Text="Showing top 5 growing folders · Open Dashboard for full view."
+                           FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="0,6,0,0"/>
             </StackPanel>
 
             <!-- ACTION FOOTER -->
