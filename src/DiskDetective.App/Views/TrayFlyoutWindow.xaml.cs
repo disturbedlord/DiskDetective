@@ -44,26 +44,30 @@ public partial class TrayFlyoutWindow : Window
 
     private readonly IDriveDiscoveryService _driveDiscovery;
     private readonly IDiskMonitoringService _monitoring;
-    private readonly ISettingsService _settingsService;
+    private readonly Action<int> _onWindowHoursChanged;
     private readonly Action _openDashboard;
     private readonly Action _exitApp;
     private readonly DispatcherTimer _liveTimer;
 
+    private int _selectedWindowHours;
     private bool _isTreemapMode = true;
     private bool _isRefreshing;
+    private bool _refreshQueued;
     private bool _hasFolders;
 
     public TrayFlyoutWindow(
         IDriveDiscoveryService driveDiscovery,
         IDiskMonitoringService monitoring,
-        ISettingsService settingsService,
+        int initialWindowHours,
+        Action<int> onWindowHoursChanged,
         Action openDashboard,
         Action exitApp)
     {
         InitializeComponent();
         _driveDiscovery = driveDiscovery;
         _monitoring = monitoring;
-        _settingsService = settingsService;
+        _selectedWindowHours = initialWindowHours is 1 or 12 or 24 ? initialWindowHours : 24;
+        _onWindowHoursChanged = onWindowHoursChanged;
         _openDashboard = openDashboard;
         _exitApp = exitApp;
 
@@ -71,6 +75,7 @@ public partial class TrayFlyoutWindow : Window
         _liveTimer.Tick += (_, _) => _ = RefreshDataAsync();
 
         SizeChanged += (_, _) => PositionNearTray();
+        UpdateRangeButtons();
         UpdateModeButtons();
     }
 
@@ -101,13 +106,14 @@ public partial class TrayFlyoutWindow : Window
     {
         if (_isRefreshing)
         {
+            _refreshQueued = true;
             return;
         }
 
         _isRefreshing = true;
         try
         {
-            var windowHours = Math.Clamp(_settingsService.Current.TrayGrowthWindowHours, 1, 168);
+            var windowHours = _selectedWindowHours;
 
             // Offload drive discovery + SQLite queries to thread pool so the flyout opens immediately.
             var (readyDrives, rate, top) = await Task.Run(async () =>
@@ -168,7 +174,7 @@ public partial class TrayFlyoutWindow : Window
                     : (_monitoring.Status.State == MonitoringState.Running ? "Live" : "Paused/Off");
             }
 
-            LiveGrowthHeaderText.Text = $"LIVE GROWTH ({windowHours}H)";
+            LiveGrowthHeaderText.Text = "LIVE GROWTH";
 
             _hasFolders = top.Count > 0;
 
@@ -189,6 +195,11 @@ public partial class TrayFlyoutWindow : Window
         finally
         {
             _isRefreshing = false;
+            if (_refreshQueued)
+            {
+                _refreshQueued = false;
+                _ = RefreshDataAsync();
+            }
         }
     }
 
@@ -247,6 +258,37 @@ public partial class TrayFlyoutWindow : Window
         }
 
         MiniTreemapControl.ItemsSource = tiles;
+    }
+
+    private void UpdateRangeButtons()
+    {
+        var accent = LookupBrush("AccentBrush");
+        var white = Brushes.White;
+        var transparent = Brushes.Transparent;
+        var muted = LookupBrush("TextSecondary");
+
+        Range1hBtn.Background = _selectedWindowHours == 1 ? accent : transparent;
+        Range1hBtn.Foreground = _selectedWindowHours == 1 ? white : muted;
+        Range12hBtn.Background = _selectedWindowHours == 12 ? accent : transparent;
+        Range12hBtn.Foreground = _selectedWindowHours == 12 ? white : muted;
+        Range24hBtn.Background = _selectedWindowHours == 24 ? accent : transparent;
+        Range24hBtn.Foreground = _selectedWindowHours == 24 ? white : muted;
+    }
+
+    private void RangeButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn && int.TryParse(btn.Tag?.ToString(), out var hours) && hours is 1 or 12 or 24)
+        {
+            if (_selectedWindowHours == hours)
+            {
+                return;
+            }
+
+            _selectedWindowHours = hours;
+            _onWindowHoursChanged(hours);
+            UpdateRangeButtons();
+            _ = RefreshDataAsync();
+        }
     }
 
     private void UpdateModeButtons()

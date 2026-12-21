@@ -13,6 +13,37 @@
         TextOptions.TextRenderingMode="ClearType"
         Deactivated="Window_Deactivated"
         Closed="Window_Closed">
+    <Window.Resources>
+        <Style x:Key="TrayPillButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="8,2"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.72"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
     <Border Margin="10"
             Background="{DynamicResource BgCard}"
             BorderBrush="{DynamicResource BorderBrushSubtle}"
@@ -56,14 +87,30 @@
             <!-- BODY: LIVE GROWTH TREEMAP / TOP 5 LIST -->
             <StackPanel Margin="14,10,14,10">
                 <Grid Margin="0,0,0,7">
-                    <TextBlock x:Name="LiveGrowthHeaderText" Text="LIVE GROWTH (24H)" FontSize="11" FontWeight="Bold"
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" x:Name="LiveGrowthHeaderText" Text="LIVE GROWTH" FontSize="11" FontWeight="Bold"
                                Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
-                    <Border HorizontalAlignment="Right" Background="{DynamicResource BgCardAlt}"
-                            BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="5" Padding="1.5">
+                    <Border Grid.Column="1" HorizontalAlignment="Center" Background="{DynamicResource BgCardAlt}"
+                            BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="2" Margin="6,0">
                         <StackPanel Orientation="Horizontal">
-                            <Button x:Name="TreemapModeBtn" Content="Treemap" Padding="8,2" FontSize="11.5" BorderThickness="0"
+                            <Button x:Name="Range1hBtn" Content="1h" Style="{StaticResource TrayPillButton}"
+                                    Click="RangeButton_Click" Tag="1"/>
+                            <Button x:Name="Range12hBtn" Content="12h" Style="{StaticResource TrayPillButton}"
+                                    Click="RangeButton_Click" Tag="12"/>
+                            <Button x:Name="Range24hBtn" Content="24h" Style="{StaticResource TrayPillButton}"
+                                    Click="RangeButton_Click" Tag="24"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" HorizontalAlignment="Right" Background="{DynamicResource BgCardAlt}"
+                            BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="2">
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="TreemapModeBtn" Content="Treemap" Style="{StaticResource TrayPillButton}"
                                     Click="ShowTreemap_Click"/>
-                            <Button x:Name="ListModeBtn" Content="List" Padding="8,2" FontSize="11.5" BorderThickness="0"
+                            <Button x:Name="ListModeBtn" Content="List" Style="{StaticResource TrayPillButton}"
                                     Click="ShowList_Click"/>
                         </StackPanel>
                     </Border>

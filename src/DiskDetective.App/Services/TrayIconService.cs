@@ -22,6 +22,7 @@ public sealed class TrayIconService : IDisposable
     private NotifyIcon? _notifyIcon;
     private Icon? _currentIcon;
     private TrayFlyoutWindow? _activeFlyout;
+    private int _trayWindowHours = 24;
     private bool _disposed;
 
     public TrayIconService(
@@ -121,7 +122,13 @@ public sealed class TrayIconService : IDisposable
             return;
         }
 
-        _activeFlyout = new TrayFlyoutWindow(_driveDiscovery, _monitoring, _settingsService, _openDashboard, _exitApp);
+        _activeFlyout = new TrayFlyoutWindow(
+            _driveDiscovery,
+            _monitoring,
+            _trayWindowHours,
+            hours => _trayWindowHours = hours,
+            _openDashboard,
+            _exitApp);
         await _activeFlyout.ShowNearTrayAsync();
     }
 
