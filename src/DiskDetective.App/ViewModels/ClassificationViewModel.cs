@@ -994,6 +994,21 @@ public sealed partial class ClassificationViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void ClearCustomRuleForm()
+    {
+        RuleFormError = null;
+        NewRuleName = string.Empty;
+        NewRuleCategory = DeletabilityCategory.ReviewBeforeDeleting;
+        NewRulePatternKind = ClassificationPatternKind.PathContains;
+        NewRulePattern = string.Empty;
+        NewRuleParentScope = string.Empty;
+        NewRuleReason = string.Empty;
+        NewRuleConsequences = string.Empty;
+        NewRuleAction = string.Empty;
+        NewRuleCommand = string.Empty;
+    }
+
+    [RelayCommand]
     private async Task DeleteCustomRuleAsync(ClassificationRuleRowViewModel? rule)
     {
         if (rule is null || rule.IsBuiltIn)
