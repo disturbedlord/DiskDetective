@@ -16,10 +16,10 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <StackPanel Grid.Column="0">
+            <StackPanel Grid.Column="0" Margin="0,0,14,0">
                 <TextBlock Text="Process Activity" Style="{StaticResource PageTitle}"/>
                 <TextBlock Text="Identify which processes are writing bytes to disk. Bytes written (I/O) are distinct from net disk space growth and physical allocation."
-                           FontSize="13" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
+                           FontSize="13" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
             </StackPanel>
 
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">

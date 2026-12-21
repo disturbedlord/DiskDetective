@@ -10,11 +10,15 @@
         <!-- Pinned Header + Save Settings button -->
         <Border Grid.Row="0" Padding="22,16,22,12" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="0,0,0,1" Background="{DynamicResource BgApp}">
             <Grid HorizontalAlignment="Stretch">
-                <StackPanel>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Margin="0,0,14,0">
                     <TextBlock Text="Settings" Style="{StaticResource PageTitle}"/>
-                    <TextBlock Text="Configure scanning behavior, storage footprint on disk, theme, and excluded folders." FontSize="13" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
+                    <TextBlock Text="Configure scanning behavior, storage footprint on disk, theme, and excluded folders." FontSize="13" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                 </StackPanel>
-                <Button Content="Save Settings" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}"
+                <Button Grid.Column="1" Content="Save Settings" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}"
                         HorizontalAlignment="Right" VerticalAlignment="Center" Padding="16,7"/>
             </Grid>
         </Border>

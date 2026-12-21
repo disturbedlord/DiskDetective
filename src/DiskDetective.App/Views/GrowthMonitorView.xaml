@@ -16,10 +16,10 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <StackPanel Grid.Column="0">
+            <StackPanel Grid.Column="0" Margin="0,0,14,0">
                 <TextBlock Text="Growth Monitor" Style="{StaticResource PageTitle}"/>
                 <TextBlock Text="Continuous disk growth tracking, storage timeline, and scan-to-scan diff."
-                           FontSize="13" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
+                           FontSize="13" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                 <TextBlock Text="Note: Live Monitor only captures changes while it is running — changes made while stopped or closed are skipped (use Scan-to-Scan Diff for full comparisons)."
                            FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
             </StackPanel>

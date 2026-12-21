@@ -7,7 +7,7 @@
         Background="Transparent"
         ResizeMode="NoResize"
         SizeToContent="Height"
-        Width="372"
+        Width="400"
         Topmost="True"
         ShowInTaskbar="False"
         TextOptions.TextFormattingMode="Display"
@@ -144,7 +144,7 @@
                         <ItemsControl x:Name="MiniTreemapControl">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <Canvas Width="314" Height="148" ClipToBounds="True" SnapsToDevicePixels="True"/>
+                                    <Canvas Width="342" Height="148" ClipToBounds="True" SnapsToDevicePixels="True"/>
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemContainerStyle>
@@ -220,7 +220,7 @@
                 </Grid>
 
                 <TextBlock Text="Showing top 5 growing folders · Open Dashboard for full view."
-                           FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="0,6,0,0"/>
+                           FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,6,0,0"/>
             </StackPanel>
 
             <!-- ACTION FOOTER -->

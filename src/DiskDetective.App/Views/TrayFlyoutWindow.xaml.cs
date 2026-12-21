@@ -39,7 +39,7 @@ public sealed record TrayTreemapTile(
 
 public partial class TrayFlyoutWindow : Window
 {
-    private const double CanvasW = 314;
+    private const double CanvasW = 342;
     private const double CanvasH = 148;
 
     private readonly IDriveDiscoveryService _driveDiscovery;

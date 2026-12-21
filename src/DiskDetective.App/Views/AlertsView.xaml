@@ -9,12 +9,16 @@
 
         <!-- HEADER -->
         <Grid Grid.Row="0" Margin="0,0,0,14">
-            <StackPanel>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Margin="0,0,14,0">
                 <TextBlock Text="Alerts" Style="{StaticResource PageTitle}"/>
                 <TextBlock Text="Configure low-space, high-usage, and rapid-growth alert thresholds and review alert history."
-                           FontSize="13" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
+                           FontSize="13" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
             </StackPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                 <Button Content="Check Drives Now" Padding="12,5" Margin="0,0,8,0" Command="{Binding CheckAlertsNowCommand}"/>
                 <Button Content="Acknowledge All" Padding="12,5" Command="{Binding AcknowledgeAllAlertsCommand}" IsEnabled="{Binding HasAlerts}"/>
             </StackPanel>

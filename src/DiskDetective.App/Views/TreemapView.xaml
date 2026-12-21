@@ -13,14 +13,18 @@
 
         <!-- HEADER -->
         <Grid Grid.Row="0" Margin="0,0,0,10">
-            <StackPanel>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Margin="0,0,14,0">
                 <TextBlock Text="Treemap" Style="{StaticResource PageTitle}"/>
                 <TextBlock Text="Interactive drill-down treemap across folder hierarchy, file types, and re-downloadable dev artifacts."
-                           FontSize="13" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
+                           FontSize="13" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
             </StackPanel>
 
             <!-- 3-Way Mode Toggle -->
-            <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <Border Grid.Column="1" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="2" HorizontalAlignment="Right" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal">
                     <Button Content="Folder Hierarchy" Padding="11,4" FontSize="12.5" BorderThickness="0" Command="{Binding SetFolderModeCommand}">
                         <Button.Style>

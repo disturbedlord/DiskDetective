@@ -13,11 +13,15 @@
         </Grid.RowDefinitions>
 
         <Grid Grid.Row="0" Margin="0,0,0,12">
-            <StackPanel>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Margin="0,0,14,0">
                 <TextBlock Text="Disk Analyzer" Style="{StaticResource PageTitle}"/>
-                <TextBlock Text="Browse scanned folders and large files with logical vs. allocated sizes." FontSize="13" Foreground="{DynamicResource TextSecondary}"/>
+                <TextBlock Text="Browse scanned folders and large files with logical vs. allocated sizes." FontSize="13" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
             </StackPanel>
-            <Button Content="Open in Explorer" Command="{Binding OpenInExplorerCommand}" CommandParameter="{Binding SelectedRow}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            <Button Grid.Column="1" Content="Open in Explorer" Command="{Binding OpenInExplorerCommand}" CommandParameter="{Binding SelectedRow}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
         </Grid>
 
         <!-- Controls bar -->

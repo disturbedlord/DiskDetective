@@ -55,7 +55,7 @@
         <StackPanel Grid.Row="0" Margin="0,0,0,10">
             <TextBlock Text="Search &amp; Large Files" Style="{StaticResource PageTitle}"/>
             <TextBlock Text="Global search across scanned files &amp; folders, one-click presets, stale build detection (&gt; 3 months), and copyable rebuild commands."
-                       FontSize="13" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
+                       FontSize="13" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
         </StackPanel>
 
         <!-- ONE-CLICK PRESETS -->
