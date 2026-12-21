@@ -53,6 +53,7 @@ public partial class TrayFlyoutWindow : Window
     private bool _isTreemapMode = true;
     private bool _isRefreshing;
     private bool _refreshQueued;
+    private bool _queuedShowLoader;
     private bool _hasFolders;
 
     public TrayFlyoutWindow(
@@ -102,15 +103,24 @@ public partial class TrayFlyoutWindow : Window
         Top = Math.Max(workArea.Top, workArea.Bottom - h - 8);
     }
 
-    private async Task RefreshDataAsync()
+    private async Task RefreshDataAsync(bool showLoader = false)
     {
         if (_isRefreshing)
         {
             _refreshQueued = true;
+            if (showLoader)
+            {
+                _queuedShowLoader = true;
+                RangeLoadingOverlay.IsLoading = true;
+            }
             return;
         }
 
         _isRefreshing = true;
+        if (showLoader)
+        {
+            RangeLoadingOverlay.IsLoading = true;
+        }
         try
         {
             var windowHours = _selectedWindowHours;
@@ -197,8 +207,14 @@ public partial class TrayFlyoutWindow : Window
             _isRefreshing = false;
             if (_refreshQueued)
             {
+                var nextLoader = _queuedShowLoader;
                 _refreshQueued = false;
-                _ = RefreshDataAsync();
+                _queuedShowLoader = false;
+                _ = RefreshDataAsync(nextLoader);
+            }
+            else
+            {
+                RangeLoadingOverlay.IsLoading = false;
             }
         }
     }
@@ -287,7 +303,7 @@ public partial class TrayFlyoutWindow : Window
             _selectedWindowHours = hours;
             _onWindowHoursChanged(hours);
             UpdateRangeButtons();
-            _ = RefreshDataAsync();
+            _ = RefreshDataAsync(showLoader: true);
         }
     }
 
