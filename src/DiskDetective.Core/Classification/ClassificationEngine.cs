@@ -977,6 +977,433 @@ public sealed class ClassificationEngine
                     null, true, false, ctx);
             }),
 
+        // === ADDITIONAL LANGUAGE, FRAMEWORK, AI/ML & IDE CLEANUP RULES ===
+        new LambdaClassificationRule(
+            new ClassificationRuleDefinition(
+                "builtin.safe.rust-cargo-cache",
+                "Rust Cargo Registry & Git Cache",
+                "Re-downloadable Rust Cargo crate archives, unpacked registry sources, and git checkouts.",
+                DeletabilityCategory.SafeToDelete,
+                ClassificationPatternKind.PathContains,
+                @"\.cargo\registry\cache",
+                null, null, true, false, true, 0.94,
+                "Cargo package cache that is automatically re-downloaded on the next `cargo build`.",
+                "Next `cargo build` will re-fetch crates from crates.io or git.",
+                "Safe to delete or prune with cargo-cache.",
+                "cargo clean",
+                true, true, 760),
+            (ctx, path, _) => ctx.Entry.IsDirectory &&
+                (ContainsPathSegmentSequence(path, @"\.cargo\registry\cache", exactEnd: true) ||
+                 ContainsPathSegmentSequence(path, @"\.cargo\registry\src", exactEnd: true) ||
+                 ContainsPathSegmentSequence(path, @"\.cargo\git\checkouts", exactEnd: true) ||
+                 ContainsPathSegmentSequence(path, @"\.cargo\git\db", exactEnd: true))
+                ? MakeResult("builtin.safe.rust-cargo-cache", "Rust Cargo Registry & Git Cache",
+                    DeletabilityCategory.SafeToDelete, 0.94,
+                    "Cargo registry/git cache that is re-downloaded automatically on `cargo build`.",
+                    "Next Cargo build will re-download required crates.",
+                    "Safe to delete.",
+                    "cargo clean", true, false, ctx)
+                : null),
+
+        new LambdaClassificationRule(
+            new ClassificationRuleDefinition(
+                "builtin.review.rust-target",
+                "Rust Build Output (target)",
+                "Rust Cargo compiled build output directory (`target`).",
+                DeletabilityCategory.ReviewBeforeDeleting,
+                ClassificationPatternKind.FolderNameExact,
+                "target",
+                null, null, true, false, true, 0.80,
+                "Compiled Rust/Maven project build output directory.",
+                "Rebuilding the project will recompile all crates/artifacts from scratch.",
+                "Run `cargo clean` inside the project or delete if stale.",
+                "cargo clean",
+                true, true, 610),
+            (ctx, path, days) =>
+            {
+                if (!ctx.Entry.IsDirectory || !ctx.Entry.Name.Equals("target", StringComparison.OrdinalIgnoreCase))
+                {
+                    return null;
+                }
+
+                if (ContainsRootPrefix(path, @"\Windows\") || ContainsRootPrefix(path, @"\Program Files"))
+                {
+                    return null;
+                }
+
+                var isStale = days.HasValue && days.Value >= StaleBuildDaysThreshold;
+                return MakeResult("builtin.review.rust-target", "Rust / JVM Build Output (target)",
+                    DeletabilityCategory.ReviewBeforeDeleting, 0.80,
+                    isStale ? $"Build output `target` unused for {days!.Value} days (> 3 months); rebuildable." : "Compiled build output (`target`); rebuildable from source.",
+                    "Next build will recompile dependencies and artifacts from scratch.",
+                    "Run `cargo clean` (Rust) or `mvn clean` (Maven), or delete if no longer actively built.",
+                    "cargo clean", true, isStale, ctx);
+            }),
+
+        new LambdaClassificationRule(
+            new ClassificationRuleDefinition(
+                "builtin.safe.go-cache",
+                "Go Build & Module Cache",
+                "Go compiler build cache (`go-build`) and downloaded module cache (`go\\pkg\\mod\\cache`).",
+                DeletabilityCategory.SafeToDelete,
+                ClassificationPatternKind.PathContains,
+                @"\AppData\Local\go-build",
+                null, null, true, false, true, 0.95,
+                "Go build/module download cache that is regenerated automatically on `go build`.",
+                "Next Go build will recompile or re-fetch cached modules.",
+                "Run `go clean -cache` or delete directly.",
+                "go clean -cache",
+                true, true, 758),
+            (ctx, path, _) => ctx.Entry.IsDirectory &&
+                (ContainsPathSegmentSequence(path, @"\AppData\Local\go-build", exactEnd: true) ||
+                 ContainsPathSegmentSequence(path, @"\go\pkg\mod\cache", exactEnd: true))
+                ? MakeResult("builtin.safe.go-cache", "Go Build & Module Cache",
+                    DeletabilityCategory.SafeToDelete, 0.95,
+                    "Go build or module cache; regenerated automatically on next build.",
+                    "Next `go build` will re-fetch or recompile cached packages.",
+                    "Run `go clean -cache` or delete directly.",
+                    "go clean -cache", true, false, ctx)
+                : null),
+
+        new LambdaClassificationRule(
+            new ClassificationRuleDefinition(
+                "builtin.review.go-mod",
+                "Go Module Directory (go\\pkg\\mod)",
+                "Downloaded Go module sources in `go\\pkg\\mod`.",
+                DeletabilityCategory.ReviewBeforeDeleting,
+                ClassificationPatternKind.PathContains,
+                @"\go\pkg\mod",
+                null, null, true, false, true, 0.85,
+                "Downloaded Go module packages; re-fetched automatically on `go mod download`.",
+                "Next Go build will re-download module dependencies.",
+                "Run `go clean -modcache` to cleanly remove read-only Go module files.",
+                "go clean -modcache",
+                true, true, 608),
+            (ctx, path, _) => ctx.Entry.IsDirectory && ContainsPathSegmentSequence(path, @"\go\pkg\mod", exactEnd: true)
+                ? MakeResult("builtin.review.go-mod", "Go Module Directory (go\\pkg\\mod)",
+                    DeletabilityCategory.ReviewBeforeDeleting, 0.85,
+                    "Downloaded Go modules; re-fetched automatically by Go toolchain.",
+                    "Next Go build will re-download dependencies.",
+                    "Prefer `go clean -modcache` since Go marks module files read-only.",
+                    "go clean -modcache", true, false, ctx)
+                : null),
+
+        new LambdaClassificationRule(
+            new ClassificationRuleDefinition(
+                "builtin.safe.jvm-caches",
+                "Maven, Ivy, SBT & Gradle Daemon Caches",
+                "Re-downloadable JVM dependency caches (`.m2\\repository`, `.ivy2\\cache`, `.sbt`, `.gradle\\daemon`, `.gradle\\wrapper\\dists`).",
+                DeletabilityCategory.SafeToDelete,
+                ClassificationPatternKind.PathContains,
+                @"\.m2\repository",
+                null, null, true, false, true, 0.93,
+                "JVM package manager cache that is re-downloaded automatically on build.",
+                "Next Maven/Gradle/SBT build will re-download required JARs.",
+                "Safe to delete.",
+                "mvn dependency:purge-local-repository",
+                true, true, 756),
+            (ctx, path, _) => ctx.Entry.IsDirectory &&
+                (ContainsPathSegmentSequence(path, @"\.m2\repository", exactEnd: true) ||
+                 ContainsPathSegmentSequence(path, @"\.ivy2\cache", exactEnd: true) ||
+                 ContainsPathSegmentSequence(path, @"\.sbt", exactEnd: true) ||
+                 ContainsPathSegmentSequence(path, @"\.gradle\daemon", exactEnd: true) ||
+                 ContainsPathSegmentSequence(path, @"\.gradle\wrapper\dists", exactEnd: true))
+                ? MakeResult("builtin.safe.jvm-caches", "Maven, Ivy, SBT & Gradle Caches",
+                    DeletabilityCategory.SafeToDelete, 0.93,
+                    "Re-downloadable JVM build/dependency cache.",
+                    "Next Maven/Gradle/SBT build will re-download dependencies.",
+                    "Safe to delete.",
+                    null, true, false, ctx)
+                : null),
+
+        new LambdaClassificationRule(
+            new ClassificationRuleDefinition(
+                "builtin.safe.flutter-pub-cache",
+                "Flutter / Dart Pub Cache",
+                "Downloaded Dart & Flutter packages (`AppData\\Local\\Pub\\Cache`, `.pub-cache`).",
+                DeletabilityCategory.SafeToDelete,
+                ClassificationPatternKind.PathContains,
+                @"\Pub\Cache",
+                null, null, true, false, true, 0.94,
+                "Dart/Flutter package cache; re-downloaded automatically on `flutter pub get`.",
+                "Next `flutter pub get` will re-download packages.",
+                "Safe to delete or run `dart pub cache clean`.",
+                "flutter pub get",
+                true, true, 754),
+            (ctx, path, _) => ctx.Entry.IsDirectory &&
+                (ContainsPathSegmentSequence(path, @"\AppData\Local\Pub\Cache", exactEnd: true) ||
+                 ContainsPathSegmentSequence(path, @"\.pub-cache", exactEnd: true))
+                ? MakeResult("builtin.safe.flutter-pub-cache", "Flutter / Dart Pub Cache",
+                    DeletabilityCategory.SafeToDelete, 0.94,
+                    "Dart/Flutter package cache; re-downloaded on `flutter pub get`.",
+                    "Next `flutter pub get` will re-download packages.",
+                    "Safe to delete.",
+                    "flutter pub get", true, false, ctx)
+                : null),
+
+        new LambdaClassificationRule(
+            new ClassificationRuleDefinition(
+                "builtin.review.dart-tool",
+                "Flutter / Dart Tool Cache (.dart_tool)",
+                "Project-local `.dart_tool` cache directory.",
+                DeletabilityCategory.ReviewBeforeDeleting,
+                ClassificationPatternKind.FolderNameExact,
+                ".dart_tool",
+                null, null, true, false, true, 0.88,
+                "Project-local Dart/Flutter tool cache; regenerated by `flutter pub get`.",
+                "Run `flutter pub get` before running the project again.",
+                "Run `flutter clean && flutter pub get` or delete if stale.",
+                "flutter clean && flutter pub get",
+                true, true, 606),
+            (ctx, _, days) => ctx.Entry.IsDirectory && ctx.Entry.Name.Equals(".dart_tool", StringComparison.OrdinalIgnoreCase)
+                ? MakeResult("builtin.review.dart-tool", "Flutter / Dart Tool Cache (.dart_tool)",
+                    DeletabilityCategory.ReviewBeforeDeleting, 0.88,
+                    "Project-local `.dart_tool` cache; regenerated by `flutter pub get`.",
+                    "Requires `flutter pub get` before next build.",
+                    "Safe to clean on inactive projects.",
+                    "flutter clean && flutter pub get", true, days.HasValue && days.Value >= StaleBuildDaysThreshold, ctx)
+                : null),
+
+        new LambdaClassificationRule(
+            new ClassificationRuleDefinition(
+                "builtin.safe.electron-cache",
+                "Electron & Electron-Builder Cache",
+                "Downloaded Electron binaries cached in AppData\\Local.",
+                DeletabilityCategory.SafeToDelete,
+                ClassificationPatternKind.PathContains,
+                @"\AppData\Local\electron\Cache",
+                null, null, true, false, true, 0.93,
+                "Cached Electron binaries; re-downloaded automatically on build.",
+                "Next Electron build will re-download required Electron binaries.",
+                "Safe to delete.",
+                null,
+                true, true, 752),
+            (ctx, path, _) => ctx.Entry.IsDirectory &&
+                (ContainsPathSegmentSequence(path, @"\AppData\Local\electron\Cache", exactEnd: true) ||
+                 ContainsPathSegmentSequence(path, @"\AppData\Local\electron-builder\Cache", exactEnd: true))
+                ? MakeResult("builtin.safe.electron-cache", "Electron & Electron-Builder Cache",
+                    DeletabilityCategory.SafeToDelete, 0.93,
+                    "Cached Electron binaries; re-downloaded automatically on build.",
+                    "Next Electron build will re-download required binaries.",
+                    "Safe to delete.",
+                    null, true, false, ctx)
+                : null),
+
+        new LambdaClassificationRule(
+            new ClassificationRuleDefinition(
+                "builtin.review.e2e-browser-caches",
+                "Playwright & Cypress Browser Caches",
+                "Downloaded headless browser binaries for Playwright and Cypress.",
+                DeletabilityCategory.ReviewBeforeDeleting,
+                ClassificationPatternKind.PathContains,
+                @"\AppData\Local\ms-playwright",
+                null, null, true, false, true, 0.88,
+                "Downloaded E2E testing browser binaries (Playwright / Cypress).",
+                "E2E tests will require re-downloading browsers (`npx playwright install`).",
+                "Remove if you no longer run Playwright/Cypress tests or want to prune old browser versions.",
+                "npx playwright install",
+                true, true, 604),
+            (ctx, path, _) => ctx.Entry.IsDirectory &&
+                (ContainsPathSegmentSequence(path, @"\AppData\Local\ms-playwright", exactEnd: true) ||
+                 ContainsPathSegmentSequence(path, @"\AppData\Local\Cypress\Cache", exactEnd: true))
+                ? MakeResult("builtin.review.e2e-browser-caches", "Playwright & Cypress Browser Caches",
+                    DeletabilityCategory.ReviewBeforeDeleting, 0.88,
+                    "Downloaded headless browser binaries for Playwright/Cypress.",
+                    "Requires `npx playwright install` or `npx cypress install` to re-download.",
+                    "Review and remove if unused.",
+                    "npx playwright install", true, false, ctx)
+                : null),
+
+        new LambdaClassificationRule(
+            new ClassificationRuleDefinition(
+                "builtin.safe.vcpkg-archives",
+                "vcpkg Binary Archives Cache",
+                "Cached vcpkg binary archives (`AppData\\Local\\vcpkg\\archives`).",
+                DeletabilityCategory.SafeToDelete,
+                ClassificationPatternKind.PathContains,
+                @"\AppData\Local\vcpkg\archives",
+                null, null, true, false, true, 0.93,
+                "vcpkg binary cache; rebuilt or re-downloaded automatically.",
+                "Next vcpkg install will rebuild packages from source if not cached.",
+                "Safe to delete.",
+                null,
+                true, true, 750),
+            (ctx, path, _) => ctx.Entry.IsDirectory && ContainsPathSegmentSequence(path, @"\AppData\Local\vcpkg\archives", exactEnd: true)
+                ? MakeResult("builtin.safe.vcpkg-archives", "vcpkg Binary Archives Cache",
+                    DeletabilityCategory.SafeToDelete, 0.93,
+                    "vcpkg binary cache; regenerated automatically on install.",
+                    "Next vcpkg build may take longer to recompile.",
+                    "Safe to delete.",
+                    null, true, false, ctx)
+                : null),
+
+        new LambdaClassificationRule(
+            new ClassificationRuleDefinition(
+                "builtin.review.cpp-build-caches",
+                "C/C++ Conan & CMake Build Folders",
+                "Conan package cache and CMake build output directories (`cmake-build-debug`, `cmake-build-release`).",
+                DeletabilityCategory.ReviewBeforeDeleting,
+                ClassificationPatternKind.PathContains,
+                @"cmake-build-",
+                null, null, true, false, true, 0.84,
+                "C/C++ Conan cache or CMake build output directory.",
+                "Next CMake/Conan build will recompile dependencies from scratch.",
+                "Run `conan remove \"*\" -c` or delete stale CMake build folders.",
+                "conan remove \"*\" -c",
+                true, true, 602),
+            (ctx, path, days) => ctx.Entry.IsDirectory &&
+                (ContainsPathSegmentSequence(path, @"\.conan2\p", exactEnd: true) ||
+                 ContainsPathSegmentSequence(path, @"\.conan\data", exactEnd: true) ||
+                 ctx.Entry.Name.Equals("cmake-build-debug", StringComparison.OrdinalIgnoreCase) ||
+                 ctx.Entry.Name.Equals("cmake-build-release", StringComparison.OrdinalIgnoreCase))
+                ? MakeResult("builtin.review.cpp-build-caches", "C/C++ Conan & CMake Build Folders",
+                    DeletabilityCategory.ReviewBeforeDeleting, 0.84,
+                    "C/C++ Conan package cache or CMake build output.",
+                    "Next build will recompile from source.",
+                    "Delete if stale or run `conan remove \"*\" -c`.",
+                    "conan remove \"*\" -c", true, days.HasValue && days.Value >= StaleBuildDaysThreshold, ctx)
+                : null),
+
+        new LambdaClassificationRule(
+            new ClassificationRuleDefinition(
+                "builtin.safe.composer-cache",
+                "PHP Composer Cache",
+                "Downloaded PHP Composer package archives in AppData\\Local\\Composer.",
+                DeletabilityCategory.SafeToDelete,
+                ClassificationPatternKind.PathContains,
+                @"\AppData\Local\Composer",
+                null, null, true, false, true, 0.94,
+                "PHP Composer download cache; re-fetched automatically on `composer install`.",
+                "Next `composer install` will re-download package archives.",
+                "Run `composer clear-cache` or delete directly.",
+                "composer clear-cache",
+                true, true, 748),
+            (ctx, path, _) => ctx.Entry.IsDirectory && ContainsPathSegmentSequence(path, @"\AppData\Local\Composer", exactEnd: true)
+                ? MakeResult("builtin.safe.composer-cache", "PHP Composer Cache",
+                    DeletabilityCategory.SafeToDelete, 0.94,
+                    "PHP Composer download cache.",
+                    "Next `composer install` will re-download archives.",
+                    "Run `composer clear-cache` or delete directly.",
+                    "composer clear-cache", true, false, ctx)
+                : null),
+
+        new LambdaClassificationRule(
+            new ClassificationRuleDefinition(
+                "builtin.review.php-elixir-deps",
+                "PHP / Elixir Project Dependencies (vendor, _build, deps)",
+                "Reinstallable project dependency/build folders (`vendor`, `_build`, `deps`).",
+                DeletabilityCategory.ReviewBeforeDeleting,
+                ClassificationPatternKind.FolderNameExact,
+                "vendor,_build,deps",
+                null, null, true, false, true, 0.78,
+                "Project dependency or build folder (`vendor`, `_build`, or `deps`).",
+                "Reinstall with `composer install` or `mix deps.get && mix compile`.",
+                "Review project activity before removing.",
+                "composer install",
+                true, true, 600),
+            (ctx, path, days) =>
+            {
+                if (!ctx.Entry.IsDirectory ||
+                    !(ctx.Entry.Name.Equals("vendor", StringComparison.OrdinalIgnoreCase) ||
+                      ctx.Entry.Name.Equals("_build", StringComparison.OrdinalIgnoreCase) ||
+                      ctx.Entry.Name.Equals("deps", StringComparison.OrdinalIgnoreCase)))
+                {
+                    return null;
+                }
+
+                if (ContainsRootPrefix(path, @"\Windows\") || ContainsRootPrefix(path, @"\Program Files"))
+                {
+                    return null;
+                }
+
+                var isElixir = ctx.Entry.Name.Equals("_build", StringComparison.OrdinalIgnoreCase) ||
+                               ctx.Entry.Name.Equals("deps", StringComparison.OrdinalIgnoreCase);
+                return MakeResult("builtin.review.php-elixir-deps", "PHP / Elixir Project Dependencies",
+                    DeletabilityCategory.ReviewBeforeDeleting, 0.78,
+                    $"Project folder `{ctx.Entry.Name}`; reinstallable from lockfile.",
+                    "Requires reinstalling dependencies before running the project.",
+                    isElixir ? "Run `mix deps.get && mix compile` to restore." : "Run `composer install` to restore.",
+                    isElixir ? "mix deps.get && mix compile" : "composer install",
+                    true, days.HasValue && days.Value >= StaleBuildDaysThreshold, ctx);
+            }),
+
+        new LambdaClassificationRule(
+            new ClassificationRuleDefinition(
+                "builtin.safe.conda-pkgs",
+                "Conda Package Cache",
+                "Cached Conda tarballs and extracted packages (`\\.conda\\pkgs`).",
+                DeletabilityCategory.SafeToDelete,
+                ClassificationPatternKind.PathContains,
+                @"\.conda\pkgs",
+                null, null, true, false, true, 0.93,
+                "Conda package download cache; safe to clean with `conda clean --all`.",
+                "Future Conda environment creation will re-download packages.",
+                "Run `conda clean --all` or delete directly.",
+                "conda clean --all",
+                true, true, 746),
+            (ctx, path, _) => ctx.Entry.IsDirectory && ContainsPathSegmentSequence(path, @"\.conda\pkgs", exactEnd: true)
+                ? MakeResult("builtin.safe.conda-pkgs", "Conda Package Cache",
+                    DeletabilityCategory.SafeToDelete, 0.93,
+                    "Conda package cache; safe to clean.",
+                    "Future Conda installs will re-download packages.",
+                    "Run `conda clean --all` or delete directly.",
+                    "conda clean --all", true, false, ctx)
+                : null),
+
+        new LambdaClassificationRule(
+            new ClassificationRuleDefinition(
+                "builtin.review.ai-model-caches",
+                "AI / ML Model Caches (HuggingFace, PyTorch, Whisper)",
+                "Downloaded AI/ML model weights in `\\.cache\\huggingface`, `\\.cache\\torch`, and `\\.cache\\whisper`.",
+                DeletabilityCategory.ReviewBeforeDeleting,
+                ClassificationPatternKind.PathContains,
+                @"\.cache\huggingface",
+                null, null, true, false, true, 0.88,
+                "Downloaded AI/ML model weights cache (often multi-GB).",
+                "Models will be re-downloaded (multi-GB) the next time an AI script loads them.",
+                "Review which models you still use before deleting.",
+                null,
+                true, true, 598),
+            (ctx, path, _) => ctx.Entry.IsDirectory &&
+                (ContainsPathSegmentSequence(path, @"\.cache\huggingface", exactEnd: true) ||
+                 ContainsPathSegmentSequence(path, @"\.cache\torch", exactEnd: true) ||
+                 ContainsPathSegmentSequence(path, @"\.cache\whisper", exactEnd: true))
+                ? MakeResult("builtin.review.ai-model-caches", "AI / ML Model Caches (HuggingFace / PyTorch / Whisper)",
+                    DeletabilityCategory.ReviewBeforeDeleting, 0.88,
+                    "Cached AI/ML model weights; re-downloadable but often very large.",
+                    "Next run of scripts using these models will re-download them.",
+                    "Review before deleting to avoid re-downloading active models.",
+                    null, true, false, ctx)
+                : null),
+
+        new LambdaClassificationRule(
+            new ClassificationRuleDefinition(
+                "builtin.safe.ide-caches",
+                "IDE Caches (JetBrains & VS Code)",
+                "Regenerable IDE index/cache directories for JetBrains IDEs and VS Code.",
+                DeletabilityCategory.SafeToDelete,
+                ClassificationPatternKind.PathContains,
+                @"\AppData\Roaming\Code\CachedData",
+                null, null, true, false, true, 0.92,
+                "IDE index or bytecode cache; automatically regenerated on next launch.",
+                "Close the IDE before deleting; next startup will re-index projects.",
+                "Close IDE, then delete safely.",
+                null,
+                true, true, 744),
+            (ctx, path, _) => ctx.Entry.IsDirectory &&
+                (ContainsPathSegmentSequence(path, @"\AppData\Roaming\Code\CachedData", exactEnd: true) ||
+                 ContainsPathSegmentSequence(path, @"\AppData\Roaming\Code\Cache", exactEnd: true) ||
+                 (path.Contains(@"\AppData\Local\JetBrains\", StringComparison.OrdinalIgnoreCase) &&
+                  (ctx.Entry.Name.Equals("caches", StringComparison.OrdinalIgnoreCase) ||
+                   ctx.Entry.Name.Equals("log", StringComparison.OrdinalIgnoreCase))))
+                ? MakeResult("builtin.safe.ide-caches", "IDE Caches (JetBrains & VS Code)",
+                    DeletabilityCategory.SafeToDelete, 0.92,
+                    "Regenerable IDE cache/log directory.",
+                    "Close the IDE first; next launch will rebuild caches.",
+                    "Safe to delete while IDE is closed.",
+                    null, true, false, ctx)
+                : null),
+
         new LambdaClassificationRule(
             new ClassificationRuleDefinition(
                 "builtin.review.old-installers",

@@ -80,6 +80,11 @@
                         </StackPanel>
                     </Border>
 
+                    <Button Content="+ Custom Rule" Height="32" Padding="10,0" Margin="0,0,8,0"
+                            Command="{Binding ShowRulesTabCommand}"
+                            ToolTip="Add a custom cleanup folder or pattern rule"
+                            AutomationProperties.AutomationId="AddCustomRuleShortcutButton"/>
+
                     <Button Content="Refresh" Height="32" Padding="12,0" Margin="0,0,8,0"
                             IsEnabled="{Binding HasScanData}"
                             Command="{Binding RefreshCommand}"
