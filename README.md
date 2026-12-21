@@ -4,7 +4,7 @@
 
 A developer-focused, native Windows storage analyzer that identifies where your disk space goes, monitors growth in real time, and helps you safely reclaim gigabytes from development environments — without breaking your setup.
 
-[![Latest Release](https://img.shields.io/github/v/release/disturbedlord/DiskDetective?label=Download&color=2563eb)](https://github.com/disturbedlord/DiskDetective/releases/latest)
+[![Latest Release](https://img.shields.io/github/v/release/disturbedlord/PruneBox?label=Download&color=2563eb)](https://github.com/disturbedlord/PruneBox/releases/latest)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078d4)
 ![Stack](https://img.shields.io/badge/.NET%208-WPF%20%7C%20SQLite-512bd4)
 ![Offline](https://img.shields.io/badge/100%25%20offline-no%20admin%20required-16a34a)
@@ -77,7 +77,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full architecture, Wind
 
 ## Download & Run
 
-1. Go to the [**Latest Release**](https://github.com/disturbedlord/DiskDetective/releases/latest) page.
+1. Go to the [**Latest Release**](https://github.com/disturbedlord/PruneBox/releases/latest) page.
 2. Download the latest release zip (self-contained Windows x64 — no separate .NET installation required).
 3. Extract the zip and run `PruneBox.exe`.
 
