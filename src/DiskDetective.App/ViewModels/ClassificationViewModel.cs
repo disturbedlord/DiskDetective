@@ -869,11 +869,19 @@ public sealed partial class ClassificationViewModel : ObservableObject
             return;
         }
 
-        var scanId = SelectedScan.Id;
-        var displayedPaths = Items.Select(i => i.FullPath).ToList();
-        await Task.Run(() => _scanRepository.ReconcileMissingEntriesAsync(scanId, displayedPaths));
-        await LoadCurrentDriveAsync(forceReclassify: true);
-        _toasts.Show("Re-classified scan using active rules.", ToastLevel.Success);
+        IsClassifying = true;
+        try
+        {
+            var scanId = SelectedScan.Id;
+            var displayedPaths = Items.Select(i => i.FullPath).ToList();
+            await Task.Run(() => _scanRepository.ReconcileMissingEntriesAsync(scanId, displayedPaths));
+            await LoadCurrentDriveAsync(forceReclassify: true);
+            _toasts.Show("Re-classified scan using active rules.", ToastLevel.Success);
+        }
+        finally
+        {
+            IsClassifying = false;
+        }
     }
 
     [RelayCommand]
@@ -1074,7 +1082,7 @@ public sealed partial class ClassificationViewModel : ObservableObject
             HasScanData = true;
             StatusMessage = forceReclassify ? "Re-classifying scan entries..." : "Loading classification results...";
 
-            var summary = await _classification.ClassifyScanAsync(latest.Id, forceReclassify, ct);
+            var summary = await Task.Run(() => _classification.ClassifyScanAsync(latest.Id, forceReclassify, ct), ct);
             ct.ThrowIfCancellationRequested();
             ApplySummary(summary);
             await RefreshItemsAsync();

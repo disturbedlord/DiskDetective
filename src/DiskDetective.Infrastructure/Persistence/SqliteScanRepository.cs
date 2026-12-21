@@ -596,9 +596,9 @@ public sealed class SqliteScanRepository : IScanRepository
                 SELECT entry_id AS EntryId, full_path AS FullPath, is_directory AS IsDirectory,
                        logical_size AS LogicalSize, allocated_size AS AllocatedSize, file_count AS FileCount
                 FROM scan_classifications
-                WHERE scan_session_id = @scanId AND classification != 2;
+                WHERE scan_session_id = @scanId AND classification != @protectedCat;
                 """,
-                new { scanId = scanSessionId }).ConfigureAwait(false)).ToList();
+                new { scanId = scanSessionId, protectedCat = (int)DeletabilityCategory.Protected }).ConfigureAwait(false)).ToList();
         }
 
         if (rows.Count == 0)

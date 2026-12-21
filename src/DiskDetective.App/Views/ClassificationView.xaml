@@ -93,11 +93,6 @@
                 </StackPanel>
             </Grid>
 
-            <!-- LOADING BAR -->
-            <controls:LoadingOverlay Grid.Row="2"
-                                     IsLoading="{Binding IsBusy}"
-                                     Message="Analyzing cleanup candidates..."/>
-
             <ProgressBar Grid.Row="1" IsIndeterminate="True" Height="3" Margin="0,0,0,8"
                          Visibility="{Binding IsClassifying, Converter={StaticResource BoolToVis}}"/>
 
@@ -712,6 +707,11 @@
                     </ScrollViewer>
                 </Border>
             </Grid>
+
+            <!-- LOADING OVERLAY (on top of all tabs) -->
+            <controls:LoadingOverlay Grid.Row="2"
+                                     IsLoading="{Binding IsBusy}"
+                                     Message="Analyzing cleanup candidates..."/>
         </Grid>
 
         <!-- PREVIEW & CONFIRM CLEANUP MODAL OVERLAY -->
