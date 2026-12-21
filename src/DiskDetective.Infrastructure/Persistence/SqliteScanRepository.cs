@@ -586,7 +586,7 @@ public sealed class SqliteScanRepository : IScanRepository
     private async Task<int> ReconcileLiveClassificationSizesAsync(long scanSessionId, CancellationToken ct)
     {
         const long minCandidateBytes = 1024L * 1024L; // 1 MiB
-        const int perFolderBudgetMs = 1500;
+        const int perFolderBudgetMs = 4000;
 
         List<LiveClassRow> rows;
         await using (var conn = await _factory.OpenConnectionAsync(ct).ConfigureAwait(false))

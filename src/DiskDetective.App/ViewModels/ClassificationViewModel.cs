@@ -837,8 +837,9 @@ public sealed partial class ClassificationViewModel : ObservableObject
         IsClassifying = true;
         try
         {
+            var scanId = SelectedScan.Id;
             var displayedPaths = Items.Select(i => i.FullPath).ToList();
-            var pruned = await _scanRepository.ReconcileMissingEntriesAsync(SelectedScan.Id, displayedPaths);
+            var pruned = await Task.Run(() => _scanRepository.ReconcileMissingEntriesAsync(scanId, displayedPaths));
             await RefreshSummaryAndItemsAfterCleanupAsync();
             await RefreshHistoryAsync();
             if (IsRulesTab)
@@ -868,6 +869,9 @@ public sealed partial class ClassificationViewModel : ObservableObject
             return;
         }
 
+        var scanId = SelectedScan.Id;
+        var displayedPaths = Items.Select(i => i.FullPath).ToList();
+        await Task.Run(() => _scanRepository.ReconcileMissingEntriesAsync(scanId, displayedPaths));
         await LoadCurrentDriveAsync(forceReclassify: true);
         _toasts.Show("Re-classified scan using active rules.", ToastLevel.Success);
     }
