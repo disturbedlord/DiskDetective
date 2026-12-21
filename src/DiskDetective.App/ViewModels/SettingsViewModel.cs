@@ -45,6 +45,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     private bool _minimizeToTray = true;
 
     [ObservableProperty]
+    private bool _launchOnWindowsStartup;
+
+    [ObservableProperty]
     private bool _skipCompressionQueriesOnHdd = true;
 
     [ObservableProperty]
@@ -111,6 +114,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         SelectedHardLinkMode = s.HardLinkMode;
         DetailedScansToKeep = s.DetailedScansToKeepPerDrive;
         MinimizeToTray = s.MinimizeToTray;
+        LaunchOnWindowsStartup = s.LaunchOnWindowsStartup || WindowsStartupManager.IsEnabled();
         SkipCompressionQueriesOnHdd = s.SkipCompressionQueriesOnHdd;
         HideSelfFromMonitoring = s.HideSelfFromMonitoring;
         SelectedTrayGrowthWindowHours = s.TrayGrowthWindowHours is 1 or 12 or 24 ? s.TrayGrowthWindowHours : 24;
@@ -159,12 +163,14 @@ public sealed partial class SettingsViewModel : ObservableObject
             s.HardLinkMode = SelectedHardLinkMode;
             s.DetailedScansToKeepPerDrive = DetailedScansToKeep;
             s.MinimizeToTray = MinimizeToTray;
+            s.LaunchOnWindowsStartup = LaunchOnWindowsStartup;
             s.SkipCompressionQueriesOnHdd = SkipCompressionQueriesOnHdd;
             s.HideSelfFromMonitoring = HideSelfFromMonitoring;
             s.TrayGrowthWindowHours = SelectedTrayGrowthWindowHours;
             s.ExcludedPaths = new List<string>(ExcludedPaths);
 
             await _settingsService.SaveAsync(s);
+            WindowsStartupManager.SetEnabled(s.LaunchOnWindowsStartup);
             _themeService.ApplyTheme(s.Theme);
             Reload();
             _toasts.Show("Settings saved.", ToastLevel.Success);

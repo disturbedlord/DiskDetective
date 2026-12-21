@@ -33,6 +33,8 @@
                         <ComboBox Width="170" ItemsSource="{Binding TrayGrowthWindowOptions}" SelectedValuePath="Value"
                                   SelectedValue="{Binding SelectedTrayGrowthWindowHours, Mode=TwoWay}"/>
                     </StackPanel>
+                    <CheckBox Content="Launch Disk Detective automatically on Windows startup (starts minimized in System Tray)"
+                              IsChecked="{Binding LaunchOnWindowsStartup, Mode=TwoWay}" Margin="0,0,0,6"/>
                     <CheckBox Content="Minimize to System Tray when closing window (keeps live monitoring active)"
                               IsChecked="{Binding MinimizeToTray, Mode=TwoWay}" Margin="0,0,0,6"/>
                     <CheckBox Content="Hide Disk Detective itself from Process Activity and live monitoring"

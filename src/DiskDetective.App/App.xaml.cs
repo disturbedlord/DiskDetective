@@ -135,9 +135,14 @@ public partial class App : Application
             var settings = _host.Services.GetRequiredService<ISettingsService>().Current;
             _host.Services.GetRequiredService<IThemeService>().ApplyTheme(settings.Theme);
 
+            var startMinimized = Array.Exists(e.Args, a => string.Equals(a, WindowsStartupManager.MinimizedArg, StringComparison.OrdinalIgnoreCase));
+
             var mainWindow = _host.Services.GetRequiredService<MainWindow>();
             var shellVm = _host.Services.GetRequiredService<ShellViewModel>();
-            mainWindow.Show();
+            if (!startMinimized)
+            {
+                mainWindow.Show();
+            }
             shellVm.Initialize();
 
             _trayIcon = new TrayIconService(

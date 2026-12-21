@@ -228,6 +228,7 @@ public sealed class AppSettings
     public int MonitoringRetentionDays { get; set; } = 14;
     public bool AutoStartMonitoring { get; set; }
     public bool MinimizeToTray { get; set; } = true;
+    public bool LaunchOnWindowsStartup { get; set; }
     public bool SkipCompressionQueriesOnHdd { get; set; } = true;
     public bool HideSelfFromMonitoring { get; set; } = true;
     public int TrayGrowthWindowHours { get; set; } = 24;
@@ -249,6 +250,7 @@ public sealed class AppSettings
         MonitoringRetentionDays = MonitoringRetentionDays,
         AutoStartMonitoring = AutoStartMonitoring,
         MinimizeToTray = MinimizeToTray,
+        LaunchOnWindowsStartup = LaunchOnWindowsStartup,
         SkipCompressionQueriesOnHdd = SkipCompressionQueriesOnHdd,
         HideSelfFromMonitoring = HideSelfFromMonitoring,
         TrayGrowthWindowHours = TrayGrowthWindowHours
