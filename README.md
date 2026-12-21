@@ -37,9 +37,9 @@ But developers need answers to different questions:
 ## Key Features
 
 ### Developer Storage Intelligence
-- **Rebuildable vs. Valuable Data:** Automatically distinguishes safely rebuildable/re-downloadable artifacts (`node_modules`, `.next`, `.vite`, `npm`/`pnpm`/`yarn`, `.NET` `bin`/`obj`/NuGet, Python `.venv`/`pip`/`uv`, Android `.gradle`) from data that needs review or protection (like Docker volumes or system directories).
+- **Rebuildable vs. Valuable Data:** Automatically distinguishes safely rebuildable/re-downloadable artifacts across **Node.js / JS frameworks** (`node_modules`, `.next`, `.nuxt`, `.svelte-kit`, `.vite`, `.turbo`, `npm`/`pnpm`/`yarn`, Electron, Playwright/Cypress), **.NET** (`bin`/`obj`, NuGet), **Rust** (`.cargo`, `target`), **Go** (`go-build`, `go\pkg\mod`), **Java / JVM** (Maven `.m2`, Gradle, Ivy, SBT), **Python & AI/ML** (`pip`, `uv`, `.venv`, Conda, Ollama, HuggingFace, PyTorch, Whisper), **Flutter / Dart** (`Pub\Cache`, `.dart_tool`), **C / C++** (`vcpkg`, Conan, CMake), **PHP / Elixir** (`Composer`, `vendor`, `_build`), and **IDEs** (JetBrains, VS Code) — while keeping valuable or system data protected.
 - **Stale Build Detection:** Flags build outputs unused for **> 3 months** and provides **copyable CLI rebuild/cleanup commands**.
-- **Application & Dev Environment Inspector:** Surfaces storage used by Docker, WSL2 (`.vhdx`), Node.js, .NET, Android Studio, Visual Studio, Ollama, Python, and installed Windows apps.
+- **Dynamic Application & Dev Environment Inspector:** Automatically surfaces whichever dev environments and virtual disks (Docker, WSL2 `.vhdx`, Rust, Go, JVM, Flutter, Node.js, .NET, Android Studio, Visual Studio, Ollama/AI, Python, C/C++, PHP) exist on your system, plus installed Windows apps.
 
 ![Application & Dev Environment Storage Inspector](docs/screenshots/applications-dev.png)
 
