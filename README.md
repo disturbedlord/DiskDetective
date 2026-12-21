@@ -91,16 +91,16 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full architecture, Wind
 
 ```powershell
 # Build (Release)
-dotnet build DiskDetective.sln -c Release
+dotnet build PruneBox.sln -c Release
 
 # Run automated tests (99 unit & integration tests)
-dotnet test DiskDetective.sln -c Release
+dotnet test PruneBox.sln -c Release
 
 # Launch
 Start-Process ".\src\DiskDetective.App\bin\Release\net8.0-windows\PruneBox.exe"
 ```
 
 ### Local Data & Logs
-- **Database:** `%LocalAppData%\DiskDetective\diskdetective.db`
-- **Settings:** `%LocalAppData%\DiskDetective\settings.json`
-- **Logs:** `%LocalAppData%\DiskDetective\logs\diskdetective-*.log`
+- **Database:** `%LocalAppData%\PruneBox\prunebox.db`
+- **Settings:** `%LocalAppData%\PruneBox\settings.json`
+- **Logs:** `%LocalAppData%\PruneBox\logs\prunebox-.log`
