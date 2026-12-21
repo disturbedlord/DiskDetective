@@ -1,8 +1,6 @@
 # PruneBox
 
-### Your development environment shouldn't eat your disk.
-
-**Understand your disk. Reclaim your workspace.**
+### Understand your dev storage. Prune it safely.
 
 A developer-focused, native Windows storage analyzer that identifies where your disk space goes, monitors growth in real time, and helps you safely reclaim gigabytes from development environments — without breaking your setup.
 
