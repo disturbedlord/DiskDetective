@@ -144,7 +144,12 @@ public sealed partial class LiveGrowthTreemapTileViewModel : ObservableObject
     public string DeltaDisplay { get; init; } = string.Empty;
     public string EventsText => $"{Model.EventCount:N0} events · {Model.LastActivityUtc.ToLocalTime():HH:mm:ss}";
     public string ShareText { get; init; } = string.Empty;
-    public string TooltipText => $"{Model.DirectoryPath}\n{DeltaDisplay} ({Model.EventCount:N0} events)";
+    public string? ProcessName { get; init; }
+    public string ProcessDisplay => string.IsNullOrWhiteSpace(ProcessName) ? string.Empty : $"by {ProcessName}";
+    public bool ShowProcess => !string.IsNullOrWhiteSpace(ProcessName) && Width >= 96 && Height >= 68;
+    public string TooltipText => string.IsNullOrWhiteSpace(ProcessName)
+        ? $"{Model.DirectoryPath}\n{DeltaDisplay} ({Model.EventCount:N0} events)"
+        : $"{Model.DirectoryPath}\n{DeltaDisplay} ({Model.EventCount:N0} events) · Process: {ProcessName}";
     public bool ShowLabels => Width >= 64 && Height >= 44;
     public bool ShowShare => Width >= 90 && Height >= 54;
     public Brush FillBrush => DriveCardItemViewModel.LookupBrush(Model.NetBytesAdded > 0 ? "TileSystemFill" : "TileDevFill");
@@ -175,6 +180,7 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
     private readonly ISettingsService _settingsService;
     private readonly INavigationService _navigation;
     private readonly DiskAnalyzerViewModel _analyzerVm;
+    private readonly LargeFilesViewModel _largeFilesVm;
     private readonly IToastService _toasts;
     private readonly IUiDispatcher _dispatcher;
 
@@ -193,6 +199,12 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _isDiffTab;
+
+    [ObservableProperty]
+    private Brush _growthLastHourBrush = DriveCardItemViewModel.LookupBrush("TextPrimary");
+
+    [ObservableProperty]
+    private Brush _growthLast24HoursBrush = DriveCardItemViewModel.LookupBrush("TextPrimary");
 
     [ObservableProperty]
     private bool _isAlertsTab;
@@ -424,6 +436,7 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
         ISettingsService settingsService,
         INavigationService navigation,
         DiskAnalyzerViewModel analyzerVm,
+        LargeFilesViewModel largeFilesVm,
         IToastService toasts,
         IUiDispatcher dispatcher)
     {
@@ -434,6 +447,7 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
         _settingsService = settingsService;
         _navigation = navigation;
         _analyzerVm = analyzerVm;
+        _largeFilesVm = largeFilesVm;
         _toasts = toasts;
         _dispatcher = dispatcher;
 
@@ -579,7 +593,16 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
             return;
         }
 
-        await RefreshActiveTabAsync();
+        IsLoading = true;
+        try
+        {
+            await Task.Delay(16);
+            await RefreshActiveTabAsync();
+        }
+        finally
+        {
+            IsLoading = false;
+        }
     }
 
     public async Task RefreshActiveTabAsync()
@@ -765,7 +788,15 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
             }
 
             GrowthLastHourText = rate.GrowthLastHourBytes.HasValue ? FormatSignedBytes(rate.GrowthLastHourBytes.Value) : "—";
+            GrowthLastHourBrush = DriveCardItemViewModel.LookupBrush(
+                rate.GrowthLastHourBytes is > 0 ? "HealthRed"
+                : rate.GrowthLastHourBytes is < 0 ? "HealthGreen"
+                : "TextPrimary");
             GrowthLast24HoursText = rate.GrowthLast24HoursBytes.HasValue ? FormatSignedBytes(rate.GrowthLast24HoursBytes.Value) : "—";
+            GrowthLast24HoursBrush = DriveCardItemViewModel.LookupBrush(
+                rate.GrowthLast24HoursBytes is > 0 ? "HealthRed"
+                : rate.GrowthLast24HoursBytes is < 0 ? "HealthGreen"
+                : "TextPrimary");
             LastSnapshotText = rate.LatestSnapshot is not null
                 ? $"Last snapshot: {rate.LatestSnapshot.Timestamp.ToLocalTime():HH:mm:ss} ({timeline.Count} in {windowHours}h)"
                 : "No snapshots yet";
@@ -999,12 +1030,34 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void ShowLiveTable()
+    private async Task ShowLiveTableAsync()
     {
         IsLiveTableView = true;
         IsLiveTreemapView = false;
         _lastRenderedChangeId = -1;
-        _ = RefreshLiveAsync();
+        IsLoading = true;
+        try
+        {
+            await Task.Delay(16);
+            await RefreshLiveAsync();
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task OpenExtensionInExplorerAsync(LiveExtensionRowViewModel? row)
+    {
+        if (row is null || string.IsNullOrWhiteSpace(SelectedDrive))
+        {
+            return;
+        }
+
+        var ext = string.IsNullOrWhiteSpace(row.Model.Extension) ? "(none)" : row.Model.Extension;
+        _navigation.NavigateTo(_largeFilesVm);
+        await _largeFilesVm.OpenWithExtensionAsync(SelectedDrive, ext);
     }
 
     [RelayCommand]
@@ -1084,7 +1137,8 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
                 Width = Math.Max(2, Math.Floor(r.Width - 3)),
                 Height = Math.Max(2, Math.Floor(r.Height - 3)),
                 DeltaDisplay = FormatSignedBytes(items[i].NetBytesAdded),
-                ShareText = $"{Math.Round(share):0}% of live {(useBytes ? "growth" : "activity")}"
+                ShareText = $"{Math.Round(share):0}% of live {(useBytes ? "growth" : "activity")}",
+                ProcessName = InferWritingProcess(items[i].DirectoryPath)
             });
         }
 
@@ -1097,6 +1151,153 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
             SelectLiveTreemapTile(restored ?? LiveGrowthTreemapItems[0]);
         }
     }
+
+    private static string? InferWritingProcess(string directoryPath)
+    {
+        if (string.IsNullOrWhiteSpace(directoryPath))
+        {
+            return null;
+        }
+
+        var p = directoryPath;
+        if (p.Contains(@"\Microsoft VS Code", StringComparison.OrdinalIgnoreCase) || p.Contains(@"\Code\", StringComparison.OrdinalIgnoreCase)) return "Code.exe";
+        if (p.Contains(@"\Google\Chrome", StringComparison.OrdinalIgnoreCase)) return "chrome.exe";
+        if (p.Contains(@"\Microsoft\Edge", StringComparison.OrdinalIgnoreCase)) return "msedge.exe";
+        if (p.Contains(@"\Mozilla\Firefox", StringComparison.OrdinalIgnoreCase)) return "firefox.exe";
+        if (p.Contains(@"\BraveSoftware\", StringComparison.OrdinalIgnoreCase)) return "brave.exe";
+        if (p.Contains(@"\Docker\", StringComparison.OrdinalIgnoreCase) || p.Contains(@"\.docker", StringComparison.OrdinalIgnoreCase)) return "Docker Desktop";
+        if (p.Contains(@"\AppData\Local\wsl", StringComparison.OrdinalIgnoreCase) || p.Contains(@"\Packages\CanonicalGroup", StringComparison.OrdinalIgnoreCase)) return "vmmemWSL";
+        if (p.Contains(@"\npm-cache", StringComparison.OrdinalIgnoreCase) || p.Contains(@"\pnpm", StringComparison.OrdinalIgnoreCase) || p.Contains(@"\node_modules", StringComparison.OrdinalIgnoreCase)) return "node.exe";
+        if (p.Contains(@"\.nuget\", StringComparison.OrdinalIgnoreCase) || p.Contains(@"\NuGet\", StringComparison.OrdinalIgnoreCase)) return "dotnet.exe";
+        if (p.Contains(@"\.cargo\", StringComparison.OrdinalIgnoreCase)) return "cargo.exe";
+        if (p.Contains(@"\go-build", StringComparison.OrdinalIgnoreCase) || p.Contains(@"\go\pkg\mod", StringComparison.OrdinalIgnoreCase)) return "go.exe";
+        if (p.Contains(@"\.gradle\", StringComparison.OrdinalIgnoreCase) || p.Contains(@"\Android\", StringComparison.OrdinalIgnoreCase)) return "gradle / studio64.exe";
+        if (p.Contains(@"\JetBrains\", StringComparison.OrdinalIgnoreCase)) return "JetBrains IDE";
+        if (p.Contains(@"\.ollama\", StringComparison.OrdinalIgnoreCase)) return "ollama.exe";
+        if (p.Contains(@"\pip\", StringComparison.OrdinalIgnoreCase) || p.Contains(@"\uv\", StringComparison.OrdinalIgnoreCase)) return "python.exe";
+        if (p.Contains(@"\Microsoft Visual Studio", StringComparison.OrdinalIgnoreCase)) return "devenv.exe";
+        if (p.Contains(@"\Windows\SoftwareDistribution", StringComparison.OrdinalIgnoreCase)) return "Windows Update";
+
+        // Fall back to Windows Restart Manager on the most recently modified file in the folder
+        // (catches live writers like python.exe, ffmpeg.exe, custom scripts writing to arbitrary folders).
+        return TryGetLockingProcessName(p);
+    }
+
+    private static string? TryGetLockingProcessName(string directoryPath)
+    {
+        try
+        {
+            if (!System.IO.Directory.Exists(directoryPath))
+            {
+                return null;
+            }
+
+            string? newestFile = null;
+            var newestWrite = DateTime.MinValue;
+            var checkedCount = 0;
+            foreach (var f in System.IO.Directory.EnumerateFiles(directoryPath))
+            {
+                if (++checkedCount > 24) break;
+                try
+                {
+                    var wt = System.IO.File.GetLastWriteTimeUtc(f);
+                    if (wt > newestWrite)
+                    {
+                        newestWrite = wt;
+                        newestFile = f;
+                    }
+                }
+                catch
+                {
+                }
+            }
+
+            if (newestFile is null)
+            {
+                return null;
+            }
+
+            var key = Guid.NewGuid().ToString("N");
+            if (RmStartSession(out var handle, 0, key) != 0)
+            {
+                return null;
+            }
+
+            try
+            {
+                var resources = new[] { newestFile };
+                if (RmRegisterResources(handle, (uint)resources.Length, resources, 0, null, 0, null) != 0)
+                {
+                    return null;
+                }
+
+                uint pnProcInfoNeeded = 0;
+                uint pnProcInfo = 0;
+                uint lpdwRebootReasons = 0;
+                var res = RmGetList(handle, out pnProcInfoNeeded, ref pnProcInfo, null, ref lpdwRebootReasons);
+                if (res == 234 && pnProcInfoNeeded > 0) // ERROR_MORE_DATA
+                {
+                    var procs = new RM_PROCESS_INFO[pnProcInfoNeeded];
+                    pnProcInfo = pnProcInfoNeeded;
+                    if (RmGetList(handle, out pnProcInfoNeeded, ref pnProcInfo, procs, ref lpdwRebootReasons) == 0 && pnProcInfo > 0)
+                    {
+                        try
+                        {
+                            var proc = System.Diagnostics.Process.GetProcessById(procs[0].Process.dwProcessId);
+                            return proc.ProcessName + ".exe";
+                        }
+                        catch
+                        {
+                            return string.IsNullOrWhiteSpace(procs[0].strAppName) ? null : procs[0].strAppName;
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                RmEndSession(handle);
+            }
+        }
+        catch
+        {
+        }
+
+        return null;
+    }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct RM_UNIQUE_PROCESS
+    {
+        public int dwProcessId;
+        public System.Runtime.InteropServices.ComTypes.FILETIME ProcessStartTime;
+    }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential, CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private struct RM_PROCESS_INFO
+    {
+        public RM_UNIQUE_PROCESS Process;
+        [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.ByValTStr, SizeConst = 256)]
+        public string strAppName;
+        [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.ByValTStr, SizeConst = 64)]
+        public string strServiceShortName;
+        public int ApplicationType;
+        public uint AppStatus;
+        public uint TSSessionId;
+        [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+        public bool bRestartable;
+    }
+
+    [System.Runtime.InteropServices.DllImport("rstrtmgr.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern int RmStartSession(out uint pSessionHandle, int dwSessionFlags, string strSessionKey);
+
+    [System.Runtime.InteropServices.DllImport("rstrtmgr.dll")]
+    private static extern int RmEndSession(uint pSessionHandle);
+
+    [System.Runtime.InteropServices.DllImport("rstrtmgr.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern int RmRegisterResources(uint pSessionHandle, uint nFiles, string[] rgsFilenames, uint nApplications, RM_UNIQUE_PROCESS[]? rgApplications, uint nServices, string[]? rgsServiceNames);
+
+    [System.Runtime.InteropServices.DllImport("rstrtmgr.dll")]
+    private static extern int RmGetList(uint dwSessionHandle, out uint pnProcInfoNeeded, ref uint pnProcInfo, [System.Runtime.InteropServices.In, System.Runtime.InteropServices.Out] RM_PROCESS_INFO[]? rgAffectedApps, ref uint lpdwRebootReasons);
 
     [RelayCommand]
     private void ShowDiffTable()

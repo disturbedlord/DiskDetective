@@ -247,7 +247,8 @@ public sealed partial class DiskAnalyzerViewModel : ObservableObject
         ErrorMessage = null;
         try
         {
-            var scan = await _stats.GetLatestCompletedScanAsync(rootPath, ct);
+            await Task.Delay(16, ct);
+            var scan = await Task.Run(() => _stats.GetLatestCompletedScanAsync(rootPath, ct), ct);
             ct.ThrowIfCancellationRequested();
             if (scan is null)
             {

@@ -271,6 +271,12 @@
                                   SelectionMode="Single"
                                   MouseDoubleClick="CandidatesGrid_MouseDoubleClick"
                                   BorderThickness="0">
+                            <DataGrid.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Inspect in Folder Tree" Command="{Binding InspectInAnalyzerCommand}" CommandParameter="{Binding SelectedItem}"/>
+                                    <MenuItem Header="Open in Explorer" Command="{Binding OpenInExplorerCommand}" CommandParameter="{Binding SelectedItem.FullPath}"/>
+                                </ContextMenu>
+                            </DataGrid.ContextMenu>
                             <DataGrid.Columns>
                                 <DataGridTemplateColumn Header="" Width="38" CanUserSort="False">
                                     <DataGridTemplateColumn.CellTemplate>
@@ -343,18 +349,6 @@
                                         </Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
-
-                                <DataGridTemplateColumn Header="" Width="68" CanUserSort="False">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <Button Content="Explorer" Style="{StaticResource LinkButton}" FontSize="12.5"
-                                                    ToolTip="Open in Windows Explorer (or double-click row)"
-                                                    HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                    Command="{Binding DataContext.OpenInExplorerCommand, ElementName=CandidatesGrid}"
-                                                    CommandParameter="{Binding FullPath}"/>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
                     </Border>
@@ -373,14 +367,7 @@
                                 </StackPanel>
 
                                 <TextBlock Text="{Binding SelectedItem.Name}" FontSize="15" FontWeight="Bold" TextWrapping="Wrap"/>
-                                <TextBlock Text="{Binding SelectedItem.FullPath}" FontFamily="{StaticResource MonoFont}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,8"/>
-
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                    <Button Content="Open in Explorer" Padding="10,4" FontSize="12.5" Margin="0,0,6,0"
-                                            Command="{Binding OpenInExplorerCommand}" CommandParameter="{Binding SelectedItem.FullPath}"/>
-                                    <Button Content="Inspect in Analyzer" Style="{StaticResource LinkButton}" FontSize="12.5"
-                                            Command="{Binding InspectInAnalyzerCommand}" CommandParameter="{Binding SelectedItem}"/>
-                                </StackPanel>
+                                <TextBlock Text="{Binding SelectedItem.FullPath}" FontFamily="{StaticResource MonoFont}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,10"/>
 
                                 <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,12">
                                     <UniformGrid Columns="2">
@@ -430,16 +417,9 @@
                                     </Border>
                                 </StackPanel>
 
-                                <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="5" Padding="8,6" Margin="0,0,0,12">
+                                <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="5" Padding="8,6">
                                     <TextBlock Text="{Binding SelectedItem.DeletionStatusText}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
                                 </Border>
-
-                                <StackPanel Orientation="Horizontal">
-                                    <Button Content="Inspect in Analyzer" Padding="12,6" Margin="0,0,8,0"
-                                            Command="{Binding InspectInAnalyzerCommand}" CommandParameter="{Binding SelectedItem}"/>
-                                    <Button Content="Open in Explorer" Style="{StaticResource LinkButton}"
-                                            Command="{Binding OpenInExplorerCommand}" CommandParameter="{Binding SelectedItem.FullPath}"/>
-                                </StackPanel>
                             </StackPanel>
                         </ScrollViewer>
                     </Border>
@@ -718,7 +698,7 @@
             </Grid>
 
             <!-- LOADING OVERLAY (on top of all tabs) -->
-            <controls:LoadingOverlay Grid.Row="2"
+            <controls:LoadingOverlay Grid.Row="2" Panel.ZIndex="99"
                                      IsLoading="{Binding IsBusy}"
                                      Message="Analyzing cleanup candidates..."/>
         </Grid>

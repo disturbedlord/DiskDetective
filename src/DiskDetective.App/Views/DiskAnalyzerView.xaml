@@ -13,15 +13,10 @@
         </Grid.RowDefinitions>
 
         <Grid Grid.Row="0" Margin="0,0,0,12">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <StackPanel Grid.Column="0" Margin="0,0,14,0">
-                <TextBlock Text="Disk Analyzer" Style="{StaticResource PageTitle}"/>
-                <TextBlock Text="Browse scanned folders and large files with logical vs. allocated sizes." FontSize="13" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
+            <StackPanel>
+                <TextBlock Text="Folder Tree" Style="{StaticResource PageTitle}"/>
+                <TextBlock Text="Browse scanned folders and large files with logical vs. allocated sizes. Right-click any item to open in Explorer." FontSize="13" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
             </StackPanel>
-            <Button Grid.Column="1" Content="Open in Explorer" Command="{Binding OpenInExplorerCommand}" CommandParameter="{Binding SelectedRow}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
         </Grid>
 
         <!-- Controls bar -->
@@ -29,7 +24,7 @@
             <ComboBox Width="110" Margin="0,0,8,4" ItemsSource="{Binding ScannedDrives}" SelectedItem="{Binding SelectedDrive, Mode=TwoWay}"/>
             <ComboBox Width="140" Margin="0,0,8,4" ItemsSource="{Binding SortFields}" SelectedItem="{Binding SelectedSort, Mode=TwoWay}"/>
             <Button Content="{Binding SortDirectionText}" Command="{Binding ToggleSortDirectionCommand}" MinWidth="64" Margin="0,0,8,4"/>
-            <ToggleButton Content="Re-downloadable &amp; Rebuildable Only"
+            <ToggleButton Content="Dev &amp; Reclaimable Only"
                           IsChecked="{Binding ShowRebuildableOnly, Mode=TwoWay}"
                           Padding="12,5" Margin="0,0,8,4" Cursor="Hand"
                           ToolTip="Show detected dev caches, node_modules, build outputs, temp folders, and Docker/WSL2 virtual disks across the scanned drive">
@@ -119,6 +114,11 @@
             <DataGrid.InputBindings>
                 <KeyBinding Key="Return" Command="{Binding OpenEntryCommand}" CommandParameter="{Binding SelectedRow}"/>
             </DataGrid.InputBindings>
+            <DataGrid.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="Open in Explorer" Command="{Binding OpenInExplorerCommand}" CommandParameter="{Binding SelectedRow}"/>
+                </ContextMenu>
+            </DataGrid.ContextMenu>
             <DataGrid.Columns>
                 <DataGridTextColumn Header="" Binding="{Binding TypeGlyph}" SortMemberPath="Entry.IsDirectory" Width="34"/>
                 <DataGridTextColumn Header="NAME" Binding="{Binding Entry.Name}" SortMemberPath="Entry.Name" Width="Auto" MinWidth="240" MaxWidth="560"/>
@@ -156,7 +156,7 @@
             </DataGrid.Columns>
         </DataGrid>
 
-        <controls:LoadingOverlay Grid.Row="4"
+        <controls:LoadingOverlay Grid.Row="4" Panel.ZIndex="99"
                                  IsLoading="{Binding IsLoading}"
                                  Message="Loading folder contents..."/>
 

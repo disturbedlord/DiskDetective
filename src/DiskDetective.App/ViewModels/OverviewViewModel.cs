@@ -314,7 +314,7 @@ public sealed partial class OverviewViewModel : ObservableObject
     private bool _hasScanData;
 
     [ObservableProperty]
-    private bool _isDevPriorityOnly;
+    private bool _isDevPriorityOnly = true;
 
     [ObservableProperty]
     private bool _isZoomedIntoOther;
@@ -552,6 +552,16 @@ public sealed partial class OverviewViewModel : ObservableObject
                 IsLoading = false;
             }
         }
+    }
+
+    [RelayCommand]
+    private void RunQuickDevScan()
+    {
+        var dlg = new Views.QuickDevScanWindow(SelectedDrive?.RootPath)
+        {
+            Owner = System.Windows.Application.Current?.MainWindow
+        };
+        dlg.ShowDialog();
     }
 
     [RelayCommand]

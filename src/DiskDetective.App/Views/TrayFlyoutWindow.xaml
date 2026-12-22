@@ -7,7 +7,7 @@
         Background="Transparent"
         ResizeMode="NoResize"
         SizeToContent="Height"
-        Width="400"
+        Width="420"
         Topmost="True"
         ShowInTaskbar="False"
         TextOptions.TextFormattingMode="Display"
@@ -33,10 +33,12 @@
                             <ContentPresenter x:Name="Cp"
                                               HorizontalAlignment="Center"
                                               VerticalAlignment="Center"
-                                              TextElement.Foreground="{TemplateBinding Foreground}">
+                                              TextElement.Foreground="{TemplateBinding Foreground}"
+                                              TextElement.FontFamily="{TemplateBinding FontFamily}">
                                 <ContentPresenter.Resources>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Foreground" Value="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}"/>
+                                        <Setter Property="FontFamily" Value="{Binding Path=(TextElement.FontFamily), RelativeSource={RelativeSource AncestorType=ContentPresenter}}"/>
                                     </Style>
                                 </ContentPresenter.Resources>
                             </ContentPresenter>
@@ -64,15 +66,21 @@
         </Border.Effect>
 
         <StackPanel>
-            <!-- HEADER -->
-            <Grid Margin="14,12,14,10">
+            <!-- HEADER (draggable when pinned) -->
+            <Grid Margin="14,12,14,10" Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Ellipse x:Name="HealthDot" Width="9" Height="9" Margin="0,0,8,0" Fill="{DynamicResource HealthGreen}"/>
                     <TextBlock Text="PruneBox" FontFamily="Georgia" FontSize="15" FontWeight="Bold"/>
                 </StackPanel>
-                <TextBlock x:Name="HourlyRateText" Text="—" FontSize="12.5" FontWeight="SemiBold"
-                           Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                           ToolTip="Net change in used space on your primary drive over the last hour (based on periodic storage snapshots)."/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock x:Name="HourlyRateText" Text="—" FontSize="12.5" FontWeight="SemiBold"
+                               Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,8,0"
+                               ToolTip="Net change in used space on your primary drive over the last hour (based on periodic storage snapshots)."/>
+                    <Button x:Name="PinButton" Content="&#xE718;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12"
+                            Width="26" Height="26" Padding="0" Style="{StaticResource TrayPillButton}"
+                            ToolTip="Pin mini dashboard on screen (drag header to move)"
+                            Click="TogglePin_Click"/>
+                </StackPanel>
             </Grid>
 
             <!-- ALL DRIVES SUMMARY + SLIM CAPACITY BARS -->
@@ -104,7 +112,7 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0" x:Name="LiveGrowthHeaderText" Text="LIVE GROWTH" FontSize="11" FontWeight="Bold"
                                Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
-                    <Border Grid.Column="1" HorizontalAlignment="Center" Background="{DynamicResource BgCardAlt}"
+                    <Border x:Name="RangePillBorder" Grid.Column="1" HorizontalAlignment="Center" Background="{DynamicResource BgCardAlt}"
                             BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="2" Margin="6,0">
                         <StackPanel Orientation="Horizontal">
                             <Button x:Name="Range1hBtn" Content="1h" Style="{StaticResource TrayPillButton}"
@@ -122,6 +130,8 @@
                                     Click="ShowTreemap_Click"/>
                             <Button x:Name="ListModeBtn" Content="List" Style="{StaticResource TrayPillButton}"
                                     Click="ShowList_Click"/>
+                            <Button x:Name="AlertsModeBtn" Content="Alerts" Style="{StaticResource TrayPillButton}"
+                                    Click="ShowAlerts_Click"/>
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -144,7 +154,7 @@
                         <ItemsControl x:Name="MiniTreemapControl">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <Canvas Width="342" Height="148" ClipToBounds="True" SnapsToDevicePixels="True"/>
+                                    <Canvas Width="356" Height="148" HorizontalAlignment="Center" ClipToBounds="True" SnapsToDevicePixels="True"/>
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemContainerStyle>
@@ -216,10 +226,57 @@
                         </ItemsControl>
                     </Border>
 
+                    <!-- ALERTS LIST -->
+                    <Border x:Name="AlertsBorder" Background="{DynamicResource BgCardAlt}"
+                            BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"
+                            CornerRadius="6" Padding="8,6" Visibility="Collapsed">
+                        <Grid>
+                            <TextBlock x:Name="AlertsEmptyText" Text="No active alerts." FontSize="12.5"
+                                       Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" Margin="0,14"/>
+                            <ScrollViewer MaxHeight="164" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl x:Name="AlertsList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="Transparent" CornerRadius="5" Padding="5,4" Margin="0,1" Cursor="Hand"
+                                                    ToolTip="{Binding TooltipText}" MouseLeftButtonUp="AlertItem_Click">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Style.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource BgHover}"/>
+                                                            </Trigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Ellipse Grid.Column="0" Width="7" Height="7" Fill="{Binding SeverityBrush}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="12" Foreground="{DynamicResource TextPrimary}"
+                                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                    <TextBlock Grid.Column="2" Text="{Binding TimeText}" FontFamily="{StaticResource MonoFont}" FontSize="11"
+                                                               Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                    <Button Grid.Column="3" Content="×" Style="{StaticResource LinkButton}" FontSize="13" Padding="4,0"
+                                                            Foreground="{DynamicResource TextMuted}" ToolTip="Dismiss alert"
+                                                            Click="DismissAlert_Click" Tag="{Binding Id}"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+
                     <controls:LoadingOverlay x:Name="RangeLoadingOverlay" Message="Loading..."/>
                 </Grid>
 
-                <TextBlock Text="Showing top 5 growing folders · Open Dashboard for full view."
+                <TextBlock x:Name="FooterCaptionText" Text="Showing top 5 growing folders · Open Dashboard for full view."
                            FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,6,0,0"/>
             </StackPanel>
 

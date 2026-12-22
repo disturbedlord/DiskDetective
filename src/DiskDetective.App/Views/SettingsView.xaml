@@ -1,6 +1,7 @@
 <UserControl x:Class="DiskDetective.App.Views.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:DiskDetective.App.Views">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -152,10 +153,16 @@
                     <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
                         <TextBlock Text="{Binding DatabaseSizeText, StringFormat='Current size: {0}'}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,14,0"/>
                         <Button Content="{Binding CompactButtonText}" IsEnabled="{Binding CanCompact}" Command="{Binding CompactDatabaseCommand}" Margin="0,0,8,0"/>
-                        <Button Content="Open Logs Folder" Command="{Binding OpenLogFolderCommand}"/>
+                        <Button Content="Open Logs Folder" Command="{Binding OpenLogFolderCommand}" Margin="0,0,8,0"/>
+                        <Button Content="{Binding CheckUpdatesButtonText}" IsEnabled="{Binding CanCheckUpdates}" Command="{Binding CheckForUpdatesCommand}"/>
                     </StackPanel>
                     <TextBlock Text="{Binding LogFolderPath, StringFormat='Logs: {0}'}" FontSize="12.5" Foreground="{DynamicResource TextMuted}"/>
                 </StackPanel>
+            </Border>
+
+            <!-- Scan History (Diagnostics) -->
+            <Border Style="{StaticResource CardBorder}" Padding="0" Margin="0,0,0,14">
+                <views:ScanHistoryView DataContext="{Binding ScanHistoryVm}" Height="380"/>
             </Border>
             </StackPanel>
         </ScrollViewer>

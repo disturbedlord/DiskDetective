@@ -17,11 +17,13 @@ public sealed class TrayIconService : IDisposable
     private readonly ISettingsService _settingsService;
     private readonly IUiDispatcher _dispatcher;
     private readonly Action _openDashboard;
+    private readonly Action _openAlerts;
     private readonly Action _exitApp;
 
     private NotifyIcon? _notifyIcon;
     private Icon? _currentIcon;
     private TrayFlyoutWindow? _activeFlyout;
+    private TrayContextMenuWindow? _activeContextMenu;
     private int _trayWindowHours = 24;
     private bool _disposed;
 
@@ -31,6 +33,7 @@ public sealed class TrayIconService : IDisposable
         ISettingsService settingsService,
         IUiDispatcher dispatcher,
         Action openDashboard,
+        Action openAlerts,
         Action exitApp)
     {
         _driveDiscovery = driveDiscovery;
@@ -38,6 +41,7 @@ public sealed class TrayIconService : IDisposable
         _settingsService = settingsService;
         _dispatcher = dispatcher;
         _openDashboard = openDashboard;
+        _openAlerts = openAlerts;
         _exitApp = exitApp;
     }
 
@@ -48,19 +52,12 @@ public sealed class TrayIconService : IDisposable
             return;
         }
 
-        var menu = new ContextMenuStrip();
-        menu.Items.Add("Open Dashboard", null, (_, _) => _dispatcher.Post(_openDashboard));
-        menu.Items.Add("Pause / Resume Monitoring", null, (_, _) => ToggleMonitoring());
-        menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Exit PruneBox", null, (_, _) => _dispatcher.Post(_exitApp));
-
         _currentIcon = CreateHealthIcon(DriveHealth.Healthy);
         _notifyIcon = new NotifyIcon
         {
             Icon = _currentIcon,
             Text = "PruneBox — Native Disk Space Analyzer",
-            Visible = true,
-            ContextMenuStrip = menu
+            Visible = true
         };
 
         _notifyIcon.MouseClick += (_, e) =>
@@ -68,6 +65,10 @@ public sealed class TrayIconService : IDisposable
             if (e.Button == MouseButtons.Left)
             {
                 _dispatcher.Post(() => _ = ShowFlyoutAsync());
+            }
+            else if (e.Button == MouseButtons.Right)
+            {
+                _dispatcher.Post(ShowContextMenu);
             }
         };
 
@@ -128,8 +129,30 @@ public sealed class TrayIconService : IDisposable
             _trayWindowHours,
             hours => _trayWindowHours = hours,
             _openDashboard,
+            _openAlerts,
             _exitApp);
         await _activeFlyout.ShowNearTrayAsync();
+    }
+
+    private void ShowContextMenu()
+    {
+        try { _activeFlyout?.Close(); } catch { }
+        _activeFlyout = null;
+
+        if (_activeContextMenu is not null && _activeContextMenu.IsVisible)
+        {
+            try { _activeContextMenu.Close(); } catch { }
+            _activeContextMenu = null;
+            return;
+        }
+
+        _activeContextMenu = new TrayContextMenuWindow(
+            _monitoring.Status.State == MonitoringState.Running,
+            () => _ = ShowFlyoutAsync(),
+            _openDashboard,
+            ToggleMonitoring,
+            _exitApp);
+        _activeContextMenu.ShowAtCursor();
     }
 
     private void ToggleMonitoring()

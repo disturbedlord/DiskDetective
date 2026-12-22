@@ -19,7 +19,7 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Grid.Column="0" Margin="0,0,14,0">
-                <TextBlock Text="Application Storage Inspector" Style="{StaticResource PageTitle}"/>
+                <TextBlock Text="Dev Environments" Style="{StaticResource PageTitle}"/>
                 <TextBlock Text="{Binding StatusMessage}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
             </StackPanel>
 
@@ -40,16 +40,8 @@
         <ProgressBar Grid.Row="1" IsIndeterminate="True" Height="3" Margin="0,0,0,8"
                      Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"/>
 
-        <!-- 4 KPI CARDS -->
-        <UniformGrid Grid.Row="2" Columns="4" Margin="0,0,-10,12">
-            <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0" Padding="14,11">
-                <StackPanel>
-                    <TextBlock Text="TOTAL APP STORAGE" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
-                    <TextBlock Text="{Binding TotalAppStorageText}" FontFamily="{StaticResource MonoFont}" FontSize="21" FontWeight="Bold" Margin="0,3,0,1"/>
-                    <TextBlock Text="Deduplicated across locations" FontSize="12.5" Foreground="{DynamicResource TextSecondary}"/>
-                </StackPanel>
-            </Border>
-
+        <!-- 3 KPI CARDS -->
+        <UniformGrid Grid.Row="2" Columns="3" Margin="0,0,-10,12">
             <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0" Padding="14,11" Cursor="Hand">
                 <Border.InputBindings>
                     <MouseBinding MouseAction="LeftClick" Command="{Binding SetFilterCommand}" CommandParameter="DevEnvironments"/>
@@ -57,7 +49,7 @@
                 <StackPanel>
                     <TextBlock Text="DEV ENVIRONMENTS &amp; AI" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource BadgeAmberText}"/>
                     <TextBlock Text="{Binding DevToolsStorageText}" FontFamily="{StaticResource MonoFont}" FontSize="21" FontWeight="Bold" Margin="0,3,0,1"/>
-                    <TextBlock Text="Docker, WSL, Node, .NET, Android, VS, AI" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding DevToolsCountText}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
             </Border>
 
@@ -68,15 +60,18 @@
                 <StackPanel>
                     <TextBlock Text="VIRTUAL DISKS (VHDX)" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                     <TextBlock Text="{Binding VirtualDisksStorageText}" FontFamily="{StaticResource MonoFont}" FontSize="21" FontWeight="Bold" Margin="0,3,0,1"/>
-                    <TextBlock Text="Compact only — never delete manually" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+                    <TextBlock Text="{Binding VirtualDisksCountText}" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
                 </StackPanel>
             </Border>
 
-            <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0" Padding="14,11">
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0" Padding="14,11" Cursor="Hand">
+                <Border.InputBindings>
+                    <MouseBinding MouseAction="LeftClick" Command="{Binding SetFilterCommand}" CommandParameter="Browsers"/>
+                </Border.InputBindings>
                 <StackPanel>
-                    <TextBlock Text="DETECTED PROFILES" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource BadgeGreenText}"/>
-                    <TextBlock Text="{Binding DetectedAppsCountText}" FontFamily="{StaticResource MonoFont}" FontSize="21" FontWeight="Bold" Margin="0,3,0,1"/>
-                    <TextBlock Text="Registry + common storage folders" FontSize="12.5" Foreground="{DynamicResource TextSecondary}"/>
+                    <TextBlock Text="BROWSERS" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource BadgeGreenText}"/>
+                    <TextBlock Text="{Binding BrowsersStorageText}" FontFamily="{StaticResource MonoFont}" FontSize="21" FontWeight="Bold" Margin="0,3,0,1"/>
+                    <TextBlock Text="{Binding BrowsersCountText}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}"/>
                 </StackPanel>
             </Border>
         </UniformGrid>
@@ -89,18 +84,6 @@
             </Grid.ColumnDefinitions>
 
             <WrapPanel Grid.Column="0" VerticalAlignment="Center">
-                <Button Content="All" Padding="10,4" Margin="0,0,6,0" FontSize="12.5" Command="{Binding SetFilterCommand}" CommandParameter="All">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding SelectedFilter}" Value="All">
-                                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                    <Setter Property="Foreground" Value="#FFFFFF"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
                 <Button Content="Dev Environments" Padding="10,4" Margin="0,0,6,0" FontSize="12.5" Command="{Binding SetFilterCommand}" CommandParameter="DevEnvironments"
                         AutomationProperties.AutomationId="DevEnvironmentsFilterButton">
                     <Button.Style>
@@ -114,11 +97,11 @@
                         </Style>
                     </Button.Style>
                 </Button>
-                <Button Content="Installed Apps" Padding="10,4" Margin="0,0,6,0" FontSize="12.5" Command="{Binding SetFilterCommand}" CommandParameter="InstalledApps">
+                <Button Content="Virtual Disks (VHDX)" Padding="10,4" Margin="0,0,6,0" FontSize="12.5" Command="{Binding SetFilterCommand}" CommandParameter="VirtualDisks">
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding SelectedFilter}" Value="InstalledApps">
+                                <DataTrigger Binding="{Binding SelectedFilter}" Value="VirtualDisks">
                                     <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
                                     <Setter Property="Foreground" Value="#FFFFFF"/>
                                 </DataTrigger>
@@ -138,18 +121,6 @@
                         </Style>
                     </Button.Style>
                 </Button>
-                <Button Content="Virtual Disks" Padding="10,4" Margin="0,0,6,0" FontSize="12.5" Command="{Binding SetFilterCommand}" CommandParameter="VirtualDisks">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding SelectedFilter}" Value="VirtualDisks">
-                                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                    <Setter Property="Foreground" Value="#FFFFFF"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
             </WrapPanel>
 
             <TextBox Grid.Column="1" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Height="30"
@@ -158,7 +129,7 @@
         </Grid>
 
         <!-- EMPTY STATE -->
-        <controls:LoadingOverlay Grid.Row="4"
+        <controls:LoadingOverlay Grid.Row="4" Panel.ZIndex="99"
                                  IsLoading="{Binding IsLoading}"
                                  Message="Inspecting application storage..."/>
 
@@ -317,22 +288,25 @@
                         <ItemsControl x:Name="LocationsList" ItemsSource="{Binding SelectedApplication.Locations}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="5" Padding="9,7" Margin="0,0,0,6">
+                                    <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="5" Padding="9,7" Margin="0,0,0,6"
+                                            Tag="{Binding DataContext, ElementName=LocationsList}" Cursor="Hand" ToolTip="Right-click to inspect or open in Explorer">
+                                        <Border.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="Inspect in Folder Tree"
+                                                          IsEnabled="{Binding CanInspect}"
+                                                          Command="{Binding PlacementTarget.Tag.InspectLocationCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                          CommandParameter="{Binding}"/>
+                                                <MenuItem Header="Open in Explorer"
+                                                          Command="{Binding PlacementTarget.Tag.OpenInExplorerCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                          CommandParameter="{Binding FullPath}"/>
+                                            </ContextMenu>
+                                        </Border.ContextMenu>
                                         <StackPanel>
                                             <Grid>
                                                 <TextBlock Text="{Binding Role}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" Margin="0,0,60,0"/>
                                                 <TextBlock Text="{Binding AllocatedText}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" FontWeight="Bold" HorizontalAlignment="Right"/>
                                             </Grid>
-                                            <TextBlock Text="{Binding FullPath}" FontFamily="{StaticResource MonoFont}" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,4"/>
-                                            <StackPanel Orientation="Horizontal">
-                                                <Button Content="Inspect" Style="{StaticResource LinkButton}" FontSize="12" Padding="0,0,10,0"
-                                                        IsEnabled="{Binding CanInspect}"
-                                                        Command="{Binding DataContext.InspectLocationCommand, ElementName=LocationsList}"
-                                                        CommandParameter="{Binding}"/>
-                                                <Button Content="Explorer" Style="{StaticResource LinkButton}" FontSize="12" Padding="0"
-                                                        Command="{Binding DataContext.OpenInExplorerCommand, ElementName=LocationsList}"
-                                                        CommandParameter="{Binding FullPath}"/>
-                                            </StackPanel>
+                                            <TextBlock Text="{Binding FullPath}" FontFamily="{StaticResource MonoFont}" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                                         </StackPanel>
                                     </Border>
                                 </DataTemplate>

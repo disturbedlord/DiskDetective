@@ -1,0 +1,77 @@
+<Window x:Class="DiskDetective.App.Views.QuickDevScanWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:DiskDetective.App.Controls"
+        Title="Quick Dev Scan"
+        Width="720"
+        Height="520"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        Background="{DynamicResource BgApp}"
+        Foreground="{DynamicResource TextPrimary}"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="38" CornerRadius="10" GlassFrameThickness="0" ResizeBorderThickness="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Border BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1">
+        <Grid Margin="20,16,20,18">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- HEADER -->
+            <Grid Grid.Row="0" Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                    <TextBlock Text="Quick Dev Scan" FontFamily="Georgia" FontSize="20" FontWeight="Bold"/>
+                    <TextBlock x:Name="SummaryText" Text="Scanning known dev caches, Temp, Docker/WSL, and package stores..."
+                               FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
+                </StackPanel>
+                <Button Grid.Column="1" Content="&#xE8BB;" Style="{StaticResource CloseCaptionButton}" Click="Close_Click" VerticalAlignment="Top" ToolTip="Close"/>
+            </Grid>
+
+            <!-- RESULTS -->
+            <Grid Grid.Row="1">
+                <Border Style="{StaticResource CardBorder}" Padding="0">
+                    <DataGrid x:Name="ResultsGrid"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal"
+                              RowHeight="38"
+                              SelectionMode="Single"
+                              BorderThickness="0">
+                        <DataGrid.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Open in Explorer" Click="OpenSelectedInExplorer_Click"/>
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ECOSYSTEM" Binding="{Binding Ecosystem}" Width="140"/>
+                            <DataGridTextColumn Header="FOLDER" Binding="{Binding Label}" Width="155"/>
+                            <DataGridTextColumn Header="SIZE" Binding="{Binding SizeText}" SortMemberPath="Bytes" Width="92"/>
+                            <DataGridTextColumn Header="PATH" Binding="{Binding FullPath}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+
+                <controls:LoadingOverlay x:Name="ScanOverlay" Panel.ZIndex="99" Message="Scanning known dev caches &amp; Temp folders..."/>
+            </Grid>
+
+            <!-- FOOTER -->
+            <Grid Grid.Row="2" Margin="0,12,0,0">
+                <TextBlock Text="Right-click any row to open in Explorer · Does not overwrite your full drive scan."
+                           FontSize="12" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
+                <Button Content="Close" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" Padding="18,6" Click="Close_Click"/>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

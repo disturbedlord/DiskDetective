@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
+using System.Net.Http;
+using System.Text.Json;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -71,11 +74,19 @@ public sealed partial class SettingsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(CompactButtonText))]
     private bool _isCompacting;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanCheckUpdates))]
+    [NotifyPropertyChangedFor(nameof(CheckUpdatesButtonText))]
+    private bool _isCheckingUpdates;
+
     public bool CanCompact => !IsCompacting;
     public string CompactButtonText => IsCompacting ? "Compacting..." : "Compact Database";
+    public bool CanCheckUpdates => !IsCheckingUpdates;
+    public string CheckUpdatesButtonText => IsCheckingUpdates ? "Checking..." : "Check for Updates";
 
     public string DatabasePath => _dbMaintenance.DatabasePath;
     public string LogFolderPath { get; }
+    public ScanHistoryViewModel ScanHistoryVm { get; }
 
     public ObservableCollection<string> ExcludedPaths { get; } = new();
     public IReadOnlyList<string> ThemeOptions { get; } = ["Dark", "Light"];
@@ -94,12 +105,14 @@ public sealed partial class SettingsViewModel : ObservableObject
         IThemeService themeService,
         IDatabaseMaintenance dbMaintenance,
         IToastService toasts,
+        ScanHistoryViewModel scanHistoryVm,
         string logFolderPath)
     {
         _settingsService = settingsService;
         _themeService = themeService;
         _dbMaintenance = dbMaintenance;
         _toasts = toasts;
+        ScanHistoryVm = scanHistoryVm;
         LogFolderPath = logFolderPath;
 
         Reload();
@@ -206,5 +219,50 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         Directory.CreateDirectory(LogFolderPath);
         ExplorerLauncher.RevealInExplorer(LogFolderPath);
+    }
+
+    [RelayCommand]
+    private async Task CheckForUpdatesAsync()
+    {
+        IsCheckingUpdates = true;
+        try
+        {
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("PruneBox/1.2.0");
+            using var resp = await http.GetAsync("https://api.github.com/repos/disturbedlord/PruneBox/releases/latest");
+            if (!resp.IsSuccessStatusCode)
+            {
+                _toasts.Show($"Could not check updates (HTTP {(int)resp.StatusCode}).", ToastLevel.Warning);
+                return;
+            }
+
+            var json = await resp.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(json);
+            var tag = doc.RootElement.TryGetProperty("tag_name", out var t) ? t.GetString() ?? "" : "";
+            var htmlUrl = doc.RootElement.TryGetProperty("html_url", out var u) ? u.GetString() ?? "" : "";
+
+            var currentVer = typeof(SettingsViewModel).Assembly.GetName().Version ?? new Version(1, 2, 0);
+            var parsedTag = tag.TrimStart('v', 'V');
+            if (Version.TryParse(parsedTag, out var latestVer) && latestVer > new Version(currentVer.Major, currentVer.Minor, Math.Max(0, currentVer.Build)))
+            {
+                _toasts.Show($"Update available: {tag} — opening GitHub Releases.", ToastLevel.Success);
+                if (!string.IsNullOrWhiteSpace(htmlUrl))
+                {
+                    Process.Start(new ProcessStartInfo(htmlUrl) { UseShellExecute = true });
+                }
+            }
+            else
+            {
+                _toasts.Show($"You're up to date (v{currentVer.Major}.{currentVer.Minor}.{Math.Max(0, currentVer.Build)}).", ToastLevel.Info);
+            }
+        }
+        catch (Exception ex)
+        {
+            _toasts.Show($"Update check failed: {ex.Message}", ToastLevel.Warning);
+        }
+        finally
+        {
+            IsCheckingUpdates = false;
+        }
     }
 }

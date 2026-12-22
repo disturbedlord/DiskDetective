@@ -26,7 +26,7 @@
             <!-- 3-Way Mode Toggle -->
             <Border Grid.Column="1" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="2" HorizontalAlignment="Right" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal">
-                    <Button Content="Folder Hierarchy" Padding="11,4" FontSize="12.5" BorderThickness="0" Command="{Binding SetFolderModeCommand}">
+                    <Button Content="Folders" Padding="11,4" FontSize="12.5" BorderThickness="0" Command="{Binding SetFolderModeCommand}">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                 <Setter Property="Background" Value="Transparent"/>
@@ -54,7 +54,7 @@
                             </Style>
                         </Button.Style>
                     </Button>
-                    <Button Content="Re-downloadable &amp; Dev" Padding="11,4" FontSize="12.5" BorderThickness="0" Command="{Binding SetDevModeCommand}">
+                    <Button Content="Dev &amp; Reclaimable" Padding="11,4" FontSize="12.5" BorderThickness="0" Command="{Binding SetDevModeCommand}">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                 <Setter Property="Background" Value="Transparent"/>
@@ -90,7 +90,7 @@
         </WrapPanel>
 
         <!-- BREADCRUMB -->
-        <controls:LoadingOverlay Grid.Row="3"
+        <controls:LoadingOverlay Grid.Row="3" Panel.ZIndex="99"
                                  IsLoading="{Binding IsLoading}"
                                  Message="Building treemap..."/>
 
@@ -213,7 +213,19 @@
                                             CornerRadius="3" Padding="{Binding TilePadding}"
                                             ClipToBounds="True" SnapsToDevicePixels="True"
                                             Cursor="Hand"
+                                            Tag="{Binding DataContext, ElementName=FullTreemapControl}"
                                             ToolTip="{Binding TooltipText}">
+                                        <Border.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="Inspect in Folder Tree"
+                                                          IsEnabled="{Binding CanInspect}"
+                                                          Command="{Binding PlacementTarget.Tag.InspectInAnalyzerCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                          CommandParameter="{Binding}"/>
+                                                <MenuItem Header="Open in Explorer"
+                                                          Command="{Binding PlacementTarget.Tag.OpenInExplorerCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                          CommandParameter="{Binding FullPath}"/>
+                                            </ContextMenu>
+                                        </Border.ContextMenu>
                                         <Border.InputBindings>
                                             <MouseBinding MouseAction="LeftClick"
                                                           Command="{Binding DataContext.SelectTileCommand, ElementName=FullTreemapControl}"
@@ -254,23 +266,18 @@
                                 <DataGridTextColumn Header="SIZE" Binding="{Binding SizeText}" SortMemberPath="AllocatedBytes" Width="92"/>
                                 <DataGridTextColumn Header="% OF OTHER" Binding="{Binding ShareText}" SortMemberPath="AllocatedBytes" Width="88"/>
                                 <DataGridTextColumn Header="FILES" Binding="{Binding FileCount, StringFormat=N0}" SortMemberPath="FileCount" Width="74"/>
-                                <DataGridTextColumn Header="PATH" Binding="{Binding FullPath}" SortMemberPath="FullPath" Width="Auto" MinWidth="240"/>
-                                <DataGridTemplateColumn Header="ACTIONS" Width="144" CanUserSort="False">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Button Content="Inspect" Style="{StaticResource LinkButton}" FontSize="12.5" Margin="0,0,10,0"
-                                                        IsEnabled="{Binding CanInspect}"
-                                                        Command="{Binding DataContext.InspectOtherRowCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                                        CommandParameter="{Binding}"/>
-                                                <Button Content="Explorer" Style="{StaticResource LinkButton}" FontSize="12.5"
-                                                        Command="{Binding DataContext.OpenOtherRowInExplorerCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                                        CommandParameter="{Binding}"/>
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="PATH" Binding="{Binding FullPath}" SortMemberPath="FullPath" Width="*"/>
                             </DataGrid.Columns>
+                            <DataGrid.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Inspect in Folder Tree"
+                                              Command="{Binding InspectOtherRowCommand}"
+                                              CommandParameter="{Binding PlacementTarget.SelectedItem, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    <MenuItem Header="Open in Explorer"
+                                              Command="{Binding OpenOtherRowInExplorerCommand}"
+                                              CommandParameter="{Binding PlacementTarget.SelectedItem, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                </ContextMenu>
+                            </DataGrid.ContextMenu>
                         </DataGrid>
                     </Border>
                 </Grid>
@@ -346,15 +353,21 @@
                     </StackPanel>
                 </StackPanel>
 
-                <Button Grid.Column="1" Content="Drill Into" Padding="10,5" Margin="0,0,6,0" VerticalAlignment="Center"
+                <Button Grid.Column="1" Content="Drill Into" Padding="10,5" VerticalAlignment="Center"
                         IsEnabled="{Binding CanDrillSelected}"
                         Command="{Binding DrillIntoCommand}" CommandParameter="{Binding SelectedTile}"/>
-                <Button Grid.Column="2" Content="Analyzer" Padding="10,5" Margin="0,0,6,0" VerticalAlignment="Center"
-                        IsEnabled="{Binding SelectedTile.CanInspect}"
-                        Command="{Binding InspectInAnalyzerCommand}" CommandParameter="{Binding SelectedTile}"/>
-                <Button Grid.Column="3" Content="Explorer" Style="{StaticResource LinkButton}" VerticalAlignment="Center"
-                        Command="{Binding OpenInExplorerCommand}" CommandParameter="{Binding SelectedTile.FullPath}"/>
             </Grid>
+            <Border.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="Inspect in Folder Tree"
+                              IsEnabled="{Binding SelectedTile.CanInspect}"
+                              Command="{Binding InspectInAnalyzerCommand}"
+                              CommandParameter="{Binding SelectedTile}"/>
+                    <MenuItem Header="Open in Explorer"
+                              Command="{Binding OpenInExplorerCommand}"
+                              CommandParameter="{Binding SelectedTile.FullPath}"/>
+                </ContextMenu>
+            </Border.ContextMenu>
         </Border>
     </Grid>
 </UserControl>
