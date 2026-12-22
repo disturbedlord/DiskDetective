@@ -341,7 +341,15 @@
                                             Background="{Binding FillBrush}" BorderBrush="{Binding BorderBrush}"
                                             BorderThickness="{Binding BorderThickness}" CornerRadius="4" Padding="6,4"
                                             ClipToBounds="True" SnapsToDevicePixels="True"
+                                            Tag="{Binding DataContext, ElementName=LiveTreemapControl}"
                                             Cursor="Hand" ToolTip="{Binding TooltipText}">
+                                        <Border.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="Open in Explorer"
+                                                          Command="{Binding PlacementTarget.Tag.OpenPathInExplorerCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                          CommandParameter="{Binding DirectoryPath}"/>
+                                            </ContextMenu>
+                                        </Border.ContextMenu>
                                         <Border.InputBindings>
                                             <MouseBinding MouseAction="LeftClick"
                                                           Command="{Binding DataContext.SelectLiveTreemapTileCommand, ElementName=LiveTreemapControl}"
@@ -377,15 +385,27 @@
                                     <Run Text="{Binding SelectedLiveTreemapTile.EventsText, Mode=OneWay}"/>
                                 </TextBlock>
                             </StackPanel>
-                            <Button Grid.Column="1" Content="Explorer" Style="{StaticResource LinkButton}" VerticalAlignment="Center"
-                                    Command="{Binding OpenPathInExplorerCommand}" CommandParameter="{Binding SelectedLiveTreemapTile.DirectoryPath}"/>
                         </Grid>
+                        <Border.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Open in Explorer"
+                                          Command="{Binding OpenPathInExplorerCommand}"
+                                          CommandParameter="{Binding SelectedLiveTreemapTile.DirectoryPath}"/>
+                            </ContextMenu>
+                        </Border.ContextMenu>
                     </Border>
                 </Grid>
 
                 <DataGrid x:Name="LiveChangesGrid" Grid.Row="1" ItemsSource="{Binding RecentChanges}"
                           Visibility="{Binding IsLiveTableView, Converter={StaticResource BoolToVis}}"
                           MouseDoubleClick="LiveChangesGrid_MouseDoubleClick">
+                    <DataGrid.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Open in Explorer"
+                                      Command="{Binding OpenPathInExplorerCommand}"
+                                      CommandParameter="{Binding PlacementTarget.SelectedItem.FullPath, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="TIME" Binding="{Binding TimeText}" SortMemberPath="Timestamp" Width="76"/>
                         <DataGridTextColumn Header="TYPE" Binding="{Binding ChangeTypeLabel}" SortMemberPath="ChangeTypeLabel" Width="80"/>
@@ -613,7 +633,19 @@
                                             Background="{Binding FillBrush}" BorderBrush="{Binding BorderBrush}"
                                             BorderThickness="{Binding BorderThickness}" CornerRadius="4" Padding="6,4"
                                             ClipToBounds="True" SnapsToDevicePixels="True"
+                                            Tag="{Binding DataContext, ElementName=GrowthTreemapControl}"
                                             Cursor="Hand" ToolTip="{Binding TooltipText}">
+                                        <Border.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="Inspect in Folder Tree"
+                                                          IsEnabled="{Binding Row.CanInspect}"
+                                                          Command="{Binding PlacementTarget.Tag.InspectInAnalyzerCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                          CommandParameter="{Binding Row}"/>
+                                                <MenuItem Header="Open in Explorer"
+                                                          Command="{Binding PlacementTarget.Tag.OpenInExplorerCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                          CommandParameter="{Binding Row}"/>
+                                            </ContextMenu>
+                                        </Border.ContextMenu>
                                         <Border.InputBindings>
                                             <MouseBinding MouseAction="LeftClick"
                                                           Command="{Binding DataContext.SelectGrowthTileCommand, ElementName=GrowthTreemapControl}"

@@ -213,7 +213,19 @@
                                             CornerRadius="3" Padding="{Binding TilePadding}"
                                             ClipToBounds="True" SnapsToDevicePixels="True"
                                             Cursor="Hand"
+                                            Tag="{Binding DataContext, ElementName=FullTreemapControl}"
                                             ToolTip="{Binding TooltipText}">
+                                        <Border.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="Inspect in Folder Tree"
+                                                          IsEnabled="{Binding CanInspect}"
+                                                          Command="{Binding PlacementTarget.Tag.InspectInAnalyzerCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                          CommandParameter="{Binding}"/>
+                                                <MenuItem Header="Open in Explorer"
+                                                          Command="{Binding PlacementTarget.Tag.OpenInExplorerCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                          CommandParameter="{Binding FullPath}"/>
+                                            </ContextMenu>
+                                        </Border.ContextMenu>
                                         <Border.InputBindings>
                                             <MouseBinding MouseAction="LeftClick"
                                                           Command="{Binding DataContext.SelectTileCommand, ElementName=FullTreemapControl}"
