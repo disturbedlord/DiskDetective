@@ -351,23 +351,18 @@
                             <DataGridTextColumn Header="% OF OTHER" Binding="{Binding ShareText}" SortMemberPath="AllocatedBytes" Width="88"/>
                             <DataGridTextColumn Header="FILES" Binding="{Binding FileCount, StringFormat=N0}" SortMemberPath="FileCount" Width="76"/>
                             <DataGridTextColumn Header="CATEGORY" Binding="{Binding CategoryLabel}" SortMemberPath="CategoryLabel" Width="110"/>
-                            <DataGridTextColumn Header="PATH" Binding="{Binding FullPath}" SortMemberPath="FullPath" Width="Auto" MinWidth="260"/>
-                            <DataGridTemplateColumn Header="ACTIONS" Width="148" CanUserSort="False">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Button Content="Inspect" Style="{StaticResource LinkButton}" FontSize="12.5" Margin="0,0,10,0"
-                                                    IsEnabled="{Binding CanInspect}"
-                                                    Command="{Binding DataContext.InspectOtherRowCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                                    CommandParameter="{Binding}"/>
-                                            <Button Content="Explorer" Style="{StaticResource LinkButton}" FontSize="12.5"
-                                                    Command="{Binding DataContext.OpenOtherRowInExplorerCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                                    CommandParameter="{Binding}"/>
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="PATH" Binding="{Binding FullPath}" SortMemberPath="FullPath" Width="*"/>
                         </DataGrid.Columns>
+                        <DataGrid.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Inspect in Folder Tree"
+                                          Command="{Binding InspectOtherRowCommand}"
+                                          CommandParameter="{Binding PlacementTarget.SelectedItem, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                <MenuItem Header="Open in Explorer"
+                                          Command="{Binding OpenOtherRowInExplorerCommand}"
+                                          CommandParameter="{Binding PlacementTarget.SelectedItem, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
                     </DataGrid>
                 </Border>
 
@@ -415,20 +410,25 @@
                             </TextBlock>
                         </StackPanel>
 
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,14,0">
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
                             <TextBlock FontFamily="{StaticResource MonoFont}" FontSize="13" FontWeight="Bold" HorizontalAlignment="Right">
                                 <Run Text="{Binding SelectedTile.SizeText, Mode=OneWay}"/>
                                 <Run Text="{Binding SelectedTile.PercentOfUsed, StringFormat=' ({0:0.0}%)', Mode=OneWay}" Foreground="{DynamicResource TextSecondary}"/>
                             </TextBlock>
-                            <TextBlock Text="allocated of used" FontSize="11.5" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Right"/>
+                            <TextBlock Text="allocated of used · right-click tile for actions" FontSize="11.5" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Right"/>
                         </StackPanel>
-
-                        <Button Grid.Column="2" Content="{Binding SelectedTile.InspectButtonText}" Padding="12,5" Margin="0,0,6,0" VerticalAlignment="Center"
-                                IsEnabled="{Binding SelectedTile.CanInspect}"
-                                Command="{Binding InspectTileCommand}" CommandParameter="{Binding SelectedTile}"/>
-                        <Button Grid.Column="3" Content="Explorer" Style="{StaticResource LinkButton}" VerticalAlignment="Center"
-                                Command="{Binding OpenInExplorerCommand}" CommandParameter="{Binding SelectedTile.FullPath}"/>
                     </Grid>
+                    <Border.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Inspect in Folder Tree"
+                                      IsEnabled="{Binding SelectedTile.CanInspect}"
+                                      Command="{Binding InspectTileCommand}"
+                                      CommandParameter="{Binding SelectedTile}"/>
+                            <MenuItem Header="Open in Explorer"
+                                      Command="{Binding OpenInExplorerCommand}"
+                                      CommandParameter="{Binding SelectedTile.FullPath}"/>
+                        </ContextMenu>
+                    </Border.ContextMenu>
                 </Border>
             </Grid>
         </Border>

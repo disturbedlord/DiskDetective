@@ -293,22 +293,25 @@
                         <ItemsControl x:Name="LocationsList" ItemsSource="{Binding SelectedApplication.Locations}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="5" Padding="9,7" Margin="0,0,0,6">
+                                    <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="5" Padding="9,7" Margin="0,0,0,6"
+                                            Tag="{Binding DataContext, ElementName=LocationsList}" Cursor="Hand" ToolTip="Right-click to inspect or open in Explorer">
+                                        <Border.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="Inspect in Folder Tree"
+                                                          IsEnabled="{Binding CanInspect}"
+                                                          Command="{Binding PlacementTarget.Tag.InspectLocationCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                          CommandParameter="{Binding}"/>
+                                                <MenuItem Header="Open in Explorer"
+                                                          Command="{Binding PlacementTarget.Tag.OpenInExplorerCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                          CommandParameter="{Binding FullPath}"/>
+                                            </ContextMenu>
+                                        </Border.ContextMenu>
                                         <StackPanel>
                                             <Grid>
                                                 <TextBlock Text="{Binding Role}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" Margin="0,0,60,0"/>
                                                 <TextBlock Text="{Binding AllocatedText}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" FontWeight="Bold" HorizontalAlignment="Right"/>
                                             </Grid>
-                                            <TextBlock Text="{Binding FullPath}" FontFamily="{StaticResource MonoFont}" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,4"/>
-                                            <StackPanel Orientation="Horizontal">
-                                                <Button Content="Inspect" Style="{StaticResource LinkButton}" FontSize="12" Padding="0,0,10,0"
-                                                        IsEnabled="{Binding CanInspect}"
-                                                        Command="{Binding DataContext.InspectLocationCommand, ElementName=LocationsList}"
-                                                        CommandParameter="{Binding}"/>
-                                                <Button Content="Explorer" Style="{StaticResource LinkButton}" FontSize="12" Padding="0"
-                                                        Command="{Binding DataContext.OpenInExplorerCommand, ElementName=LocationsList}"
-                                                        CommandParameter="{Binding FullPath}"/>
-                                            </StackPanel>
+                                            <TextBlock Text="{Binding FullPath}" FontFamily="{StaticResource MonoFont}" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                                         </StackPanel>
                                     </Border>
                                 </DataTemplate>

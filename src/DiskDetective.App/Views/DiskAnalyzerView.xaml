@@ -13,15 +13,10 @@
         </Grid.RowDefinitions>
 
         <Grid Grid.Row="0" Margin="0,0,0,12">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <StackPanel Grid.Column="0" Margin="0,0,14,0">
+            <StackPanel>
                 <TextBlock Text="Folder Tree" Style="{StaticResource PageTitle}"/>
-                <TextBlock Text="Browse scanned folders and large files with logical vs. allocated sizes." FontSize="13" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
+                <TextBlock Text="Browse scanned folders and large files with logical vs. allocated sizes. Right-click any item to open in Explorer." FontSize="13" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
             </StackPanel>
-            <Button Grid.Column="1" Content="Open in Explorer" Command="{Binding OpenInExplorerCommand}" CommandParameter="{Binding SelectedRow}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
         </Grid>
 
         <!-- Controls bar -->

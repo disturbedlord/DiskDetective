@@ -651,17 +651,33 @@
                                             Command="{Binding CopyCommandCommand}" CommandParameter="{Binding SelectedGrowthTile.Row.SuggestedCommand}"/>
                                 </StackPanel>
                             </StackPanel>
-                            <Button Grid.Column="1" Content="Inspect Folder" Padding="10,4" Margin="0,0,6,0"
-                                    IsEnabled="{Binding SelectedGrowthTile.Row.CanInspect}"
-                                    Command="{Binding InspectInAnalyzerCommand}" CommandParameter="{Binding SelectedGrowthTile.Row}"/>
-                            <Button Grid.Column="2" Content="Explorer" Style="{StaticResource LinkButton}"
-                                    Command="{Binding OpenInExplorerCommand}" CommandParameter="{Binding SelectedGrowthTile.Row}"/>
                         </Grid>
+                        <Border.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Inspect in Folder Tree"
+                                          IsEnabled="{Binding SelectedGrowthTile.Row.CanInspect}"
+                                          Command="{Binding InspectInAnalyzerCommand}"
+                                          CommandParameter="{Binding SelectedGrowthTile.Row}"/>
+                                <MenuItem Header="Open in Explorer"
+                                          Command="{Binding OpenInExplorerCommand}"
+                                          CommandParameter="{Binding SelectedGrowthTile.Row}"/>
+                            </ContextMenu>
+                        </Border.ContextMenu>
                     </Border>
                 </Grid>
 
                 <DataGrid x:Name="GrowthGrid" Grid.Row="1" ItemsSource="{Binding Rows}"
                           Visibility="{Binding IsDiffTableView, Converter={StaticResource BoolToVis}}">
+                    <DataGrid.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Inspect in Folder Tree"
+                                      Command="{Binding InspectInAnalyzerCommand}"
+                                      CommandParameter="{Binding PlacementTarget.SelectedItem, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                            <MenuItem Header="Open in Explorer"
+                                      Command="{Binding OpenInExplorerCommand}"
+                                      CommandParameter="{Binding PlacementTarget.SelectedItem, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="FOLDER" Binding="{Binding Name}" SortMemberPath="Name" Width="Auto" MinWidth="180" MaxWidth="360"/>
                         <DataGridTextColumn Header="PATH" Binding="{Binding FullPath}" SortMemberPath="FullPath" Width="Auto" MinWidth="360" MaxWidth="820">
@@ -725,21 +741,6 @@
                                         <Button Content="Copy" Padding="6,1" FontSize="11.5" Margin="4,0,0,0"
                                                 Command="{Binding DataContext.CopyCommandCommand, ElementName=GrowthGrid}"
                                                 CommandParameter="{Binding SuggestedCommand}"/>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="" Width="118" CanUserSort="False">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Button Content="Inspect" Padding="6,2" FontSize="12" Margin="0,0,4,0"
-                                                IsEnabled="{Binding CanInspect}"
-                                                Command="{Binding DataContext.InspectInAnalyzerCommand, ElementName=GrowthGrid}"
-                                                CommandParameter="{Binding}"/>
-                                        <Button Content="Open" Padding="6,2" FontSize="12"
-                                                Command="{Binding DataContext.OpenInExplorerCommand, ElementName=GrowthGrid}"
-                                                CommandParameter="{Binding}"/>
                                     </StackPanel>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
