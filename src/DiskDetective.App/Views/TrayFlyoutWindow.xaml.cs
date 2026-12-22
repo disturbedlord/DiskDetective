@@ -19,6 +19,8 @@ public sealed record TrayFolderItem(string Name, string DirectoryPath, string Ne
 
 public sealed record TrayDriveItem(string LabelText, string FreeText, double UsedPercent, Brush HealthBrush);
 
+public sealed record TrayAlertItem(long Id, string Title, string TooltipText, string TimeText, Brush SeverityBrush);
+
 public sealed record TrayTreemapTile(
     double X,
     double Y,
@@ -39,7 +41,7 @@ public sealed record TrayTreemapTile(
 
 public partial class TrayFlyoutWindow : Window
 {
-    private const double CanvasW = 342;
+    private const double CanvasW = 356;
     private const double CanvasH = 148;
 
     private readonly IDriveDiscoveryService _driveDiscovery;
@@ -50,7 +52,7 @@ public partial class TrayFlyoutWindow : Window
     private readonly DispatcherTimer _liveTimer;
 
     private int _selectedWindowHours;
-    private bool _isTreemapMode = true;
+    private string _activeMode = "Treemap";
     private bool _isRefreshing;
     private bool _refreshQueued;
     private bool _queuedShowLoader;
@@ -126,7 +128,7 @@ public partial class TrayFlyoutWindow : Window
             var windowHours = _selectedWindowHours;
 
             // Offload drive discovery + SQLite queries to thread pool so the flyout opens immediately.
-            var (readyDrives, rate, top) = await Task.Run(async () =>
+            var (readyDrives, rate, top, alerts) = await Task.Run(async () =>
             {
                 var drives = await _driveDiscovery.GetDrivesAsync().ConfigureAwait(false);
                 var ready = drives.Where(d => d.IsReady).ToList();
@@ -139,7 +141,8 @@ public partial class TrayFlyoutWindow : Window
                     .Where(f => f.NetBytesAdded > 0 && System.IO.Directory.Exists(f.DirectoryPath))
                     .Take(5)
                     .ToList();
-                return (ready, growthRate, topFolders);
+                var recentAlerts = await _monitoring.GetAlertsAsync(unacknowledgedOnly: true, limit: 15).ConfigureAwait(false);
+                return (ready, growthRate, topFolders, recentAlerts);
             });
 
             var driveRows = new List<TrayDriveItem>(readyDrives.Count);
@@ -193,6 +196,25 @@ public partial class TrayFlyoutWindow : Window
                 f.DirectoryPath,
                 (f.NetBytesAdded >= 0 ? "+" : "") + PathUtil.FormatBytes(f.NetBytesAdded))).ToList();
             TopFoldersList.ItemsSource = listItems;
+
+            var alertItems = alerts.Select(a =>
+            {
+                var sevKey = a.Severity switch
+                {
+                    AlertSeverity.Critical => "HealthRed",
+                    AlertSeverity.Warning => "HealthAmber",
+                    _ => "AccentBrush"
+                };
+                return new TrayAlertItem(
+                    a.Id,
+                    a.Title,
+                    $"{a.Title}\n{a.Message}",
+                    a.CreatedAt.ToLocalTime().ToString("HH:mm"),
+                    LookupBrush(sevKey));
+            }).ToList();
+            AlertsList.ItemsSource = alertItems;
+            AlertsEmptyText.Visibility = alertItems.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            AlertsModeBtn.Content = alertItems.Count > 0 ? $"Alerts ({alertItems.Count})" : "Alerts";
 
             BuildMiniTreemap(top);
             UpdateContentVisibility();
@@ -306,15 +328,38 @@ public partial class TrayFlyoutWindow : Window
         var transparent = Brushes.Transparent;
         var muted = LookupBrush("TextSecondary");
 
-        TreemapModeBtn.Background = _isTreemapMode ? accent : transparent;
-        TreemapModeBtn.Foreground = _isTreemapMode ? white : muted;
-        ListModeBtn.Background = !_isTreemapMode ? accent : transparent;
-        ListModeBtn.Foreground = !_isTreemapMode ? white : muted;
+        var isTreemap = _activeMode == "Treemap";
+        var isList = _activeMode == "List";
+        var isAlerts = _activeMode == "Alerts";
+
+        TreemapModeBtn.Background = isTreemap ? accent : transparent;
+        TreemapModeBtn.Foreground = isTreemap ? white : muted;
+        ListModeBtn.Background = isList ? accent : transparent;
+        ListModeBtn.Foreground = isList ? white : muted;
+        AlertsModeBtn.Background = isAlerts ? accent : transparent;
+        AlertsModeBtn.Foreground = isAlerts ? white : muted;
+
+        RangePillBorder.Visibility = isAlerts ? Visibility.Collapsed : Visibility.Visible;
+        LiveGrowthHeaderText.Text = isAlerts ? "ALERTS" : "LIVE GROWTH";
+        FooterCaptionText.Text = isAlerts
+            ? "Unacknowledged alerts · Click × to dismiss."
+            : "Showing top 5 growing folders · Open Dashboard for full view.";
+
         UpdateContentVisibility();
     }
 
     private void UpdateContentVisibility()
     {
+        if (_activeMode == "Alerts")
+        {
+            EmptyStateBorder.Visibility = Visibility.Collapsed;
+            TreemapBorder.Visibility = Visibility.Collapsed;
+            TopFoldersBorder.Visibility = Visibility.Collapsed;
+            AlertsBorder.Visibility = Visibility.Visible;
+            return;
+        }
+
+        AlertsBorder.Visibility = Visibility.Collapsed;
         if (!_hasFolders)
         {
             EmptyStateBorder.Visibility = Visibility.Visible;
@@ -324,8 +369,8 @@ public partial class TrayFlyoutWindow : Window
         }
 
         EmptyStateBorder.Visibility = Visibility.Collapsed;
-        TreemapBorder.Visibility = _isTreemapMode ? Visibility.Visible : Visibility.Collapsed;
-        TopFoldersBorder.Visibility = !_isTreemapMode ? Visibility.Visible : Visibility.Collapsed;
+        TreemapBorder.Visibility = _activeMode == "Treemap" ? Visibility.Visible : Visibility.Collapsed;
+        TopFoldersBorder.Visibility = _activeMode == "List" ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private static Brush LookupBrush(string key) =>
@@ -333,14 +378,35 @@ public partial class TrayFlyoutWindow : Window
 
     private void ShowTreemap_Click(object sender, RoutedEventArgs e)
     {
-        _isTreemapMode = true;
+        _activeMode = "Treemap";
         UpdateModeButtons();
     }
 
     private void ShowList_Click(object sender, RoutedEventArgs e)
     {
-        _isTreemapMode = false;
+        _activeMode = "List";
         UpdateModeButtons();
+    }
+
+    private void ShowAlerts_Click(object sender, RoutedEventArgs e)
+    {
+        _activeMode = "Alerts";
+        UpdateModeButtons();
+    }
+
+    private async void DismissAlert_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn && btn.Tag is long alertId)
+        {
+            try
+            {
+                await _monitoring.AcknowledgeAlertAsync(alertId);
+                await RefreshDataAsync();
+            }
+            catch
+            {
+            }
+        }
     }
 
     private void TreemapTile_Click(object sender, MouseButtonEventArgs e)
