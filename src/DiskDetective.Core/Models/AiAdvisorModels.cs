@@ -15,7 +15,10 @@ public sealed record AiFolderAdviceRequest(
     long AllocatedBytes,
     long FileCount,
     DateTime? ModifiedUtc,
-    IReadOnlyList<string> TopChildSamples);
+    IReadOnlyList<string> TopChildSamples,
+    string? BuiltInClassification = null,
+    string? BuiltInRuleName = null,
+    string? BuiltInReason = null);
 
 public sealed record AiFolderAdviceResult(
     bool Succeeded,

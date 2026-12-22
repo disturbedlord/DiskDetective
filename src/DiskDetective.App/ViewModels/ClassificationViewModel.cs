@@ -942,7 +942,10 @@ public sealed partial class ClassificationViewModel : ObservableObject
             target.AllocatedSize,
             target.FileCount,
             target.ModifiedUtc,
-            samples);
+            samples,
+            BuiltInClassification: target.Classification.ToString(),
+            BuiltInRuleName: target.RuleName,
+            BuiltInReason: target.Reason);
 
         var dlg = new Views.AskAiDialogWindow(_aiAdvisor, req)
         {

@@ -29,6 +29,12 @@ public sealed class AiFolderAdvisorService : IAiFolderAdvisorService
             ? string.Join(", ", request.TopChildSamples.Take(10).Select(AnonymizePath))
             : "(none listed)";
 
+        var ruleLine = !string.IsNullOrWhiteSpace(request.BuiltInClassification)
+            ? $"\n- PruneBox built-in classification: {request.BuiltInClassification}" +
+              (!string.IsNullOrWhiteSpace(request.BuiltInRuleName) ? $" (Rule: {request.BuiltInRuleName})" : "") +
+              (!string.IsNullOrWhiteSpace(request.BuiltInReason) ? $" — {request.BuiltInReason}" : "")
+            : string.Empty;
+
         return $$"""
             You are a Windows developer storage advisor inside PruneBox.
             Analyze ONLY the metadata below (no file contents are provided) and reply with valid JSON matching this exact schema:
@@ -41,9 +47,13 @@ public sealed class AiFolderAdvisorService : IAiFolderAdvisorService
             - Size on disk: {{PathUtil.FormatBytes(request.AllocatedBytes)}}
             - File count: {{request.FileCount:N0}}
             - Last modified: {{ageText}}
-            - Sample child entries: {{children}}
+            - Sample child entries: {{children}}{{ruleLine}}
 
-            Be conservative: if unsure or if it may contain user data, databases, or Windows OS files, score <= 30 and set verdict to "Keep" or "Review". Return ONLY raw JSON.
+            Scoring rubric:
+            - 80-100 ("Safe"): Standard disposable temp folders and package/build caches (e.g. AppData\Local\Temp, Windows\Temp, npm-cache, pip\cache, uv\cache, .nuget\packages, .cargo\registry, .gradle\caches, go-build, .next, .vite, __pycache__, browser/IDE caches). Note: files currently locked by running apps are safely skipped during cleanup, so being an active Temp or cache folder does NOT make it risky.
+            - 40-79 ("Review"): Rebuildable project outputs/dependencies (node_modules, bin/obj, target, .venv, stale installers, AI model caches, or Docker/WSL2 .vhdx which should be compacted rather than deleted).
+            - 0-39 ("Keep"): Windows OS core directories (Windows\System32, WinSxS), user documents/media/source code, active databases, credentials, or genuinely unknown folders with unclear purpose.
+            Return ONLY raw JSON.
             """;
     }
 
