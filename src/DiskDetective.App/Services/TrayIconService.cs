@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using DiskDetective.App.Views;
@@ -22,6 +23,7 @@ public sealed class TrayIconService : IDisposable
 
     private NotifyIcon? _notifyIcon;
     private Icon? _currentIcon;
+    private DriveHealth? _currentHealth;
     private TrayFlyoutWindow? _activeFlyout;
     private TrayContextMenuWindow? _activeContextMenu;
     private int _trayWindowHours = 24;
@@ -52,6 +54,7 @@ public sealed class TrayIconService : IDisposable
             return;
         }
 
+        _currentHealth = DriveHealth.Healthy;
         _currentIcon = CreateHealthIcon(DriveHealth.Healthy);
         _notifyIcon = new NotifyIcon
         {
@@ -96,17 +99,29 @@ public sealed class TrayIconService : IDisposable
                 }
             }
 
+            if (_currentHealth == worst)
+            {
+                return;
+            }
+
             _dispatcher.Post(() =>
             {
-                if (_notifyIcon is null || _disposed)
+                if (_notifyIcon is null || _disposed || _currentHealth == worst)
                 {
                     return;
                 }
 
-                var nextIcon = CreateHealthIcon(worst);
-                _notifyIcon.Icon = nextIcon;
-                _currentIcon?.Dispose();
-                _currentIcon = nextIcon;
+                try
+                {
+                    var nextIcon = CreateHealthIcon(worst);
+                    _notifyIcon.Icon = nextIcon;
+                    _currentIcon?.Dispose();
+                    _currentIcon = nextIcon;
+                    _currentHealth = worst;
+                }
+                catch
+                {
+                }
             });
         }
         catch
@@ -213,8 +228,20 @@ public sealed class TrayIconService : IDisposable
             }
         }
 
-        return Icon.FromHandle(bmp.GetHicon());
+        var hIcon = bmp.GetHicon();
+        try
+        {
+            using var temp = Icon.FromHandle(hIcon);
+            return (Icon)temp.Clone();
+        }
+        finally
+        {
+            DestroyIcon(hIcon);
+        }
     }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool DestroyIcon(IntPtr hIcon);
 
     private static System.Drawing.Drawing2D.GraphicsPath CreateRoundedRect(RectangleF b, float r)
     {
