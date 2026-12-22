@@ -60,7 +60,7 @@ public sealed partial class TreemapViewModel : ObservableObject
     private string? _selectedDrive;
 
     [ObservableProperty]
-    private TreemapViewMode _viewMode = TreemapViewMode.RebuildableDev;
+    private TreemapViewMode _viewMode = TreemapViewMode.FolderHierarchy;
 
     [ObservableProperty]
     private string _selectedCategoryFilter = "All";

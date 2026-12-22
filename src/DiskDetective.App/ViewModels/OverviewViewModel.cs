@@ -555,6 +555,16 @@ public sealed partial class OverviewViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void RunQuickDevScan()
+    {
+        var dlg = new Views.QuickDevScanWindow
+        {
+            Owner = System.Windows.Application.Current?.MainWindow
+        };
+        dlg.ShowDialog();
+    }
+
+    [RelayCommand]
     private void SetAllStorageMode() => IsDevPriorityOnly = false;
 
     [RelayCommand]
