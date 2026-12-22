@@ -143,6 +143,18 @@ public sealed partial class ApplicationsViewModel : ObservableObject
     private string _virtualDisksStorageText = "—";
 
     [ObservableProperty]
+    private string _browsersStorageText = "—";
+
+    [ObservableProperty]
+    private string _devToolsCountText = "0 environments";
+
+    [ObservableProperty]
+    private string _virtualDisksCountText = "0 virtual disks";
+
+    [ObservableProperty]
+    private string _browsersCountText = "0 browsers";
+
+    [ObservableProperty]
     private string _detectedAppsCountText = "0 apps";
 
     [ObservableProperty]
@@ -333,22 +345,34 @@ public sealed partial class ApplicationsViewModel : ObservableObject
             ct.ThrowIfCancellationRequested();
             _allProfiles = profiles.Select(p => new ApplicationProfileRowViewModel(p)).ToList();
 
-            var devTotal = profiles
+            var devProfiles = profiles
                 .Where(p => p.Kind is ApplicationKind.DevEnvironment or ApplicationKind.AiAndRuntime)
-                .Sum(p => p.TotalAllocatedBytes);
-            var vdiskTotal = profiles
+                .ToList();
+            var vdiskLocations = profiles
                 .SelectMany(p => p.Locations)
                 .Where(l => l.IsVirtualDisk)
-                .Sum(l => l.AllocatedBytes);
+                .ToList();
+            var browserProfiles = profiles
+                .Where(p => p.Kind == ApplicationKind.Browser)
+                .ToList();
 
-            TotalAppStorageText = PathUtil.FormatBytes(profiles.Sum(p => p.TotalAllocatedBytes));
+            var devTotal = devProfiles.Sum(p => p.TotalAllocatedBytes);
+            var vdiskTotal = vdiskLocations.Sum(l => l.AllocatedBytes);
+            var browserTotal = browserProfiles.Sum(p => p.TotalAllocatedBytes);
+            var visibleCount = devProfiles.Count + browserProfiles.Count;
+
+            TotalAppStorageText = PathUtil.FormatBytes(devTotal + browserTotal);
             DevToolsStorageText = PathUtil.FormatBytes(devTotal);
+            DevToolsCountText = $"{devProfiles.Count:N0} environment(s)";
             VirtualDisksStorageText = PathUtil.FormatBytes(vdiskTotal);
-            DetectedAppsCountText = $"{profiles.Count:N0} apps";
+            VirtualDisksCountText = $"{vdiskLocations.Count:N0} virtual disk(s) · compact only";
+            BrowsersStorageText = PathUtil.FormatBytes(browserTotal);
+            BrowsersCountText = $"{browserProfiles.Count:N0} browser profile(s)";
+            DetectedAppsCountText = $"{visibleCount:N0} profiles";
 
             ApplyFilter();
             var scanTime = (latest.CompletedAt ?? latest.StartedAt).ToLocalTime().ToString("yyyy-MM-dd HH:mm");
-            StatusMessage = $"Data from scan: {scanTime} · Correlated {profiles.Count:N0} application & dev environment profile(s).";
+            StatusMessage = $"Data from scan: {scanTime} · Detected {devProfiles.Count:N0} dev environment(s), {vdiskLocations.Count:N0} virtual disk(s), and {browserProfiles.Count:N0} browser(s).";
         }
         catch (OperationCanceledException)
         {
@@ -402,6 +426,10 @@ public sealed partial class ApplicationsViewModel : ObservableObject
         TotalAppStorageText = "—";
         DevToolsStorageText = "—";
         VirtualDisksStorageText = "—";
+        BrowsersStorageText = "—";
+        DevToolsCountText = "0 environments";
+        VirtualDisksCountText = "0 virtual disks";
+        BrowsersCountText = "0 browsers";
         DetectedAppsCountText = "0 apps";
     }
 

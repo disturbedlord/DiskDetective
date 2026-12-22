@@ -453,6 +453,7 @@ public sealed class DiskMonitoringService : IDiskMonitoringService, IDisposable
                    MAX(e.timestamp) AS last_ts
             FROM file_change_events e
             WHERE e.timestamp >= $since
+              AND LENGTH(e.directory_path) > 3
               AND ($hasDrive = 0 OR e.drive_root = $drive)
             GROUP BY e.directory_path, e.full_path
             HAVING SUM(e.size_delta) > 0
@@ -746,6 +747,18 @@ public sealed class DiskMonitoringService : IDiskMonitoringService, IDisposable
     private void EnqueueChange(string fullPath, DiskChangeType changeType)
     {
         if (string.IsNullOrWhiteSpace(fullPath))
+        {
+            return;
+        }
+
+        // Ignore OS virtual memory/root system files and Recycle Bin / System Volume Information.
+        var fileName = Path.GetFileName(fullPath);
+        if (fileName.Equals("pagefile.sys", StringComparison.OrdinalIgnoreCase) ||
+            fileName.Equals("hiberfil.sys", StringComparison.OrdinalIgnoreCase) ||
+            fileName.Equals("swapfile.sys", StringComparison.OrdinalIgnoreCase) ||
+            fileName.Equals("DumpStack.log.tmp", StringComparison.OrdinalIgnoreCase) ||
+            fullPath.Contains(@"\$Recycle.Bin\", StringComparison.OrdinalIgnoreCase) ||
+            fullPath.Contains(@"\System Volume Information\", StringComparison.OrdinalIgnoreCase))
         {
             return;
         }
