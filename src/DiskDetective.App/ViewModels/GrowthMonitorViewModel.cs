@@ -180,6 +180,7 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
     private readonly ISettingsService _settingsService;
     private readonly INavigationService _navigation;
     private readonly DiskAnalyzerViewModel _analyzerVm;
+    private readonly LargeFilesViewModel _largeFilesVm;
     private readonly IToastService _toasts;
     private readonly IUiDispatcher _dispatcher;
 
@@ -199,49 +200,11 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
     [ObservableProperty]
     private bool _isDiffTab;
 
-    public bool IsElevated { get; } = DetectIsElevated();
-    public bool IsNotElevated => !IsElevated;
+    [ObservableProperty]
+    private Brush _growthLastHourBrush = DriveCardItemViewModel.LookupBrush("TextPrimary");
 
-    private static bool DetectIsElevated()
-    {
-        try
-        {
-            using var id = System.Security.Principal.WindowsIdentity.GetCurrent();
-            return new System.Security.Principal.WindowsPrincipal(id).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
-    [RelayCommand]
-    private void RestartAsAdmin()
-    {
-        try
-        {
-            var exePath = Environment.ProcessPath;
-            if (string.IsNullOrWhiteSpace(exePath))
-            {
-                return;
-            }
-
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exePath)
-            {
-                UseShellExecute = true,
-                Verb = "runas"
-            });
-            System.Windows.Application.Current?.Shutdown();
-        }
-        catch (System.ComponentModel.Win32Exception)
-        {
-            // User cancelled UAC prompt.
-        }
-        catch (Exception ex)
-        {
-            _toasts.Show($"Could not relaunch as Administrator: {ex.Message}", ToastLevel.Error);
-        }
-    }
+    [ObservableProperty]
+    private Brush _growthLast24HoursBrush = DriveCardItemViewModel.LookupBrush("TextPrimary");
 
     [ObservableProperty]
     private bool _isAlertsTab;
@@ -473,6 +436,7 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
         ISettingsService settingsService,
         INavigationService navigation,
         DiskAnalyzerViewModel analyzerVm,
+        LargeFilesViewModel largeFilesVm,
         IToastService toasts,
         IUiDispatcher dispatcher)
     {
@@ -483,6 +447,7 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
         _settingsService = settingsService;
         _navigation = navigation;
         _analyzerVm = analyzerVm;
+        _largeFilesVm = largeFilesVm;
         _toasts = toasts;
         _dispatcher = dispatcher;
 
@@ -823,7 +788,15 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
             }
 
             GrowthLastHourText = rate.GrowthLastHourBytes.HasValue ? FormatSignedBytes(rate.GrowthLastHourBytes.Value) : "—";
+            GrowthLastHourBrush = DriveCardItemViewModel.LookupBrush(
+                rate.GrowthLastHourBytes is > 0 ? "HealthRed"
+                : rate.GrowthLastHourBytes is < 0 ? "HealthGreen"
+                : "TextPrimary");
             GrowthLast24HoursText = rate.GrowthLast24HoursBytes.HasValue ? FormatSignedBytes(rate.GrowthLast24HoursBytes.Value) : "—";
+            GrowthLast24HoursBrush = DriveCardItemViewModel.LookupBrush(
+                rate.GrowthLast24HoursBytes is > 0 ? "HealthRed"
+                : rate.GrowthLast24HoursBytes is < 0 ? "HealthGreen"
+                : "TextPrimary");
             LastSnapshotText = rate.LatestSnapshot is not null
                 ? $"Last snapshot: {rate.LatestSnapshot.Timestamp.ToLocalTime():HH:mm:ss} ({timeline.Count} in {windowHours}h)"
                 : "No snapshots yet";
@@ -1057,12 +1030,34 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void ShowLiveTable()
+    private async Task ShowLiveTableAsync()
     {
         IsLiveTableView = true;
         IsLiveTreemapView = false;
         _lastRenderedChangeId = -1;
-        _ = RefreshLiveAsync();
+        IsLoading = true;
+        try
+        {
+            await Task.Delay(16);
+            await RefreshLiveAsync();
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task OpenExtensionInExplorerAsync(LiveExtensionRowViewModel? row)
+    {
+        if (row is null || string.IsNullOrWhiteSpace(SelectedDrive))
+        {
+            return;
+        }
+
+        var ext = string.IsNullOrWhiteSpace(row.Model.Extension) ? "(none)" : row.Model.Extension;
+        _navigation.NavigateTo(_largeFilesVm);
+        await _largeFilesVm.OpenWithExtensionAsync(SelectedDrive, ext);
     }
 
     [RelayCommand]

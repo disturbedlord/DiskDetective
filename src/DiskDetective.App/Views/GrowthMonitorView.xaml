@@ -81,14 +81,6 @@
                     </StackPanel>
                 </Border>
 
-                <Button Content="Process Attribution (Admin)" Height="32" Padding="10,0" Margin="0,0,8,0"
-                        Command="{Binding RestartAsAdminCommand}"
-                        Visibility="{Binding IsNotElevated, Converter={StaticResource BoolToVis}}"
-                        ToolTip="Optional: Relaunch PruneBox as Administrator to identify which process is writing to growing folders"/>
-                <Border Background="{DynamicResource BadgeGreenBg}" CornerRadius="6" Padding="9,5" Margin="0,0,8,0" VerticalAlignment="Center"
-                        Visibility="{Binding IsElevated, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Text="Admin Mode" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource BadgeGreenText}"/>
-                </Border>
                 <Button Content="Refresh" Height="32" Padding="12,0" Command="{Binding RefreshCommand}"/>
             </StackPanel>
         </Grid>
@@ -151,8 +143,8 @@
                 </Grid>
             </Border>
 
-            <!-- 4 KPI CARDS -->
-            <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,-10,10">
+            <!-- 3 KPI CARDS -->
+            <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,-10,10">
                 <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0" Padding="14,10">
                     <StackPanel>
                         <TextBlock Text="MONITORING STATUS" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
@@ -163,22 +155,15 @@
                 <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0" Padding="14,10">
                     <StackPanel>
                         <TextBlock Text="GROWTH (LAST HOUR)" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
-                        <TextBlock Text="{Binding GrowthLastHourText}" FontFamily="{StaticResource MonoFont}" FontSize="19" FontWeight="Bold" Margin="0,3,0,1"/>
+                        <TextBlock Text="{Binding GrowthLastHourText}" Foreground="{Binding GrowthLastHourBrush}" FontFamily="{StaticResource MonoFont}" FontSize="19" FontWeight="Bold" Margin="0,3,0,1"/>
                         <TextBlock Text="Net used-space change" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0" Padding="14,10">
                     <StackPanel>
                         <TextBlock Text="GROWTH (24 HOURS)" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
-                        <TextBlock Text="{Binding GrowthLast24HoursText}" FontFamily="{StaticResource MonoFont}" FontSize="19" FontWeight="Bold" Margin="0,3,0,1"/>
+                        <TextBlock Text="{Binding GrowthLast24HoursText}" Foreground="{Binding GrowthLast24HoursBrush}" FontFamily="{StaticResource MonoFont}" FontSize="19" FontWeight="Bold" Margin="0,3,0,1"/>
                         <TextBlock Text="Rolling 24h snapshot delta" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
-                    </StackPanel>
-                </Border>
-                <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0" Padding="14,10">
-                    <StackPanel>
-                        <TextBlock Text="EVENTS CAPTURED" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
-                        <TextBlock Text="{Binding EventsCapturedText}" FontFamily="{StaticResource MonoFont}" FontSize="19" FontWeight="Bold" Margin="0,3,0,1"/>
-                        <TextBlock Text="This monitoring session" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
                     </StackPanel>
                 </Border>
             </UniformGrid>
@@ -247,17 +232,34 @@
                         </Grid.RowDefinitions>
                         <TextBlock Grid.Row="0" Text="{Binding TopTypesHeadingText}" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,6"/>
                         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                            <ItemsControl ItemsSource="{Binding TopGrowingExtensions}">
+                            <ItemsControl x:Name="TopExtensionsList" ItemsSource="{Binding TopGrowingExtensions}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Grid Margin="0,0,0,5">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="{Binding ExtensionLabel}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                            <TextBlock Grid.Column="1" Text="{Binding NetAddedText}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
-                                        </Grid>
+                                        <Border Background="Transparent" CornerRadius="4" Padding="4,3" Margin="0,0,0,2" Cursor="Hand"
+                                                ToolTip="Click to view all files of this type in Explore → Large Files">
+                                            <Border.InputBindings>
+                                                <MouseBinding MouseAction="LeftClick"
+                                                              Command="{Binding DataContext.OpenExtensionInExplorerCommand, ElementName=TopExtensionsList}"
+                                                              CommandParameter="{Binding}"/>
+                                            </Border.InputBindings>
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Style.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource BgHover}"/>
+                                                        </Trigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding ExtensionLabel}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding NetAddedText}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
