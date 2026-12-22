@@ -1173,8 +1173,127 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
         if (p.Contains(@"\pip\", StringComparison.OrdinalIgnoreCase) || p.Contains(@"\uv\", StringComparison.OrdinalIgnoreCase)) return "python.exe";
         if (p.Contains(@"\Microsoft Visual Studio", StringComparison.OrdinalIgnoreCase)) return "devenv.exe";
         if (p.Contains(@"\Windows\SoftwareDistribution", StringComparison.OrdinalIgnoreCase)) return "Windows Update";
+
+        // Fall back to Windows Restart Manager on the most recently modified file in the folder
+        // (catches live writers like python.exe, ffmpeg.exe, custom scripts writing to arbitrary folders).
+        return TryGetLockingProcessName(p);
+    }
+
+    private static string? TryGetLockingProcessName(string directoryPath)
+    {
+        try
+        {
+            if (!System.IO.Directory.Exists(directoryPath))
+            {
+                return null;
+            }
+
+            string? newestFile = null;
+            var newestWrite = DateTime.MinValue;
+            var checkedCount = 0;
+            foreach (var f in System.IO.Directory.EnumerateFiles(directoryPath))
+            {
+                if (++checkedCount > 24) break;
+                try
+                {
+                    var wt = System.IO.File.GetLastWriteTimeUtc(f);
+                    if (wt > newestWrite)
+                    {
+                        newestWrite = wt;
+                        newestFile = f;
+                    }
+                }
+                catch
+                {
+                }
+            }
+
+            if (newestFile is null)
+            {
+                return null;
+            }
+
+            var key = Guid.NewGuid().ToString("N");
+            if (RmStartSession(out var handle, 0, key) != 0)
+            {
+                return null;
+            }
+
+            try
+            {
+                var resources = new[] { newestFile };
+                if (RmRegisterResources(handle, (uint)resources.Length, resources, 0, null, 0, null) != 0)
+                {
+                    return null;
+                }
+
+                uint pnProcInfoNeeded = 0;
+                uint pnProcInfo = 0;
+                uint lpdwRebootReasons = 0;
+                var res = RmGetList(handle, out pnProcInfoNeeded, ref pnProcInfo, null, ref lpdwRebootReasons);
+                if (res == 234 && pnProcInfoNeeded > 0) // ERROR_MORE_DATA
+                {
+                    var procs = new RM_PROCESS_INFO[pnProcInfoNeeded];
+                    pnProcInfo = pnProcInfoNeeded;
+                    if (RmGetList(handle, out pnProcInfoNeeded, ref pnProcInfo, procs, ref lpdwRebootReasons) == 0 && pnProcInfo > 0)
+                    {
+                        try
+                        {
+                            var proc = System.Diagnostics.Process.GetProcessById(procs[0].Process.dwProcessId);
+                            return proc.ProcessName + ".exe";
+                        }
+                        catch
+                        {
+                            return string.IsNullOrWhiteSpace(procs[0].strAppName) ? null : procs[0].strAppName;
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                RmEndSession(handle);
+            }
+        }
+        catch
+        {
+        }
+
         return null;
     }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct RM_UNIQUE_PROCESS
+    {
+        public int dwProcessId;
+        public System.Runtime.InteropServices.ComTypes.FILETIME ProcessStartTime;
+    }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential, CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private struct RM_PROCESS_INFO
+    {
+        public RM_UNIQUE_PROCESS Process;
+        [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.ByValTStr, SizeConst = 256)]
+        public string strAppName;
+        [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.ByValTStr, SizeConst = 64)]
+        public string strServiceShortName;
+        public int ApplicationType;
+        public uint AppStatus;
+        public uint TSSessionId;
+        [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+        public bool bRestartable;
+    }
+
+    [System.Runtime.InteropServices.DllImport("rstrtmgr.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern int RmStartSession(out uint pSessionHandle, int dwSessionFlags, string strSessionKey);
+
+    [System.Runtime.InteropServices.DllImport("rstrtmgr.dll")]
+    private static extern int RmEndSession(uint pSessionHandle);
+
+    [System.Runtime.InteropServices.DllImport("rstrtmgr.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern int RmRegisterResources(uint pSessionHandle, uint nFiles, string[] rgsFilenames, uint nApplications, RM_UNIQUE_PROCESS[]? rgApplications, uint nServices, string[]? rgsServiceNames);
+
+    [System.Runtime.InteropServices.DllImport("rstrtmgr.dll")]
+    private static extern int RmGetList(uint dwSessionHandle, out uint pnProcInfoNeeded, ref uint pnProcInfo, [System.Runtime.InteropServices.In, System.Runtime.InteropServices.Out] RM_PROCESS_INFO[]? rgAffectedApps, ref uint lpdwRebootReasons);
 
     [RelayCommand]
     private void ShowDiffTable()

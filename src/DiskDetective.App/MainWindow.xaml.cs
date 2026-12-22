@@ -17,7 +17,10 @@ public partial class MainWindow : Window
         _settingsService = settingsService;
         StateChanged += (_, _) =>
         {
-            MaxRestoreButton.Content = WindowState == WindowState.Maximized ? "\uE923" : "\uE922";
+            var isMax = WindowState == WindowState.Maximized;
+            MaxRestoreButton.Content = isMax ? "\uE923" : "\uE922";
+            WindowRootBorder.Padding = isMax ? new Thickness(7) : new Thickness(0);
+            WindowRootBorder.BorderThickness = isMax ? new Thickness(0) : new Thickness(1);
         };
     }
 

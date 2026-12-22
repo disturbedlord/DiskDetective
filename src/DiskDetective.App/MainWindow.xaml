@@ -16,7 +16,7 @@
         <WindowChrome CaptionHeight="38" CornerRadius="10" GlassFrameThickness="0" ResizeBorderThickness="6" UseAeroCaptionButtons="False"/>
     </WindowChrome.WindowChrome>
 
-    <Border BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1">
+    <Border x:Name="WindowRootBorder" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="38"/>
