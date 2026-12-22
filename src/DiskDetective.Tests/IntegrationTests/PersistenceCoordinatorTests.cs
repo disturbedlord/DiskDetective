@@ -41,7 +41,7 @@ public sealed class PersistenceCoordinatorTests : IDisposable
 
         await using var conn = await _factory.OpenConnectionAsync();
         var version = await SchemaMigrator.GetUserVersionAsync(conn);
-        Assert.Equal(8, version);
+        Assert.Equal(9, version);
     }
 
     [Fact]

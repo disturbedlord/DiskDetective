@@ -13,8 +13,12 @@ namespace DiskDetective.Infrastructure.Monitoring;
 public sealed class DiskMonitoringService : IDiskMonitoringService, IDisposable
 {
     private const int MaxTrackedFileSizes = 50_000;
+    private const int MaxFileChangeEvents = 250_000;
+    private const int MaxProcessActivityRows = 50_000;
     private const int FlushIntervalMs = 2_000;
+    private static readonly TimeSpan PruneInterval = TimeSpan.FromHours(1);
     private static readonly TimeSpan AlertCooldown = TimeSpan.FromMinutes(30);
+    private DateTimeOffset _lastPruneUtc = DateTimeOffset.MinValue;
 
     private readonly SqliteConnectionFactory _connectionFactory;
     private readonly ISettingsService _settingsService;
@@ -667,7 +671,50 @@ public sealed class DiskMonitoringService : IDiskMonitoringService, IDisposable
             totalRemoved += await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
         }
 
+        // Enforce hard row cap on file_change_events so heavy builds/downloads cannot bloat the DB.
+        await using (var cmd = conn.CreateCommand())
+        {
+            cmd.Transaction = tx;
+            cmd.CommandText = """
+                DELETE FROM file_change_events
+                WHERE id NOT IN (
+                    SELECT id FROM file_change_events
+                    ORDER BY id DESC
+                    LIMIT $maxRows
+                );
+                """;
+            cmd.Parameters.AddWithValue("$maxRows", MaxFileChangeEvents);
+            totalRemoved += await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+        }
+
+        // Prune old process_activity rows and enforce row cap.
+        await using (var cmd = conn.CreateCommand())
+        {
+            cmd.Transaction = tx;
+            cmd.CommandText = """
+                DELETE FROM process_activity
+                WHERE timestamp < $cutoff
+                   OR id NOT IN (
+                       SELECT id FROM process_activity
+                       ORDER BY id DESC
+                       LIMIT $maxProcRows
+                   );
+                """;
+            cmd.Parameters.AddWithValue("$cutoff", cutoff);
+            cmd.Parameters.AddWithValue("$maxProcRows", MaxProcessActivityRows);
+            totalRemoved += await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+        }
+
         await tx.CommitAsync(ct).ConfigureAwait(false);
+        _lastPruneUtc = DateTimeOffset.UtcNow;
+
+        if (totalRemoved > 0)
+        {
+            await using var vac = conn.CreateCommand();
+            vac.CommandText = "PRAGMA incremental_vacuum;";
+            await vac.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+        }
+
         return totalRemoved;
     }
 
@@ -1067,6 +1114,11 @@ public sealed class DiskMonitoringService : IDiskMonitoringService, IDisposable
             foreach (var drive in drives)
             {
                 await CaptureSnapshotNowAsync(drive, ct).ConfigureAwait(false);
+            }
+
+            if (DateTimeOffset.UtcNow - _lastPruneUtc >= PruneInterval)
+            {
+                await PruneExpiredDataAsync(_settingsService.Current.MonitoringRetentionDays, ct).ConfigureAwait(false);
             }
         }
         catch (Exception ex)

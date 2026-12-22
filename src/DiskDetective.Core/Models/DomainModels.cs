@@ -225,7 +225,7 @@ public sealed class AppSettings
     public double HighUsageThresholdPercent { get; set; } = 90.0;
     public double HourlyGrowthAlertGb { get; set; } = 5.0;
     public double RapidDirectoryGrowthAlertMb { get; set; } = 500.0;
-    public int MonitoringRetentionDays { get; set; } = 14;
+    public int MonitoringRetentionDays { get; set; } = 7;
     public bool AutoStartMonitoring { get; set; }
     public bool MinimizeToTray { get; set; } = true;
     public bool LaunchOnWindowsStartup { get; set; }

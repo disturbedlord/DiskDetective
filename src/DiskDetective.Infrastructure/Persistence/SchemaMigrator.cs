@@ -291,6 +291,29 @@ public sealed class SchemaMigrator
             );
             CREATE INDEX IF NOT EXISTS ix_process_activity_ts
                 ON process_activity(timestamp DESC);
+            """),
+        (9, """
+            -- One-time storage budget cleanup: drop tiny individual file rows (< 1 MB) from existing scans
+            -- (folder totals, treemaps, extension stats, and classifications are unaffected),
+            -- and cap monitoring event/process history.
+            DELETE FROM file_entries
+            WHERE is_directory = 0
+              AND allocated_size < 1048576
+              AND logical_size < 1048576;
+
+            DELETE FROM file_change_events
+            WHERE id NOT IN (
+                SELECT id FROM file_change_events
+                ORDER BY id DESC
+                LIMIT 250000
+            );
+
+            DELETE FROM process_activity
+            WHERE id NOT IN (
+                SELECT id FROM process_activity
+                ORDER BY id DESC
+                LIMIT 50000
+            );
             """)
     ];
 
@@ -326,6 +349,16 @@ public sealed class SchemaMigrator
 
             await tx.CommitAsync(ct).ConfigureAwait(false);
             currentVersion = version;
+
+            // Migration v9 prunes bulk historical rows; switch to INCREMENTAL auto-vacuum and VACUUM once
+            // outside the transaction so the .db file shrinks immediately on disk.
+            if (version == 9)
+            {
+                logger.LogInformation("Reclaiming disk space after v9 storage budget cleanup (VACUUM)...");
+                await using var vacCmd = conn.CreateCommand();
+                vacCmd.CommandText = "PRAGMA auto_vacuum = INCREMENTAL; VACUUM;";
+                await vacCmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+            }
         }
     }
 
