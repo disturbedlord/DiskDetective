@@ -557,7 +557,7 @@ public sealed partial class OverviewViewModel : ObservableObject
     [RelayCommand]
     private void RunQuickDevScan()
     {
-        var dlg = new Views.QuickDevScanWindow
+        var dlg = new Views.QuickDevScanWindow(SelectedDrive?.RootPath)
         {
             Owner = System.Windows.Application.Current?.MainWindow
         };

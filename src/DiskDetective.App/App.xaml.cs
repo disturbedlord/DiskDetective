@@ -179,6 +179,15 @@ public partial class App : Application
                     if (mainWindow.WindowState == WindowState.Minimized) mainWindow.WindowState = WindowState.Normal;
                     mainWindow.Activate();
                 },
+                openAlerts: () =>
+                {
+                    if (!mainWindow.IsVisible) mainWindow.Show();
+                    if (mainWindow.WindowState == WindowState.Minimized) mainWindow.WindowState = WindowState.Normal;
+                    mainWindow.Activate();
+                    var nav = _host.Services.GetRequiredService<INavigationService>();
+                    shellVm.GrowthMonitorVm.ShowAlertsTabCommand.Execute(null);
+                    nav.NavigateTo(shellVm.GrowthMonitorVm);
+                },
                 exitApp: () =>
                 {
                     mainWindow.AllowClose = true;

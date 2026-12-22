@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
@@ -48,8 +49,10 @@ public partial class TrayFlyoutWindow : Window
     private readonly IDiskMonitoringService _monitoring;
     private readonly Action<int> _onWindowHoursChanged;
     private readonly Action _openDashboard;
+    private readonly Action _openAlerts;
     private readonly Action _exitApp;
     private readonly DispatcherTimer _liveTimer;
+    private readonly ObservableCollection<TrayAlertItem> _alertItems = new();
 
     private int _selectedWindowHours;
     private string _activeMode = "Treemap";
@@ -64,6 +67,7 @@ public partial class TrayFlyoutWindow : Window
         int initialWindowHours,
         Action<int> onWindowHoursChanged,
         Action openDashboard,
+        Action openAlerts,
         Action exitApp)
     {
         InitializeComponent();
@@ -72,7 +76,10 @@ public partial class TrayFlyoutWindow : Window
         _selectedWindowHours = initialWindowHours is 1 or 12 or 24 ? initialWindowHours : 24;
         _onWindowHoursChanged = onWindowHoursChanged;
         _openDashboard = openDashboard;
+        _openAlerts = openAlerts;
         _exitApp = exitApp;
+
+        AlertsList.ItemsSource = _alertItems;
 
         _liveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(2500) };
         _liveTimer.Tick += (_, _) => _ = RefreshDataAsync();
@@ -197,7 +204,8 @@ public partial class TrayFlyoutWindow : Window
                 (f.NetBytesAdded >= 0 ? "+" : "") + PathUtil.FormatBytes(f.NetBytesAdded))).ToList();
             TopFoldersList.ItemsSource = listItems;
 
-            var alertItems = alerts.Select(a =>
+            _alertItems.Clear();
+            foreach (var a in alerts)
             {
                 var sevKey = a.Severity switch
                 {
@@ -205,16 +213,14 @@ public partial class TrayFlyoutWindow : Window
                     AlertSeverity.Warning => "HealthAmber",
                     _ => "AccentBrush"
                 };
-                return new TrayAlertItem(
+                _alertItems.Add(new TrayAlertItem(
                     a.Id,
                     a.Title,
-                    $"{a.Title}\n{a.Message}",
+                    $"{a.Title}\n{a.Message}\nClick to open Alerts in Dashboard",
                     a.CreatedAt.ToLocalTime().ToString("HH:mm"),
-                    LookupBrush(sevKey));
-            }).ToList();
-            AlertsList.ItemsSource = alertItems;
-            AlertsEmptyText.Visibility = alertItems.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-            AlertsModeBtn.Content = alertItems.Count > 0 ? $"Alerts ({alertItems.Count})" : "Alerts";
+                    LookupBrush(sevKey)));
+            }
+            UpdateAlertsBadgeAndEmpty();
 
             BuildMiniTreemap(top);
             UpdateContentVisibility();
@@ -394,18 +400,34 @@ public partial class TrayFlyoutWindow : Window
         UpdateModeButtons();
     }
 
-    private async void DismissAlert_Click(object sender, RoutedEventArgs e)
+    private void UpdateAlertsBadgeAndEmpty()
     {
+        AlertsEmptyText.Visibility = _alertItems.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        AlertsModeBtn.Content = _alertItems.Count > 0 ? $"Alerts ({_alertItems.Count})" : "Alerts";
+    }
+
+    private void AlertItem_Click(object sender, MouseButtonEventArgs e)
+    {
+        Close();
+        _openAlerts();
+    }
+
+    private void DismissAlert_Click(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
         if (sender is Button btn && btn.Tag is long alertId)
         {
-            try
+            var match = _alertItems.FirstOrDefault(a => a.Id == alertId);
+            if (match is not null)
             {
-                await _monitoring.AcknowledgeAlertAsync(alertId);
-                await RefreshDataAsync();
+                _alertItems.Remove(match);
+                UpdateAlertsBadgeAndEmpty();
             }
-            catch
+
+            _ = Task.Run(async () =>
             {
-            }
+                try { await _monitoring.AcknowledgeAlertAsync(alertId).ConfigureAwait(false); } catch { }
+            });
         }
     }
 

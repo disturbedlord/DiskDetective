@@ -17,6 +17,7 @@ public sealed class TrayIconService : IDisposable
     private readonly ISettingsService _settingsService;
     private readonly IUiDispatcher _dispatcher;
     private readonly Action _openDashboard;
+    private readonly Action _openAlerts;
     private readonly Action _exitApp;
 
     private NotifyIcon? _notifyIcon;
@@ -32,6 +33,7 @@ public sealed class TrayIconService : IDisposable
         ISettingsService settingsService,
         IUiDispatcher dispatcher,
         Action openDashboard,
+        Action openAlerts,
         Action exitApp)
     {
         _driveDiscovery = driveDiscovery;
@@ -39,6 +41,7 @@ public sealed class TrayIconService : IDisposable
         _settingsService = settingsService;
         _dispatcher = dispatcher;
         _openDashboard = openDashboard;
+        _openAlerts = openAlerts;
         _exitApp = exitApp;
     }
 
@@ -126,6 +129,7 @@ public sealed class TrayIconService : IDisposable
             _trayWindowHours,
             hours => _trayWindowHours = hours,
             _openDashboard,
+            _openAlerts,
             _exitApp);
         await _activeFlyout.ShowNearTrayAsync();
     }
