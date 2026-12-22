@@ -125,7 +125,7 @@ public sealed partial class ApplicationsViewModel : ObservableObject
     private ScanSessionInfo? _selectedScan;
 
     [ObservableProperty]
-    private string _selectedFilter = "All";
+    private string _selectedFilter = "DevEnvironments";
 
     [ObservableProperty]
     private string _searchText = string.Empty;

@@ -73,6 +73,7 @@ public sealed partial class ShellViewModel : ObservableObject
     public ObservableCollection<ToastItem> Toasts { get; }
 
     public OverviewViewModel OverviewVm { get; }
+    public ExploreViewModel ExploreVm { get; }
     public DiskAnalyzerViewModel DiskAnalyzerVm { get; }
     public TreemapViewModel TreemapVm { get; }
     public ClassificationViewModel ClassificationVm { get; }
@@ -93,6 +94,7 @@ public sealed partial class ShellViewModel : ObservableObject
         IToastService toastService,
         IUiDispatcher dispatcher,
         OverviewViewModel overviewVm,
+        ExploreViewModel exploreVm,
         DiskAnalyzerViewModel diskAnalyzerVm,
         TreemapViewModel treemapVm,
         ClassificationViewModel classificationVm,
@@ -114,6 +116,7 @@ public sealed partial class ShellViewModel : ObservableObject
         Toasts = toastService.Items;
 
         OverviewVm = overviewVm;
+        ExploreVm = exploreVm;
         DiskAnalyzerVm = diskAnalyzerVm;
         TreemapVm = treemapVm;
         ClassificationVm = classificationVm;
@@ -129,23 +132,45 @@ public sealed partial class ShellViewModel : ObservableObject
 
         _navigation.RegisterHost(page =>
         {
-            CurrentPage = page;
+            // Deep-links into consolidated sub-views transparently open their parent tab.
+            object hostPage = page;
+            if (ReferenceEquals(page, treemapVm))
+            {
+                exploreVm.ActiveSubTab = "Treemap";
+                hostPage = exploreVm;
+            }
+            else if (ReferenceEquals(page, diskAnalyzerVm))
+            {
+                exploreVm.ActiveSubTab = "FolderTree";
+                hostPage = exploreVm;
+            }
+            else if (ReferenceEquals(page, largeFilesVm))
+            {
+                exploreVm.ActiveSubTab = "LargeFiles";
+                hostPage = exploreVm;
+            }
+            else if (ReferenceEquals(page, alertsVm))
+            {
+                growthMonitorVm.ShowAlertsTabCommand.Execute(null);
+                hostPage = growthMonitorVm;
+            }
+            else if (ReferenceEquals(page, scanHistoryVm))
+            {
+                hostPage = settingsVm;
+            }
+
+            CurrentPage = hostPage;
             foreach (var item in NavItems)
             {
-                item.IsSelected = ReferenceEquals(item.Target, page);
+                item.IsSelected = ReferenceEquals(item.Target, hostPage);
             }
         });
 
         NavItems.Add(new NavItemViewModel("Overview", "\uE80F", overviewVm));
-        NavItems.Add(new NavItemViewModel("Disk Analyzer", "\uEDA2", diskAnalyzerVm));
-        NavItems.Add(new NavItemViewModel("Treemap", "\uE80A", treemapVm));
-        NavItems.Add(new NavItemViewModel("Cleanup Recommendations", "\uE74D", classificationVm));
+        NavItems.Add(new NavItemViewModel("Explore", "\uE80A", exploreVm));
+        NavItems.Add(new NavItemViewModel("Cleanup", "\uE74D", classificationVm));
+        NavItems.Add(new NavItemViewModel("Dev Environments", "\uE943", applicationsVm));
         NavItems.Add(new NavItemViewModel("Growth Monitor", "\uE9D2", growthMonitorVm));
-        NavItems.Add(new NavItemViewModel("Alerts", "\uEA8F", alertsVm));
-        NavItems.Add(new NavItemViewModel("Process Activity", "\uE9D9", processActivityVm));
-        NavItems.Add(new NavItemViewModel("Applications", "\uE71D", applicationsVm));
-        NavItems.Add(new NavItemViewModel("Large Files", "\uE8A5", largeFilesVm));
-        NavItems.Add(new NavItemViewModel("Scan History", "\uE81C", scanHistoryVm));
         NavItems.Add(new NavItemViewModel("Settings", "\uE713", settingsVm));
 
         _coordinator.ProgressChanged += OnScanProgressChanged;
@@ -187,20 +212,19 @@ public sealed partial class ShellViewModel : ObservableObject
             try
             {
                 if (target is OverviewViewModel o && o.Drives.Count == 0) await o.LoadAsync();
-                else if (target is DiskAnalyzerViewModel a && !a.HasScannedDrive) await a.LoadDrivesAsync();
-                else if (target is TreemapViewModel t && !t.HasScannedDrive) await t.LoadDrivesAsync();
+                else if (target is ExploreViewModel ex) await ex.EnsureActiveLoadedAsync();
                 else if (target is ClassificationViewModel c && !c.HasScanData) await c.LoadDrivesAsync();
                 else if (target is GrowthMonitorViewModel g)
                 {
                     if (!g.HasDrives) await g.LoadDrivesAsync();
                     else await g.RefreshActiveTabAsync();
                 }
-                else if (target is AlertsViewModel al) await al.LoadAsync();
-                else if (target is ProcessActivityViewModel p) await p.LoadAsync();
                 else if (target is ApplicationsViewModel ap && !ap.HasScanData) await ap.LoadDrivesAsync();
-                else if (target is LargeFilesViewModel l && !l.HasScannedDrive) await l.LoadDrivesAsync();
-                else if (target is ScanHistoryViewModel h && h.Sessions.Count == 0) await h.LoadSessionsAsync();
-                else if (target is SettingsViewModel s) s.Reload();
+                else if (target is SettingsViewModel s)
+                {
+                    s.Reload();
+                    if (ScanHistoryVm.Sessions.Count == 0) await ScanHistoryVm.LoadSessionsAsync();
+                }
             }
             finally
             {

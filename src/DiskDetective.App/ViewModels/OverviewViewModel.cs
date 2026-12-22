@@ -314,7 +314,7 @@ public sealed partial class OverviewViewModel : ObservableObject
     private bool _hasScanData;
 
     [ObservableProperty]
-    private bool _isDevPriorityOnly;
+    private bool _isDevPriorityOnly = true;
 
     [ObservableProperty]
     private bool _isZoomedIntoOther;

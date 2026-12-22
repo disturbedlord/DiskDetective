@@ -76,6 +76,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public string DatabasePath => _dbMaintenance.DatabasePath;
     public string LogFolderPath { get; }
+    public ScanHistoryViewModel ScanHistoryVm { get; }
 
     public ObservableCollection<string> ExcludedPaths { get; } = new();
     public IReadOnlyList<string> ThemeOptions { get; } = ["Dark", "Light"];
@@ -94,12 +95,14 @@ public sealed partial class SettingsViewModel : ObservableObject
         IThemeService themeService,
         IDatabaseMaintenance dbMaintenance,
         IToastService toasts,
+        ScanHistoryViewModel scanHistoryVm,
         string logFolderPath)
     {
         _settingsService = settingsService;
         _themeService = themeService;
         _dbMaintenance = dbMaintenance;
         _toasts = toasts;
+        ScanHistoryVm = scanHistoryVm;
         LogFolderPath = logFolderPath;
 
         Reload();

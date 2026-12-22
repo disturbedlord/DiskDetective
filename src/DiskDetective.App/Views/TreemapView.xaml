@@ -26,7 +26,7 @@
             <!-- 3-Way Mode Toggle -->
             <Border Grid.Column="1" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="6" Padding="2" HorizontalAlignment="Right" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal">
-                    <Button Content="Folder Hierarchy" Padding="11,4" FontSize="12.5" BorderThickness="0" Command="{Binding SetFolderModeCommand}">
+                    <Button Content="Folders" Padding="11,4" FontSize="12.5" BorderThickness="0" Command="{Binding SetFolderModeCommand}">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                 <Setter Property="Background" Value="Transparent"/>
@@ -54,7 +54,7 @@
                             </Style>
                         </Button.Style>
                     </Button>
-                    <Button Content="Re-downloadable &amp; Dev" Padding="11,4" FontSize="12.5" BorderThickness="0" Command="{Binding SetDevModeCommand}">
+                    <Button Content="Dev &amp; Reclaimable" Padding="11,4" FontSize="12.5" BorderThickness="0" Command="{Binding SetDevModeCommand}">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                 <Setter Property="Background" Value="Transparent"/>

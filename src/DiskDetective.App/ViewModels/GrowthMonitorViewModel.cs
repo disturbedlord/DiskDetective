@@ -194,6 +194,50 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
     [ObservableProperty]
     private bool _isDiffTab;
 
+    public bool IsElevated { get; } = DetectIsElevated();
+    public bool IsNotElevated => !IsElevated;
+
+    private static bool DetectIsElevated()
+    {
+        try
+        {
+            using var id = System.Security.Principal.WindowsIdentity.GetCurrent();
+            return new System.Security.Principal.WindowsPrincipal(id).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    [RelayCommand]
+    private void RestartAsAdmin()
+    {
+        try
+        {
+            var exePath = Environment.ProcessPath;
+            if (string.IsNullOrWhiteSpace(exePath))
+            {
+                return;
+            }
+
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exePath)
+            {
+                UseShellExecute = true,
+                Verb = "runas"
+            });
+            System.Windows.Application.Current?.Shutdown();
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            // User cancelled UAC prompt.
+        }
+        catch (Exception ex)
+        {
+            _toasts.Show($"Could not relaunch as Administrator: {ex.Message}", ToastLevel.Error);
+        }
+    }
+
     [ObservableProperty]
     private bool _isAlertsTab;
 

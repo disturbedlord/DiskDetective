@@ -19,7 +19,7 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Grid.Column="0" Margin="0,0,14,0">
-                <TextBlock Text="Application Storage Inspector" Style="{StaticResource PageTitle}"/>
+                <TextBlock Text="Dev Environments" Style="{StaticResource PageTitle}"/>
                 <TextBlock Text="{Binding StatusMessage}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
             </StackPanel>
 
@@ -89,18 +89,6 @@
             </Grid.ColumnDefinitions>
 
             <WrapPanel Grid.Column="0" VerticalAlignment="Center">
-                <Button Content="All" Padding="10,4" Margin="0,0,6,0" FontSize="12.5" Command="{Binding SetFilterCommand}" CommandParameter="All">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding SelectedFilter}" Value="All">
-                                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                    <Setter Property="Foreground" Value="#FFFFFF"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
                 <Button Content="Dev Environments" Padding="10,4" Margin="0,0,6,0" FontSize="12.5" Command="{Binding SetFilterCommand}" CommandParameter="DevEnvironments"
                         AutomationProperties.AutomationId="DevEnvironmentsFilterButton">
                     <Button.Style>
@@ -114,11 +102,11 @@
                         </Style>
                     </Button.Style>
                 </Button>
-                <Button Content="Installed Apps" Padding="10,4" Margin="0,0,6,0" FontSize="12.5" Command="{Binding SetFilterCommand}" CommandParameter="InstalledApps">
+                <Button Content="Virtual Disks (VHDX)" Padding="10,4" Margin="0,0,6,0" FontSize="12.5" Command="{Binding SetFilterCommand}" CommandParameter="VirtualDisks">
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding SelectedFilter}" Value="InstalledApps">
+                                <DataTrigger Binding="{Binding SelectedFilter}" Value="VirtualDisks">
                                     <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
                                     <Setter Property="Foreground" Value="#FFFFFF"/>
                                 </DataTrigger>
@@ -131,18 +119,6 @@
                         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding SelectedFilter}" Value="Browsers">
-                                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                    <Setter Property="Foreground" Value="#FFFFFF"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
-                <Button Content="Virtual Disks" Padding="10,4" Margin="0,0,6,0" FontSize="12.5" Command="{Binding SetFilterCommand}" CommandParameter="VirtualDisks">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding SelectedFilter}" Value="VirtualDisks">
                                     <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
                                     <Setter Property="Foreground" Value="#FFFFFF"/>
                                 </DataTrigger>

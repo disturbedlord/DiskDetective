@@ -129,6 +129,7 @@ public partial class App : Application
 
             // ViewModels (singletons preserve page state across sidebar switches)
             builder.Services.AddSingleton<OverviewViewModel>();
+            builder.Services.AddSingleton<ExploreViewModel>();
             builder.Services.AddSingleton<DiskAnalyzerViewModel>();
             builder.Services.AddSingleton<TreemapViewModel>();
             builder.Services.AddSingleton<ClassificationViewModel>();
@@ -143,6 +144,7 @@ public partial class App : Application
                 sp.GetRequiredService<IThemeService>(),
                 sp.GetRequiredService<IDatabaseMaintenance>(),
                 sp.GetRequiredService<IToastService>(),
+                sp.GetRequiredService<ScanHistoryViewModel>(),
                 _logDir));
             builder.Services.AddSingleton<ShellViewModel>();
             builder.Services.AddSingleton<MainWindow>();

@@ -18,7 +18,7 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0" Margin="0,0,14,0">
-                <TextBlock Text="Disk Analyzer" Style="{StaticResource PageTitle}"/>
+                <TextBlock Text="Folder Tree" Style="{StaticResource PageTitle}"/>
                 <TextBlock Text="Browse scanned folders and large files with logical vs. allocated sizes." FontSize="13" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
             </StackPanel>
             <Button Grid.Column="1" Content="Open in Explorer" Command="{Binding OpenInExplorerCommand}" CommandParameter="{Binding SelectedRow}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
@@ -29,7 +29,7 @@
             <ComboBox Width="110" Margin="0,0,8,4" ItemsSource="{Binding ScannedDrives}" SelectedItem="{Binding SelectedDrive, Mode=TwoWay}"/>
             <ComboBox Width="140" Margin="0,0,8,4" ItemsSource="{Binding SortFields}" SelectedItem="{Binding SelectedSort, Mode=TwoWay}"/>
             <Button Content="{Binding SortDirectionText}" Command="{Binding ToggleSortDirectionCommand}" MinWidth="64" Margin="0,0,8,4"/>
-            <ToggleButton Content="Re-downloadable &amp; Rebuildable Only"
+            <ToggleButton Content="Dev &amp; Reclaimable Only"
                           IsChecked="{Binding ShowRebuildableOnly, Mode=TwoWay}"
                           Padding="12,5" Margin="0,0,8,4" Cursor="Hand"
                           ToolTip="Show detected dev caches, node_modules, build outputs, temp folders, and Docker/WSL2 virtual disks across the scanned drive">
