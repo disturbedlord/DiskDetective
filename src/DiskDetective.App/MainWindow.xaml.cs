@@ -15,7 +15,18 @@ public partial class MainWindow : Window
         InitializeComponent();
         DataContext = viewModel;
         _settingsService = settingsService;
+        StateChanged += (_, _) =>
+        {
+            MaxRestoreButton.Content = WindowState == WindowState.Maximized ? "\uE923" : "\uE922";
+        };
     }
+
+    private void MinimizeWindow_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void MaxRestoreWindow_Click(object sender, RoutedEventArgs e) =>
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void CloseWindow_Click(object sender, RoutedEventArgs e) => Close();
 
     protected override void OnClosing(CancelEventArgs e)
     {

@@ -157,7 +157,6 @@ public sealed class AiFolderAdvisorService : IAiFolderAdvisorService
         var payload = JsonSerializer.Serialize(new
         {
             model = modelName,
-            temperature = 0.2,
             response_format = new { type = "json_object" },
             messages = new[] { new { role = "user", content = prompt } }
         });

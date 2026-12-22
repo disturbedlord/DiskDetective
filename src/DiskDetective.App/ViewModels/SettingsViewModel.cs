@@ -57,7 +57,35 @@ public sealed partial class SettingsViewModel : ObservableObject
     private int _selectedTrayGrowthWindowHours = 24;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAiLocalTab))]
+    [NotifyPropertyChangedFor(nameof(IsAiCloudTab))]
+    [NotifyPropertyChangedFor(nameof(IsAiCopyOnlyTab))]
     private AiProviderKind _selectedAiProvider = AiProviderKind.CopyPromptOnly;
+
+    public bool IsAiLocalTab => SelectedAiProvider == AiProviderKind.Ollama;
+    public bool IsAiCloudTab => SelectedAiProvider is AiProviderKind.Gemini or AiProviderKind.OpenAi;
+    public bool IsAiCopyOnlyTab => SelectedAiProvider == AiProviderKind.CopyPromptOnly;
+
+    public AiProviderKind[] CloudAiProviders { get; } = [AiProviderKind.Gemini, AiProviderKind.OpenAi];
+
+    [RelayCommand]
+    private void SelectAiLocal() => SelectedAiProvider = AiProviderKind.Ollama;
+
+    [RelayCommand]
+    private void SelectAiCloud()
+    {
+        if (SelectedAiProvider is not (AiProviderKind.Gemini or AiProviderKind.OpenAi))
+        {
+            SelectedAiProvider = AiProviderKind.OpenAi;
+            if (string.IsNullOrWhiteSpace(AiModel) || AiModel.Equals("llama3.2", StringComparison.OrdinalIgnoreCase))
+            {
+                AiModel = "gpt-4o-mini";
+            }
+        }
+    }
+
+    [RelayCommand]
+    private void SelectAiCopyOnly() => SelectedAiProvider = AiProviderKind.CopyPromptOnly;
 
     [ObservableProperty]
     private string _ollamaEndpoint = "http://localhost:11434";

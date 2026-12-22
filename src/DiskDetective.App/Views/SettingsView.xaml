@@ -114,48 +114,133 @@
                 </StackPanel>
             </Border>
 
-            <!-- AI Folder Advisor (Opt-In) -->
-            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+            <!-- AI Folder Advisor (Opt-In, Tabbed Local / Cloud / Copy Only) -->
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12" Padding="18,16">
                 <StackPanel>
-                    <TextBlock Text="AI Folder Advisor (Right-Click 'Ask AI')" Style="{StaticResource SectionTitle}"/>
-                    <TextBlock Text="100% opt-in and privacy-first: never sends file contents, and automatically anonymizes your Windows username (&lt;USER&gt;) and PC name (&lt;PC&gt;) before sending metadata."
-                               FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,10"/>
                     <Grid Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="Provider (Ollama = 100% offline, Gemini/OpenAI = BYOK, CopyPromptOnly = zero setup)"
-                                   FontSize="13" VerticalAlignment="Center" Margin="0,0,16,0" TextWrapping="Wrap"/>
-                        <ComboBox Grid.Column="1" Width="200" ItemsSource="{Binding AiProviders}" SelectedItem="{Binding SelectedAiProvider, Mode=TwoWay}"/>
+                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                            <TextBlock Text="AI Folder Advisor" Style="{StaticResource SectionTitle}" Margin="0,0,0,2"/>
+                            <TextBlock Text="Right-click any folder → 'Ask AI'. Never sends file contents; automatically anonymizes your username (&lt;USER&gt;) and PC name (&lt;PC&gt;)."
+                                       FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <!-- Segmented Local / Cloud / Copy Only Pill -->
+                        <Border Grid.Column="1" Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}"
+                                BorderThickness="1" CornerRadius="8" Padding="2.5" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Local (Ollama)" Padding="12,5" FontSize="12.5" FontWeight="SemiBold" BorderThickness="0"
+                                        Command="{Binding SelectAiLocalCommand}">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsAiLocalTab}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <Button Content="Cloud (API)" Padding="12,5" FontSize="12.5" FontWeight="SemiBold" BorderThickness="0"
+                                        Command="{Binding SelectAiCloudCommand}">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsAiCloudTab}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <Button Content="Copy Prompt Only" Padding="12,5" FontSize="12.5" FontWeight="SemiBold" BorderThickness="0"
+                                        Command="{Binding SelectAiCopyOnlyCommand}">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsAiCopyOnlyTab}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </StackPanel>
+                        </Border>
                     </Grid>
-                    <Grid Margin="0,0,0,10">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="Model (e.g. llama3.2, qwen2.5, gemini-2.0-flash, gpt-4o-mini)"
-                                   FontSize="13" VerticalAlignment="Center" Margin="0,0,16,0"/>
-                        <TextBox Grid.Column="1" Width="240" Text="{Binding AiModel, Mode=TwoWay}" FontFamily="{StaticResource MonoFont}"/>
-                    </Grid>
-                    <Grid Margin="0,0,0,10">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="Ollama endpoint (used when Provider = Ollama)"
-                                   FontSize="13" VerticalAlignment="Center" Margin="0,0,16,0"/>
-                        <TextBox Grid.Column="1" Width="240" Text="{Binding OllamaEndpoint, Mode=TwoWay}" FontFamily="{StaticResource MonoFont}"/>
-                    </Grid>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="API Key (optional — only needed for Gemini or OpenAI)"
-                                   FontSize="13" VerticalAlignment="Center" Margin="0,0,16,0"/>
-                        <TextBox Grid.Column="1" Width="240" Text="{Binding AiApiKey, Mode=TwoWay}" FontFamily="{StaticResource MonoFont}"/>
-                    </Grid>
+
+                    <!-- LOCAL (OLLAMA) TAB -->
+                    <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="14,12"
+                            Visibility="{Binding IsAiLocalTab, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="100% offline — connects to your local Ollama server." FontSize="12.5" Foreground="{DynamicResource BadgeGreenText}" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Ollama Endpoint" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <TextBox Grid.Column="1" Width="260" Text="{Binding OllamaEndpoint, Mode=TwoWay}" FontFamily="{StaticResource MonoFont}"/>
+                            </Grid>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Local Model (e.g. llama3.2, qwen2.5, mistral)" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <TextBox Grid.Column="1" Width="260" Text="{Binding AiModel, Mode=TwoWay}" FontFamily="{StaticResource MonoFont}"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- CLOUD (BYOK) TAB -->
+                    <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="14,12"
+                            Visibility="{Binding IsAiCloudTab, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Cloud Provider" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <ComboBox Grid.Column="1" Width="260" ItemsSource="{Binding CloudAiProviders}" SelectedItem="{Binding SelectedAiProvider, Mode=TwoWay}"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Model (e.g. gpt-4o-mini, gemini-2.0-flash)" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <TextBox Grid.Column="1" Width="260" Text="{Binding AiModel, Mode=TwoWay}" FontFamily="{StaticResource MonoFont}"/>
+                            </Grid>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="API Key (stored locally in settings.json)" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <TextBox Grid.Column="1" Width="260" Text="{Binding AiApiKey, Mode=TwoWay}" FontFamily="{StaticResource MonoFont}"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- COPY PROMPT ONLY TAB -->
+                    <Border Background="{DynamicResource BgCardAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="14,10"
+                            Visibility="{Binding IsAiCopyOnlyTab, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Zero setup — right-clicking 'Ask AI' generates an anonymized metadata prompt you can copy and paste into ChatGPT, Gemini, or Claude."
+                                   FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
+                    </Border>
                 </StackPanel>
             </Border>
 

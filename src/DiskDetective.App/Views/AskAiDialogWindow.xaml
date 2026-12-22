@@ -9,11 +9,16 @@
         SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
+        WindowStyle="None"
         Background="{DynamicResource BgApp}"
         Foreground="{DynamicResource TextPrimary}"
         TextOptions.TextFormattingMode="Display"
         TextOptions.TextRenderingMode="ClearType">
-    <Grid Margin="20">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="36" CornerRadius="10" GlassFrameThickness="0" ResizeBorderThickness="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+    <Border BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1">
+    <Grid Margin="20,14,20,20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -93,4 +98,5 @@
             <Button Content="Close" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" Padding="18,6" Click="Close_Click"/>
         </Grid>
     </Grid>
+    </Border>
 </Window>
