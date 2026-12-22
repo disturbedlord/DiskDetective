@@ -144,7 +144,12 @@ public sealed partial class LiveGrowthTreemapTileViewModel : ObservableObject
     public string DeltaDisplay { get; init; } = string.Empty;
     public string EventsText => $"{Model.EventCount:N0} events · {Model.LastActivityUtc.ToLocalTime():HH:mm:ss}";
     public string ShareText { get; init; } = string.Empty;
-    public string TooltipText => $"{Model.DirectoryPath}\n{DeltaDisplay} ({Model.EventCount:N0} events)";
+    public string? ProcessName { get; init; }
+    public string ProcessDisplay => string.IsNullOrWhiteSpace(ProcessName) ? string.Empty : $"by {ProcessName}";
+    public bool ShowProcess => !string.IsNullOrWhiteSpace(ProcessName) && Width >= 96 && Height >= 68;
+    public string TooltipText => string.IsNullOrWhiteSpace(ProcessName)
+        ? $"{Model.DirectoryPath}\n{DeltaDisplay} ({Model.EventCount:N0} events)"
+        : $"{Model.DirectoryPath}\n{DeltaDisplay} ({Model.EventCount:N0} events) · Process: {ProcessName}";
     public bool ShowLabels => Width >= 64 && Height >= 44;
     public bool ShowShare => Width >= 90 && Height >= 54;
     public Brush FillBrush => DriveCardItemViewModel.LookupBrush(Model.NetBytesAdded > 0 ? "TileSystemFill" : "TileDevFill");
@@ -1128,7 +1133,8 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
                 Width = Math.Max(2, Math.Floor(r.Width - 3)),
                 Height = Math.Max(2, Math.Floor(r.Height - 3)),
                 DeltaDisplay = FormatSignedBytes(items[i].NetBytesAdded),
-                ShareText = $"{Math.Round(share):0}% of live {(useBytes ? "growth" : "activity")}"
+                ShareText = $"{Math.Round(share):0}% of live {(useBytes ? "growth" : "activity")}",
+                ProcessName = InferWritingProcess(items[i].DirectoryPath)
             });
         }
 
@@ -1140,6 +1146,34 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
                 : null;
             SelectLiveTreemapTile(restored ?? LiveGrowthTreemapItems[0]);
         }
+    }
+
+    private static string? InferWritingProcess(string directoryPath)
+    {
+        if (string.IsNullOrWhiteSpace(directoryPath))
+        {
+            return null;
+        }
+
+        var p = directoryPath;
+        if (p.Contains(@"\Microsoft VS Code", StringComparison.OrdinalIgnoreCase) || p.Contains(@"\Code\", StringComparison.OrdinalIgnoreCase)) return "Code.exe";
+        if (p.Contains(@"\Google\Chrome", StringComparison.OrdinalIgnoreCase)) return "chrome.exe";
+        if (p.Contains(@"\Microsoft\Edge", StringComparison.OrdinalIgnoreCase)) return "msedge.exe";
+        if (p.Contains(@"\Mozilla\Firefox", StringComparison.OrdinalIgnoreCase)) return "firefox.exe";
+        if (p.Contains(@"\BraveSoftware\", StringComparison.OrdinalIgnoreCase)) return "brave.exe";
+        if (p.Contains(@"\Docker\", StringComparison.OrdinalIgnoreCase) || p.Contains(@"\.docker", StringComparison.OrdinalIgnoreCase)) return "Docker Desktop";
+        if (p.Contains(@"\AppData\Local\wsl", StringComparison.OrdinalIgnoreCase) || p.Contains(@"\Packages\CanonicalGroup", StringComparison.OrdinalIgnoreCase)) return "vmmemWSL";
+        if (p.Contains(@"\npm-cache", StringComparison.OrdinalIgnoreCase) || p.Contains(@"\pnpm", StringComparison.OrdinalIgnoreCase) || p.Contains(@"\node_modules", StringComparison.OrdinalIgnoreCase)) return "node.exe";
+        if (p.Contains(@"\.nuget\", StringComparison.OrdinalIgnoreCase) || p.Contains(@"\NuGet\", StringComparison.OrdinalIgnoreCase)) return "dotnet.exe";
+        if (p.Contains(@"\.cargo\", StringComparison.OrdinalIgnoreCase)) return "cargo.exe";
+        if (p.Contains(@"\go-build", StringComparison.OrdinalIgnoreCase) || p.Contains(@"\go\pkg\mod", StringComparison.OrdinalIgnoreCase)) return "go.exe";
+        if (p.Contains(@"\.gradle\", StringComparison.OrdinalIgnoreCase) || p.Contains(@"\Android\", StringComparison.OrdinalIgnoreCase)) return "gradle / studio64.exe";
+        if (p.Contains(@"\JetBrains\", StringComparison.OrdinalIgnoreCase)) return "JetBrains IDE";
+        if (p.Contains(@"\.ollama\", StringComparison.OrdinalIgnoreCase)) return "ollama.exe";
+        if (p.Contains(@"\pip\", StringComparison.OrdinalIgnoreCase) || p.Contains(@"\uv\", StringComparison.OrdinalIgnoreCase)) return "python.exe";
+        if (p.Contains(@"\Microsoft Visual Studio", StringComparison.OrdinalIgnoreCase)) return "devenv.exe";
+        if (p.Contains(@"\Windows\SoftwareDistribution", StringComparison.OrdinalIgnoreCase)) return "Windows Update";
+        return null;
     }
 
     [RelayCommand]

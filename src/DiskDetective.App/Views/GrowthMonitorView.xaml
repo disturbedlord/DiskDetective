@@ -352,6 +352,8 @@
                                             <TextBlock Text="{Binding DeltaDisplay}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" FontWeight="Bold" Foreground="{Binding TextBrush}"/>
                                             <TextBlock Text="{Binding ShareText}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}"
                                                        Visibility="{Binding ShowShare, Converter={StaticResource BoolToVis}}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding ProcessDisplay}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
+                                                       Visibility="{Binding ShowProcess, Converter={StaticResource BoolToVis}}" TextTrimming="CharacterEllipsis"/>
                                         </StackPanel>
                                     </Border>
                                 </DataTemplate>

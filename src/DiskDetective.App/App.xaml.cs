@@ -118,6 +118,7 @@ public partial class App : Application
             builder.Services.AddSingleton<IDatabaseMaintenance, SqliteDatabaseMaintenance>();
             builder.Services.AddSingleton<IDiskMonitoringService, DiskMonitoringService>();
             builder.Services.AddSingleton<IProcessActivityService, WindowsProcessActivityService>();
+            builder.Services.AddSingleton<IAiFolderAdvisorService, AiFolderAdvisorService>();
             builder.Services.AddSingleton<IScanCoordinator, ScanCoordinator>();
 
             // App / UI services

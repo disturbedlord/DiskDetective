@@ -119,6 +119,12 @@
             <DataGrid.InputBindings>
                 <KeyBinding Key="Return" Command="{Binding OpenEntryCommand}" CommandParameter="{Binding SelectedRow}"/>
             </DataGrid.InputBindings>
+            <DataGrid.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="Ask AI about this folder..." Command="{Binding AskAiCommand}" CommandParameter="{Binding SelectedRow}"/>
+                    <MenuItem Header="Open in Explorer" Command="{Binding OpenInExplorerCommand}" CommandParameter="{Binding SelectedRow}"/>
+                </ContextMenu>
+            </DataGrid.ContextMenu>
             <DataGrid.Columns>
                 <DataGridTextColumn Header="" Binding="{Binding TypeGlyph}" SortMemberPath="Entry.IsDirectory" Width="34"/>
                 <DataGridTextColumn Header="NAME" Binding="{Binding Entry.Name}" SortMemberPath="Entry.Name" Width="Auto" MinWidth="240" MaxWidth="560"/>

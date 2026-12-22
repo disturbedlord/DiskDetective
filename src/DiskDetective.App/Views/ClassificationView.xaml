@@ -271,6 +271,13 @@
                                   SelectionMode="Single"
                                   MouseDoubleClick="CandidatesGrid_MouseDoubleClick"
                                   BorderThickness="0">
+                            <DataGrid.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Ask AI about this folder..." Command="{Binding AskAiCommand}" CommandParameter="{Binding SelectedItem}"/>
+                                    <MenuItem Header="Inspect in Folder Tree" Command="{Binding InspectInAnalyzerCommand}" CommandParameter="{Binding SelectedItem}"/>
+                                    <MenuItem Header="Open in Explorer" Command="{Binding OpenInExplorerCommand}" CommandParameter="{Binding SelectedItem.FullPath}"/>
+                                </ContextMenu>
+                            </DataGrid.ContextMenu>
                             <DataGrid.Columns>
                                 <DataGridTemplateColumn Header="" Width="38" CanUserSort="False">
                                     <DataGridTemplateColumn.CellTemplate>

@@ -114,6 +114,51 @@
                 </StackPanel>
             </Border>
 
+            <!-- AI Folder Advisor (Opt-In) -->
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="AI Folder Advisor (Right-Click 'Ask AI')" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="100% opt-in and privacy-first: never sends file contents, and automatically anonymizes your Windows username (&lt;USER&gt;) and PC name (&lt;PC&gt;) before sending metadata."
+                               FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Provider (Ollama = 100% offline, Gemini/OpenAI = BYOK, CopyPromptOnly = zero setup)"
+                                   FontSize="13" VerticalAlignment="Center" Margin="0,0,16,0" TextWrapping="Wrap"/>
+                        <ComboBox Grid.Column="1" Width="200" ItemsSource="{Binding AiProviders}" SelectedItem="{Binding SelectedAiProvider, Mode=TwoWay}"/>
+                    </Grid>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Model (e.g. llama3.2, qwen2.5, gemini-2.0-flash, gpt-4o-mini)"
+                                   FontSize="13" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                        <TextBox Grid.Column="1" Width="240" Text="{Binding AiModel, Mode=TwoWay}" FontFamily="{StaticResource MonoFont}"/>
+                    </Grid>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Ollama endpoint (used when Provider = Ollama)"
+                                   FontSize="13" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                        <TextBox Grid.Column="1" Width="240" Text="{Binding OllamaEndpoint, Mode=TwoWay}" FontFamily="{StaticResource MonoFont}"/>
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="API Key (optional — only needed for Gemini or OpenAI)"
+                                   FontSize="13" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                        <TextBox Grid.Column="1" Width="240" Text="{Binding AiApiKey, Mode=TwoWay}" FontFamily="{StaticResource MonoFont}"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
             <!-- Excluded folders -->
             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
                 <StackPanel>
