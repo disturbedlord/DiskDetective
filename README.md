@@ -37,14 +37,14 @@ But developers need answers to different questions:
 ### Developer Storage Intelligence
 - **Rebuildable vs. Valuable Data:** Automatically distinguishes safely rebuildable/re-downloadable artifacts across **Node.js / JS frameworks** (`node_modules`, `.next`, `.nuxt`, `.svelte-kit`, `.vite`, `.turbo`, `npm`/`pnpm`/`yarn`, Electron, Playwright/Cypress), **.NET** (`bin`/`obj`, NuGet), **Rust** (`.cargo`, `target`), **Go** (`go-build`, `go\pkg\mod`), **Java / JVM** (Maven `.m2`, Gradle, Ivy, SBT), **Python & AI/ML** (`pip`, `uv`, `.venv`, Conda, Ollama, HuggingFace, PyTorch, Whisper), **Flutter / Dart** (`Pub\Cache`, `.dart_tool`), **C / C++** (`vcpkg`, Conan, CMake), **PHP / Elixir** (`Composer`, `vendor`, `_build`), and **IDEs** (JetBrains, VS Code) — while keeping valuable or system data protected.
 - **Stale Build Detection:** Flags build outputs unused for **> 3 months** and provides **copyable CLI rebuild/cleanup commands**.
-- **Dynamic Application & Dev Environment Inspector:** Automatically surfaces whichever dev environments and virtual disks (Docker, WSL2 `.vhdx`, Rust, Go, JVM, Flutter, Node.js, .NET, Android Studio, Visual Studio, Ollama/AI, Python, C/C++, PHP) exist on your system, plus installed Windows apps.
+- **Dynamic Dev Environment Inspector:** Automatically surfaces whichever dev environments, AI/LLM runtimes, virtual disks (`Docker`, `WSL2` `.vhdx`), and browsers exist on your system — with copyable CLI cleanup/compaction commands.
+- **Quick Dev Scan:** Instant 2-second scan of known Windows dev caches, Temp folders, and top-level project build folders across `C:` and secondary drives (e.g. `D:`) — without waiting for a full drive scan.
 
-![Application & Dev Environment Storage Inspector](docs/screenshots/applications-dev.png)
+![Dev Environments Storage Inspector](docs/screenshots/applications-dev.png)
 
 ### Visual Exploration
-- **Overview Storage Market Map:** Drive health cards (`Green` / `Amber` / `Red`) and a proportional treemap with `All Storage` and `Re-downloadable & Dev` modes.
-- **Interactive Treemap & Disk Analyzer:** Drill down by folder hierarchy, file types, or rebuildable dev artifacts — with recursive in-place drill-down into rolled-up *"Other"* tiles, `Treemap | Table` views, and logical vs. allocated size comparison.
-- **Global Search & Large Files:** Search across scanned drives with one-click presets, extension filters (including extensionless files), and stale-build filtering.
+- **Overview Storage Market Map:** Drive health cards (`Green` / `Amber` / `Red`), a proportional treemap defaulting to `Re-downloadable & Dev` (plus `All Storage`), and one-click **Quick Dev Scan**.
+- **Unified Explore View (`Treemap | Folder Tree | Large Files & Search`):** Drill down by folder hierarchy, file types, or rebuildable dev artifacts — with recursive in-place drill-down into rolled-up *"Other"* tiles, logical vs. allocated size comparison, global search presets, and right-click context menus everywhere.
 
 ![Interactive Treemap](docs/screenshots/treemap.png)
 
@@ -55,9 +55,9 @@ But developers need answers to different questions:
 ![Cleanup Recommendations](docs/screenshots/cleanup.png)
 
 ### Continuous Monitoring & System Tray
-- **Live Growth Monitor:** Standard-user `FileSystemWatcher` tracking real-time folder growth, hourly-bucketed storage timeline, Scan-to-Scan Diff treemap, and configurable low-space/high-usage/growth **Alerts**.
-- **Process Activity Monitor:** Standard-user per-process disk I/O tracking (`GetProcessIoCounters`) with interactive treemap and table views.
-- **System Tray Flyout:** Drive-health status badge, all-drives capacity bars, live **Top 5** growing folders (`Treemap | List`), independent `1h / 12h / 24h` time-range selector, and optional **Launch on Windows startup (minimized in System Tray)**.
+- **Unified Growth Monitor (`Live | Diff | Alerts`):** Standard-user `FileSystemWatcher` tracking real-time folder growth with per-process attribution in the live treemap, clickable **Top Growing Types**, Scan-to-Scan Diff treemap, and configurable low-space/high-usage/growth **Alerts**.
+- **System Tray Mini Dashboard:** Drive-health status badge, all-drives capacity bars, live **Top 5** growing folders (`Treemap | List`), independent `1h / 12h / 24h` time-range selector, clickable **Alerts** tab with instant dismiss, **Pin to screen** + draggable header, modern right-click menu, and optional **Launch on Windows startup (minimized in System Tray)**.
+- **Streamlined 6-Tab Native UI:** Borderless native Windows chrome across **Overview**, **Explore**, **Cleanup**, **Dev Environments**, **Growth Monitor**, and **Settings** (including Scan History and on-demand **Check for Updates**).
 
 ![System Tray Live Growth Flyout](docs/screenshots/tray-flyout.png)
 
