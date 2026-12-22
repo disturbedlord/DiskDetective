@@ -33,10 +33,12 @@
                             <ContentPresenter x:Name="Cp"
                                               HorizontalAlignment="Center"
                                               VerticalAlignment="Center"
-                                              TextElement.Foreground="{TemplateBinding Foreground}">
+                                              TextElement.Foreground="{TemplateBinding Foreground}"
+                                              TextElement.FontFamily="{TemplateBinding FontFamily}">
                                 <ContentPresenter.Resources>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Foreground" Value="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}"/>
+                                        <Setter Property="FontFamily" Value="{Binding Path=(TextElement.FontFamily), RelativeSource={RelativeSource AncestorType=ContentPresenter}}"/>
                                     </Style>
                                 </ContentPresenter.Resources>
                             </ContentPresenter>
@@ -64,15 +66,21 @@
         </Border.Effect>
 
         <StackPanel>
-            <!-- HEADER -->
-            <Grid Margin="14,12,14,10">
+            <!-- HEADER (draggable when pinned) -->
+            <Grid Margin="14,12,14,10" Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Ellipse x:Name="HealthDot" Width="9" Height="9" Margin="0,0,8,0" Fill="{DynamicResource HealthGreen}"/>
                     <TextBlock Text="PruneBox" FontFamily="Georgia" FontSize="15" FontWeight="Bold"/>
                 </StackPanel>
-                <TextBlock x:Name="HourlyRateText" Text="—" FontSize="12.5" FontWeight="SemiBold"
-                           Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                           ToolTip="Net change in used space on your primary drive over the last hour (based on periodic storage snapshots)."/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock x:Name="HourlyRateText" Text="—" FontSize="12.5" FontWeight="SemiBold"
+                               Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,8,0"
+                               ToolTip="Net change in used space on your primary drive over the last hour (based on periodic storage snapshots)."/>
+                    <Button x:Name="PinButton" Content="&#xE718;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12"
+                            Width="26" Height="26" Padding="0" Style="{StaticResource TrayPillButton}"
+                            ToolTip="Pin mini dashboard on screen (drag header to move)"
+                            Click="TogglePin_Click"/>
+                </StackPanel>
             </Grid>
 
             <!-- ALL DRIVES SUMMARY + SLIM CAPACITY BARS -->

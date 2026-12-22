@@ -148,6 +148,7 @@ public sealed class TrayIconService : IDisposable
 
         _activeContextMenu = new TrayContextMenuWindow(
             _monitoring.Status.State == MonitoringState.Running,
+            () => _ = ShowFlyoutAsync(),
             _openDashboard,
             ToggleMonitoring,
             _exitApp);

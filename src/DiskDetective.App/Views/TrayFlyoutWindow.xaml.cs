@@ -56,6 +56,8 @@ public partial class TrayFlyoutWindow : Window
 
     private int _selectedWindowHours;
     private string _activeMode = "Treemap";
+    private bool _isPinned;
+    private bool _hasMovedManually;
     private bool _isRefreshing;
     private bool _refreshQueued;
     private bool _queuedShowLoader;
@@ -84,9 +86,13 @@ public partial class TrayFlyoutWindow : Window
         _liveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(2500) };
         _liveTimer.Tick += (_, _) => _ = RefreshDataAsync();
 
-        SizeChanged += (_, _) => PositionNearTray();
+        SizeChanged += (_, _) =>
+        {
+            if (!_hasMovedManually) PositionNearTray();
+        };
         UpdateRangeButtons();
         UpdateModeButtons();
+        UpdatePinButton();
     }
 
     public async Task ShowNearTrayAsync()
@@ -440,8 +446,41 @@ public partial class TrayFlyoutWindow : Window
         }
     }
 
+    private void UpdatePinButton()
+    {
+        PinButton.Background = _isPinned ? LookupBrush("AccentBrush") : Brushes.Transparent;
+        PinButton.Foreground = _isPinned ? Brushes.White : LookupBrush("TextSecondary");
+        PinButton.ToolTip = _isPinned ? "Pinned on screen — click to unpin" : "Pin mini dashboard on screen (drag header to move)";
+    }
+
+    private void TogglePin_Click(object sender, RoutedEventArgs e)
+    {
+        _isPinned = !_isPinned;
+        UpdatePinButton();
+    }
+
+    private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.LeftButton == MouseButtonState.Pressed)
+        {
+            try
+            {
+                _hasMovedManually = true;
+                DragMove();
+            }
+            catch
+            {
+            }
+        }
+    }
+
     private void Window_Deactivated(object? sender, EventArgs e)
     {
+        if (_isPinned)
+        {
+            return;
+        }
+
         try { Close(); } catch { }
     }
 

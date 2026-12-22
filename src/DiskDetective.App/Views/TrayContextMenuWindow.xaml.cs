@@ -6,17 +6,20 @@ namespace DiskDetective.App.Views;
 
 public partial class TrayContextMenuWindow : Window
 {
+    private readonly Action _showMiniDashboard;
     private readonly Action _openDashboard;
     private readonly Action _toggleMonitoring;
     private readonly Action _exitApp;
 
     public TrayContextMenuWindow(
         bool isMonitoringRunning,
+        Action showMiniDashboard,
         Action openDashboard,
         Action toggleMonitoring,
         Action exitApp)
     {
         InitializeComponent();
+        _showMiniDashboard = showMiniDashboard;
         _openDashboard = openDashboard;
         _toggleMonitoring = toggleMonitoring;
         _exitApp = exitApp;
@@ -49,6 +52,12 @@ public partial class TrayContextMenuWindow : Window
     private void Window_Deactivated(object? sender, EventArgs e)
     {
         try { Close(); } catch { }
+    }
+
+    private void MiniDashboard_Click(object sender, RoutedEventArgs e)
+    {
+        Close();
+        _showMiniDashboard();
     }
 
     private void OpenDashboard_Click(object sender, RoutedEventArgs e)
