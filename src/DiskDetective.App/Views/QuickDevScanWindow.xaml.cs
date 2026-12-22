@@ -198,7 +198,24 @@ public partial class QuickDevScanWindow : Window
             }
         }
 
-        return results.OrderByDescending(r => r.Bytes).ToList();
+        // Keep only top-level folders: if both a parent folder (e.g. .gradle) and an inside
+        // subfolder (e.g. .gradle\caches) were matched, drop the nested subfolder to avoid duplicates
+        // and double-counting in the total.
+        var topLevel = new List<QuickDevScanItem>();
+        foreach (var item in results.OrderBy(r => r.FullPath.Length))
+        {
+            var isNested = topLevel.Any(parent =>
+            {
+                var prefix = parent.FullPath.EndsWith('\\') ? parent.FullPath : parent.FullPath + "\\";
+                return item.FullPath.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
+            });
+            if (!isNested)
+            {
+                topLevel.Add(item);
+            }
+        }
+
+        return topLevel.OrderByDescending(r => r.Bytes).ToList();
     }
 
     private static long MeasureDirFast(string dirPath, int budgetMs, CancellationToken ct)
