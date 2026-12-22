@@ -30,7 +30,6 @@ public sealed partial class DiskAnalyzerViewModel : ObservableObject
     private readonly IDriveDiscoveryService _driveDiscovery;
     private readonly IStorageStatisticsService _stats;
     private readonly IScanRepository _scanRepository;
-    private readonly IAiFolderAdvisorService _aiAdvisor;
     private readonly IToastService _toasts;
     private ScanSessionInfo? _currentScan;
     private long _currentParentEntryId;
@@ -100,54 +99,12 @@ public sealed partial class DiskAnalyzerViewModel : ObservableObject
         IDriveDiscoveryService driveDiscovery,
         IStorageStatisticsService stats,
         IScanRepository scanRepository,
-        IAiFolderAdvisorService aiAdvisor,
         IToastService toasts)
     {
         _driveDiscovery = driveDiscovery;
         _stats = stats;
         _scanRepository = scanRepository;
-        _aiAdvisor = aiAdvisor;
         _toasts = toasts;
-    }
-
-    [RelayCommand]
-    private void AskAi(AnalyzerEntryRow? row)
-    {
-        var target = row ?? SelectedRow;
-        if (target is null)
-        {
-            return;
-        }
-
-        var samples = new List<string>();
-        if (target.Entry.IsDirectory)
-        {
-            try
-            {
-                foreach (var child in System.IO.Directory.EnumerateFileSystemEntries(target.Entry.FullPath).Take(10))
-                {
-                    samples.Add(System.IO.Path.GetFileName(child));
-                }
-            }
-            catch
-            {
-            }
-        }
-
-        var req = new AiFolderAdviceRequest(
-            target.Entry.FullPath,
-            target.Entry.Name,
-            target.Entry.IsDirectory,
-            target.Entry.AllocatedSize,
-            target.Entry.FileCount,
-            target.Entry.ModifiedUtc,
-            samples);
-
-        var dlg = new Views.AskAiDialogWindow(_aiAdvisor, req)
-        {
-            Owner = System.Windows.Application.Current?.MainWindow
-        };
-        dlg.ShowDialog();
     }
 
     partial void OnSelectedDriveChanged(string? value)

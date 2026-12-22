@@ -233,12 +233,6 @@ public sealed class AppSettings
     public bool HideSelfFromMonitoring { get; set; } = true;
     public int TrayGrowthWindowHours { get; set; } = 24;
 
-    // AI Folder Advisor (opt-in, metadata-only, anonymized)
-    public AiProviderKind AiProvider { get; set; } = AiProviderKind.CopyPromptOnly;
-    public string OllamaEndpoint { get; set; } = "http://localhost:11434";
-    public string AiModel { get; set; } = "llama3.2";
-    public string AiApiKey { get; set; } = string.Empty;
-
     public AppSettings Clone() => new()
     {
         Theme = Theme,
@@ -259,10 +253,6 @@ public sealed class AppSettings
         LaunchOnWindowsStartup = LaunchOnWindowsStartup,
         SkipCompressionQueriesOnHdd = SkipCompressionQueriesOnHdd,
         HideSelfFromMonitoring = HideSelfFromMonitoring,
-        TrayGrowthWindowHours = TrayGrowthWindowHours,
-        AiProvider = AiProvider,
-        OllamaEndpoint = OllamaEndpoint,
-        AiModel = AiModel,
-        AiApiKey = AiApiKey
+        TrayGrowthWindowHours = TrayGrowthWindowHours
     };
 }

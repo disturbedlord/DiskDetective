@@ -56,48 +56,6 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private int _selectedTrayGrowthWindowHours = 24;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsAiLocalTab))]
-    [NotifyPropertyChangedFor(nameof(IsAiCloudTab))]
-    [NotifyPropertyChangedFor(nameof(IsAiCopyOnlyTab))]
-    private AiProviderKind _selectedAiProvider = AiProviderKind.CopyPromptOnly;
-
-    public bool IsAiLocalTab => SelectedAiProvider == AiProviderKind.Ollama;
-    public bool IsAiCloudTab => SelectedAiProvider is AiProviderKind.Gemini or AiProviderKind.OpenAi;
-    public bool IsAiCopyOnlyTab => SelectedAiProvider == AiProviderKind.CopyPromptOnly;
-
-    public AiProviderKind[] CloudAiProviders { get; } = [AiProviderKind.Gemini, AiProviderKind.OpenAi];
-
-    [RelayCommand]
-    private void SelectAiLocal() => SelectedAiProvider = AiProviderKind.Ollama;
-
-    [RelayCommand]
-    private void SelectAiCloud()
-    {
-        if (SelectedAiProvider is not (AiProviderKind.Gemini or AiProviderKind.OpenAi))
-        {
-            SelectedAiProvider = AiProviderKind.OpenAi;
-            if (string.IsNullOrWhiteSpace(AiModel) || AiModel.Equals("llama3.2", StringComparison.OrdinalIgnoreCase))
-            {
-                AiModel = "gpt-4o-mini";
-            }
-        }
-    }
-
-    [RelayCommand]
-    private void SelectAiCopyOnly() => SelectedAiProvider = AiProviderKind.CopyPromptOnly;
-
-    [ObservableProperty]
-    private string _ollamaEndpoint = "http://localhost:11434";
-
-    [ObservableProperty]
-    private string _aiModel = "llama3.2";
-
-    [ObservableProperty]
-    private string _aiApiKey = string.Empty;
-
-    public IReadOnlyList<AiProviderKind> AiProviders { get; } = Enum.GetValues<AiProviderKind>();
-
     public ParallelismOption[] TrayGrowthWindowOptions { get; } =
     [
         new("Last 1 hour (1h)", 1),
@@ -163,10 +121,6 @@ public sealed partial class SettingsViewModel : ObservableObject
         SkipCompressionQueriesOnHdd = s.SkipCompressionQueriesOnHdd;
         HideSelfFromMonitoring = s.HideSelfFromMonitoring;
         SelectedTrayGrowthWindowHours = s.TrayGrowthWindowHours is 1 or 12 or 24 ? s.TrayGrowthWindowHours : 24;
-        SelectedAiProvider = s.AiProvider;
-        OllamaEndpoint = string.IsNullOrWhiteSpace(s.OllamaEndpoint) ? "http://localhost:11434" : s.OllamaEndpoint;
-        AiModel = string.IsNullOrWhiteSpace(s.AiModel) ? "llama3.2" : s.AiModel;
-        AiApiKey = s.AiApiKey ?? string.Empty;
 
         ExcludedPaths.Clear();
         foreach (var p in s.ExcludedPaths)
@@ -216,10 +170,6 @@ public sealed partial class SettingsViewModel : ObservableObject
             s.SkipCompressionQueriesOnHdd = SkipCompressionQueriesOnHdd;
             s.HideSelfFromMonitoring = HideSelfFromMonitoring;
             s.TrayGrowthWindowHours = SelectedTrayGrowthWindowHours;
-            s.AiProvider = SelectedAiProvider;
-            s.OllamaEndpoint = string.IsNullOrWhiteSpace(OllamaEndpoint) ? "http://localhost:11434" : OllamaEndpoint.Trim();
-            s.AiModel = string.IsNullOrWhiteSpace(AiModel) ? "llama3.2" : AiModel.Trim();
-            s.AiApiKey = AiApiKey?.Trim() ?? string.Empty;
             s.ExcludedPaths = new List<string>(ExcludedPaths);
 
             await _settingsService.SaveAsync(s);

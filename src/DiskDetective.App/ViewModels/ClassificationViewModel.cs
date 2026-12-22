@@ -252,7 +252,6 @@ public sealed partial class ClassificationViewModel : ObservableObject
     private readonly IFileClassificationService _classification;
     private readonly ICleanupService _cleanupService;
     private readonly IScanRepository _scanRepository;
-    private readonly IAiFolderAdvisorService _aiAdvisor;
     private readonly INavigationService _navigation;
     private readonly DiskAnalyzerViewModel _analyzerVm;
     private readonly IScanCoordinator _coordinator;
@@ -476,7 +475,6 @@ public sealed partial class ClassificationViewModel : ObservableObject
         IFileClassificationService classification,
         ICleanupService cleanupService,
         IScanRepository scanRepository,
-        IAiFolderAdvisorService aiAdvisor,
         INavigationService navigation,
         DiskAnalyzerViewModel analyzerVm,
         IScanCoordinator coordinator,
@@ -489,7 +487,6 @@ public sealed partial class ClassificationViewModel : ObservableObject
         _classification = classification;
         _cleanupService = cleanupService;
         _scanRepository = scanRepository;
-        _aiAdvisor = aiAdvisor;
         _navigation = navigation;
         _analyzerVm = analyzerVm;
         _coordinator = coordinator;
@@ -909,49 +906,6 @@ public sealed partial class ClassificationViewModel : ObservableObject
         {
             ExplorerLauncher.RevealInExplorer(target);
         }
-    }
-
-    [RelayCommand]
-    private void AskAi(ClassifiedItemRowViewModel? item)
-    {
-        var target = item ?? SelectedItem;
-        if (target is null)
-        {
-            return;
-        }
-
-        var samples = new List<string>();
-        if (target.IsDirectory)
-        {
-            try
-            {
-                foreach (var child in System.IO.Directory.EnumerateFileSystemEntries(target.FullPath).Take(10))
-                {
-                    samples.Add(System.IO.Path.GetFileName(child));
-                }
-            }
-            catch
-            {
-            }
-        }
-
-        var req = new AiFolderAdviceRequest(
-            target.FullPath,
-            target.Name,
-            target.IsDirectory,
-            target.AllocatedSize,
-            target.FileCount,
-            target.ModifiedUtc,
-            samples,
-            BuiltInClassification: target.Classification.ToString(),
-            BuiltInRuleName: target.RuleName,
-            BuiltInReason: target.Reason);
-
-        var dlg = new Views.AskAiDialogWindow(_aiAdvisor, req)
-        {
-            Owner = System.Windows.Application.Current?.MainWindow
-        };
-        dlg.ShowDialog();
     }
 
     [RelayCommand]

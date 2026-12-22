@@ -121,7 +121,6 @@
             </DataGrid.InputBindings>
             <DataGrid.ContextMenu>
                 <ContextMenu>
-                    <MenuItem Header="Ask AI about this folder..." Command="{Binding AskAiCommand}" CommandParameter="{Binding SelectedRow}"/>
                     <MenuItem Header="Open in Explorer" Command="{Binding OpenInExplorerCommand}" CommandParameter="{Binding SelectedRow}"/>
                 </ContextMenu>
             </DataGrid.ContextMenu>
