@@ -445,7 +445,7 @@
             </Grid>
         </Border>
 
-        <controls:LoadingOverlay Grid.Row="3" Margin="0,0,0,12"
+        <controls:LoadingOverlay Grid.Row="3" Panel.ZIndex="99" Margin="0,0,0,12"
                                  IsLoading="{Binding IsLoading}"
                                  Message="{Binding LoadingMessage}"/>
 

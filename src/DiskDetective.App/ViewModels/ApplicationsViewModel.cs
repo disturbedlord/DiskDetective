@@ -316,7 +316,8 @@ public sealed partial class ApplicationsViewModel : ObservableObject
         IsLoading = true;
         try
         {
-            var latest = await _stats.GetLatestCompletedScanAsync(SelectedDriveRoot, ct);
+            await Task.Delay(16, ct);
+            var latest = await Task.Run(() => _stats.GetLatestCompletedScanAsync(SelectedDriveRoot, ct), ct);
             ct.ThrowIfCancellationRequested();
             if (latest is null)
             {

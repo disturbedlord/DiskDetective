@@ -517,7 +517,7 @@
                 </Border>
             </Grid>
 
-            <controls:LoadingOverlay Grid.Row="2" IsLoading="{Binding IsLoading}" Message="Comparing scan snapshots..."/>
+            <controls:LoadingOverlay Grid.Row="2" Panel.ZIndex="99" IsLoading="{Binding IsLoading}" Message="Comparing scan snapshots..."/>
 
             <Border Grid.Row="2" Style="{StaticResource CardBorder}" Padding="32" VerticalAlignment="Top"
                     Visibility="{Binding HasComparison, Converter={StaticResource InverseBoolToVis}}">
@@ -793,5 +793,7 @@
         <!-- TAB 3: ALERTS & THRESHOLDS                                       -->
         <!-- ================================================================ -->
         <views:AlertsView Grid.Row="2" Visibility="{Binding IsAlertsTab, Converter={StaticResource BoolToVis}}"/>
+
+        <controls:LoadingOverlay Grid.Row="2" Panel.ZIndex="99" IsLoading="{Binding IsLoading}" Message="Loading drive data..."/>
     </Grid>
 </UserControl>

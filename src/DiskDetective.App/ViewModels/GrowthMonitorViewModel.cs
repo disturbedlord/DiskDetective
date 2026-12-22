@@ -628,7 +628,16 @@ public sealed partial class GrowthMonitorViewModel : ObservableObject
             return;
         }
 
-        await RefreshActiveTabAsync();
+        IsLoading = true;
+        try
+        {
+            await Task.Delay(16);
+            await RefreshActiveTabAsync();
+        }
+        finally
+        {
+            IsLoading = false;
+        }
     }
 
     public async Task RefreshActiveTabAsync()

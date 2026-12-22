@@ -698,7 +698,7 @@
             </Grid>
 
             <!-- LOADING OVERLAY (on top of all tabs) -->
-            <controls:LoadingOverlay Grid.Row="2"
+            <controls:LoadingOverlay Grid.Row="2" Panel.ZIndex="99"
                                      IsLoading="{Binding IsBusy}"
                                      Message="Analyzing cleanup candidates..."/>
         </Grid>

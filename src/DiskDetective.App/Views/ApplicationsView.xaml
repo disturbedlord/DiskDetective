@@ -134,7 +134,7 @@
         </Grid>
 
         <!-- EMPTY STATE -->
-        <controls:LoadingOverlay Grid.Row="4"
+        <controls:LoadingOverlay Grid.Row="4" Panel.ZIndex="99"
                                  IsLoading="{Binding IsLoading}"
                                  Message="Inspecting application storage..."/>
 

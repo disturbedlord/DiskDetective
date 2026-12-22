@@ -156,7 +156,7 @@
             </DataGrid.Columns>
         </DataGrid>
 
-        <controls:LoadingOverlay Grid.Row="4"
+        <controls:LoadingOverlay Grid.Row="4" Panel.ZIndex="99"
                                  IsLoading="{Binding IsLoading}"
                                  Message="Loading folder contents..."/>
 

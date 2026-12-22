@@ -90,7 +90,7 @@
         </WrapPanel>
 
         <!-- BREADCRUMB -->
-        <controls:LoadingOverlay Grid.Row="3"
+        <controls:LoadingOverlay Grid.Row="3" Panel.ZIndex="99"
                                  IsLoading="{Binding IsLoading}"
                                  Message="Building treemap..."/>
 
